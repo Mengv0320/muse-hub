@@ -71,6 +71,42 @@ class SshOperatorRequest(BaseModel):
     confirm: bool = False
 
 
+class NodeInvokeAckRequest(BaseModel):
+    """Body for nodes.invoke_ack."""
+
+    invocation_id: str = Field(min_length=1, max_length=200)
+    confirm: bool = False
+
+
+class NodeInvokeResultRequest(BaseModel):
+    """Body for nodes.invoke_result."""
+
+    invocation_id: str = Field(min_length=1, max_length=200)
+    result: dict | None = None
+    error: str | None = Field(default=None, max_length=2000)
+    confirm: bool = False
+
+
+class NodeSyncRequest(BaseModel):
+    """Body for nodes.sync."""
+
+    confirm: bool = False
+
+
+class SlidesRebuildRequest(BaseModel):
+    """Body for artifacts.slides.rebuild."""
+
+    artifact_ref: str = Field(min_length=1, max_length=200)
+    confirm: bool = False
+
+
+class VoiceActiveSaveRequest(BaseModel):
+    """Body for voice.active_voice.save."""
+
+    voice_id: str = Field(min_length=1, max_length=200)
+    confirm: bool = False
+
+
 @router.post("/agents/{agent_id}/muse/sessions/start", response_model=Data[dict])
 async def start_muse_session(agent_id: int, body: SessionStartRequest,
                              db: Session = Depends(get_db)) -> dict:
@@ -142,6 +178,32 @@ async def act_on_muse_node(agent_id: int, node_id: str, body: NodeActionRequest,
                            db: Session = Depends(get_db)) -> dict:
     """节点 heartbeat / disconnect / unpair（unpair 需 confirm=true）。"""
     data = await node_service.node_action(db, agent_id, node_id, body.action, body.confirm)
+    return {"data": data}
+
+
+@router.post("/agents/{agent_id}/muse/nodes/{node_id}/invoke-ack", response_model=Data[dict])
+async def muse_node_invoke_ack(agent_id: int, node_id: str, body: NodeInvokeAckRequest,
+                               db: Session = Depends(get_db)) -> dict:
+    """设备节点调用确认回执（nodes.invoke_ack，需 confirm=true）。"""
+    data = await node_service.nodes_invoke_ack(db, agent_id, node_id, body.invocation_id, body.confirm)
+    return {"data": data}
+
+
+@router.post("/agents/{agent_id}/muse/nodes/{node_id}/invoke-result", response_model=Data[dict])
+async def muse_node_invoke_result(agent_id: int, node_id: str, body: NodeInvokeResultRequest,
+                                  db: Session = Depends(get_db)) -> dict:
+    """设备节点调用结果回执（nodes.invoke_result，需 confirm=true）。"""
+    data = await node_service.nodes_invoke_result(
+        db, agent_id, node_id, body.invocation_id, body.result, body.error, body.confirm
+    )
+    return {"data": data}
+
+
+@router.post("/agents/{agent_id}/muse/nodes/{node_id}/sync", response_model=Data[dict])
+async def muse_node_sync(agent_id: int, node_id: str, body: NodeSyncRequest,
+                         db: Session = Depends(get_db)) -> dict:
+    """设备节点同步回执（nodes.sync，需 confirm=true）。"""
+    data = await node_service.nodes_sync(db, agent_id, node_id, body.confirm)
     return {"data": data}
 
 
@@ -271,6 +333,14 @@ async def muse_voice_active(agent_id: int, db: Session = Depends(get_db)) -> dic
     return {"data": await content_service.voice_active(db, agent_id)}
 
 
+@router.post("/agents/{agent_id}/muse/voice/active", response_model=Data[dict])
+async def muse_voice_active_save(agent_id: int, body: VoiceActiveSaveRequest,
+                                 db: Session = Depends(get_db)) -> dict:
+    """保存当前音色（voice.active_voice.save，需 confirm=true）。"""
+    data = await content_service.voice_active_save(db, agent_id, body.voice_id, body.confirm)
+    return {"data": data}
+
+
 @router.get("/agents/{agent_id}/muse/voice/custom-voices", response_model=Data[dict])
 async def muse_voice_custom_voices(agent_id: int, db: Session = Depends(get_db)) -> dict:
     """自定义音色列表。"""
@@ -353,3 +423,11 @@ async def muse_space_template_publish(agent_id: int, slug: str, body: ConfirmOnl
                                       db: Session = Depends(get_db)) -> dict:
     """发布共享 Space 模板（需 confirm=true）。"""
     return {"data": await content_service.spaces_template_publish(db, agent_id, slug, body.confirm)}
+
+
+@router.post("/agents/{agent_id}/muse/artifacts/slides/rebuild", response_model=Data[dict])
+async def muse_artifacts_slides_rebuild(agent_id: int, body: SlidesRebuildRequest,
+                                        db: Session = Depends(get_db)) -> dict:
+    """重建一个 artifact 的幻灯片（artifacts.slides.rebuild，需 confirm=true）。"""
+    data = await content_service.artifacts_slides_rebuild(db, agent_id, body.artifact_ref, body.confirm)
+    return {"data": data}

@@ -7,6 +7,7 @@ import VoiceDictationButton from '@/components/chat/VoiceDictationButton.vue'
 import AgentNativeProfilePane from './AgentNativeProfilePane.vue'
 import CloudSessionsModal from './CloudSessionsModal.vue'
 import FirewallRulesPane from './FirewallRulesPane.vue'
+import MuseExtensionsPanel from './MuseExtensionsPanel.vue'
 import SpaceRunnerModal from './SpaceRunnerModal.vue'
 
 const props = defineProps<{ agent: AgentOut }>()
@@ -78,6 +79,8 @@ watch(() => props.agent.id, () => {
     </div>
 
     <FirewallRulesPane :agent-id="agent.id" @toast="paneToast" />
+
+    <MuseExtensionsPanel :agent="agent" @toast="paneToast" />
 
     <AgentNativeProfilePane :agent-id="agent.id" />
 

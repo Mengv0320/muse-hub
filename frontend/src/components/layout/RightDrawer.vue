@@ -82,6 +82,7 @@ const scheduleCount = computed(() => {
       v-if="activeTab === 'tasks'"
       :tasks="tasks"
       :agents="agents"
+      :channel-id="channelId"
       @toast="emit('toast', $event)"
       @create-task="emit('createTask')"
       @cancel-task="emit('cancelTask', $event)"

@@ -5,9 +5,9 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from typing import AsyncIterator
+from typing import Any, AsyncIterator
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Body, Depends, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
@@ -37,6 +37,19 @@ class ClipboardRequest(BaseModel):
     text: str = ""
     expected_takeover_id: str | None = Field(default=None, max_length=200)
     operation_id: str | None = Field(default=None, max_length=200)
+
+
+class ConfirmOnlyRequest(BaseModel):
+    """Body carrying the explicit confirmation flag for sensitive writes."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    confirm: bool = False
+
+
+def _confirmed(body: ConfirmOnlyRequest | None) -> bool:
+    """Return the explicit confirmation flag from an optional request body."""
+    return bool(body.confirm) if body is not None else False
 
 
 def _audit(admin: User, action: str, agent_id: int, **extra: object) -> None:
@@ -146,6 +159,123 @@ async def agent_browser_task_clipboard(
     return {"data": data}
 
 
+@router.patch("/agents/{agent_id}/browser-tasks/{task_id}/viewer")
+async def agent_browser_task_viewer(
+    agent_id: int,
+    task_id: str,
+    payload: dict[str, Any] | None = Body(default=None),
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict:
+    """更新该浏览器任务的查看器参数（browser_task.viewer，body 原样透传）。"""
+    data = await subagents_browser_service.browser_viewer(db, agent_id, task_id, payload)
+    _audit(admin, "browser_task.viewer", agent_id, task=task_id)
+    return {"data": data}
+
+
+@router.post("/agents/{agent_id}/browser-tasks/{task_id}/stop")
+async def agent_browser_task_stop(
+    agent_id: int,
+    task_id: str,
+    body: ConfirmOnlyRequest | None = None,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict:
+    """停止该浏览器任务（browser_task.stop，需 confirm=true）。"""
+    data = await subagents_browser_service.browser_stop(
+        db, agent_id, task_id, confirm=_confirmed(body)
+    )
+    _audit(admin, "browser_task.stop", agent_id, task=task_id)
+    return {"data": data}
+
+
+@router.post("/agents/{agent_id}/browser-tasks/{task_id}/end-and-release")
+async def agent_browser_task_end_and_release(
+    agent_id: int,
+    task_id: str,
+    body: ConfirmOnlyRequest | None = None,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict:
+    """结束该浏览器任务并释放租约（browser_task.end_and_release，需 confirm=true）。"""
+    data = await subagents_browser_service.browser_end_and_release(
+        db, agent_id, task_id, confirm=_confirmed(body)
+    )
+    _audit(admin, "browser_task.end_and_release", agent_id, task=task_id)
+    return {"data": data}
+
+
+@router.post("/agents/{agent_id}/browser-tasks/{task_id}/clipboard/readiness")
+async def agent_browser_task_clipboard_readiness(
+    agent_id: int,
+    task_id: str,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict:
+    """查询该浏览器任务的剪贴板就绪状态（browser_task.clipboard.readiness）。"""
+    data = await subagents_browser_service.browser_clipboard_readiness(db, agent_id, task_id)
+    _audit(admin, "browser_task.clipboard.readiness", agent_id, task=task_id)
+    return {"data": data}
+
+
+@router.post("/agents/{agent_id}/browser-tasks/{task_id}/heartbeat")
+async def agent_browser_task_heartbeat(
+    agent_id: int,
+    task_id: str,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict:
+    """为该浏览器任务续约心跳（browser_task.heartbeat）。"""
+    data = await subagents_browser_service.browser_heartbeat(db, agent_id, task_id)
+    _audit(admin, "browser_task.heartbeat", agent_id, task=task_id)
+    return {"data": data}
+
+
+@router.post("/agents/{agent_id}/browser-tasks/{task_id}/present")
+async def agent_browser_task_present(
+    agent_id: int,
+    task_id: str,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict:
+    """将该浏览器任务呈现在查看器中（browser_task.present）。"""
+    data = await subagents_browser_service.browser_present(db, agent_id, task_id)
+    _audit(admin, "browser_task.present", agent_id, task=task_id)
+    return {"data": data}
+
+
+@router.post("/agents/{agent_id}/browser-tasks/{task_id}/close")
+async def agent_browser_task_close(
+    agent_id: int,
+    task_id: str,
+    body: ConfirmOnlyRequest | None = None,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict:
+    """关闭该浏览器任务（browser_task.close，需 confirm=true）。"""
+    data = await subagents_browser_service.browser_close(
+        db, agent_id, task_id, confirm=_confirmed(body)
+    )
+    _audit(admin, "browser_task.close", agent_id, task=task_id)
+    return {"data": data}
+
+
+@router.post("/agents/{agent_id}/browser-tasks/{task_id}/refresh-environment")
+async def agent_browser_task_refresh_environment(
+    agent_id: int,
+    task_id: str,
+    body: ConfirmOnlyRequest | None = None,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict:
+    """刷新该浏览器任务的环境（browser_task.refresh_environment，需 confirm=true）。"""
+    data = await subagents_browser_service.browser_refresh_environment(
+        db, agent_id, task_id, confirm=_confirmed(body)
+    )
+    _audit(admin, "browser_task.refresh_environment", agent_id, task=task_id)
+    return {"data": data}
+
+
 @router.get("/agents/{agent_id}/stream/{domain}")
 async def agent_noise_stream(
     agent_id: int,
@@ -160,4 +290,4 @@ async def agent_noise_stream(
     return StreamingResponse(frames, media_type="text/event-stream", headers=STREAM_HEADERS)
 
 
-__all__ = ["router", "STREAM_HEADERS", "ClipboardRequest"]
+__all__ = ["router", "STREAM_HEADERS", "ClipboardRequest", "ConfirmOnlyRequest"]

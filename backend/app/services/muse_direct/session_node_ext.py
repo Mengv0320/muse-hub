@@ -102,3 +102,47 @@ def set_ssh_operator(agent, enabled: bool) -> dict:
     with _session(agent, slot=_APPROVAL_SLOT) as gateway:
         gateway.call_json(method, body={}, timeout=20)
     return {"enabled": enabled, "method": method, "ok": True}
+
+
+def nodes_invoke_ack(agent, node_id: str, invocation_id: str) -> dict:
+    """Ack one device-node invocation.
+
+    [未真机验证] body 仅使用 node.list 响应已确认的 node_id 与文档中的
+    invocation_id，上游是否要求额外字段待实测确认。
+    """
+    body = {"node_id": node_id, "invocation_id": invocation_id}
+    with _session(agent, slot=_APPROVAL_SLOT) as gateway:
+        raw = gateway.call_json("nodes.invoke_ack", body=body, timeout=20)
+    return _as_dict(raw)
+
+
+def nodes_invoke_result(
+    agent,
+    node_id: str,
+    invocation_id: str,
+    result: dict | None = None,
+    error: str | None = None,
+) -> dict:
+    """Report one device-node invocation result.
+
+    [未真机验证] body 仅使用 node_id / invocation_id 两个已确认键；可选
+    result / error 字段名未经真机验证。
+    """
+    body: dict[str, Any] = {"node_id": node_id, "invocation_id": invocation_id}
+    if result is not None:
+        body["result"] = result
+    if error is not None:
+        body["error"] = error
+    with _session(agent, slot=_APPROVAL_SLOT) as gateway:
+        raw = gateway.call_json("nodes.invoke_result", body=body, timeout=20)
+    return _as_dict(raw)
+
+
+def nodes_sync(agent, node_id: str) -> dict:
+    """Request a device-node sync.
+
+    [未真机验证] body 仅使用 node.list 响应已确认的 node_id。
+    """
+    with _session(agent, slot=_APPROVAL_SLOT) as gateway:
+        raw = gateway.call_json("nodes.sync", body={"node_id": node_id}, timeout=20)
+    return _as_dict(raw)

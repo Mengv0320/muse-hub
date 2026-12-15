@@ -318,3 +318,25 @@ async def spaces_template_publish(db: Session, agent_id: int, slug: str, confirm
                         _clean_id(slug, "slug"))
     logger.info("20f spaces.share.template.publish agent=%s slug=%s", agent_id, slug)
     return result
+
+
+async def voice_active_save(db: Session, agent_id: int, voice_id: str, confirm: bool) -> dict:
+    """保存当前音色（voice.active_voice.save，需 confirm=true）。"""
+    require_confirm(confirm, "voice.active_voice.save")
+    agent = get_direct_agent(db, agent_id)
+    result = await _run(library_content_ext.voice_active_save, agent, _clean_id(voice_id, "voice_id"))
+    logger.info("20f voice.active_voice.save agent=%s voice_id=%s", agent_id, voice_id)
+    return result
+
+
+async def artifacts_slides_rebuild(
+    db: Session, agent_id: int, artifact_ref: str, confirm: bool
+) -> dict:
+    """重建一个 artifact 的幻灯片（artifacts.slides.rebuild，需 confirm=true）。"""
+    require_confirm(confirm, "artifacts.slides.rebuild")
+    agent = get_direct_agent(db, agent_id)
+    result = await _run(
+        library_content_ext.artifacts_slides_rebuild, agent, _clean_id(artifact_ref, "artifact_ref")
+    )
+    logger.info("20f artifacts.slides.rebuild agent=%s artifact_ref=%s", agent_id, artifact_ref)
+    return result

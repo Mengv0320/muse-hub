@@ -367,3 +367,105 @@ def test_v20_service_stream_domain_raises_app_error():
 
     with pytest.raises(AppError):
         subagents_browser_service.stream_domain("fs")
+
+
+def test_v20_browser_viewer_patches_with_body(v20_client, v20_agent, admin_headers, monkeypatch):
+    gateway = FakeGateway(responses={"browser_task.viewer": {"viewer": {"mode": "human"}}})
+    _patch_gateway(monkeypatch, gateway)
+    response = v20_client.patch(
+        f"/api/agents/{v20_agent['id']}/browser-tasks/t-1/viewer",
+        json={"mode": "human"},
+        headers=admin_headers,
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["data"] == {"viewer": {"mode": "human"}}
+    assert gateway.calls[0][0] == "browser_task.viewer"
+    assert gateway.calls[0][1]["path_params"] == {"task_id": "t-1"}
+    assert gateway.calls[0][1]["body"] == {"mode": "human"}
+
+
+def test_v20_browser_stop_requires_confirm(v20_client, v20_agent, admin_headers, monkeypatch):
+    gateway = FakeGateway(responses={"browser_task.stop": {"stopped": True}})
+    _patch_gateway(monkeypatch, gateway)
+    url = f"/api/agents/{v20_agent['id']}/browser-tasks/t-1/stop"
+    missing = v20_client.post(url, headers=admin_headers)
+    assert missing.status_code == 400 and "confirm" in missing.json()["detail"]
+    refused = v20_client.post(url, json={"confirm": False}, headers=admin_headers)
+    assert refused.status_code == 400
+    assert gateway.calls == []
+    ok = v20_client.post(url, json={"confirm": True}, headers=admin_headers)
+    assert ok.status_code == 200, ok.text
+    assert gateway.calls[0][0] == "browser_task.stop"
+    assert gateway.calls[0][1]["path_params"] == {"task_id": "t-1"}
+    assert gateway.calls[0][1]["body"] == {}
+
+
+def test_v20_browser_end_and_release_requires_confirm(v20_client, v20_agent, admin_headers, monkeypatch):
+    gateway = FakeGateway(responses={"browser_task.end_and_release": {"ended": True}})
+    _patch_gateway(monkeypatch, gateway)
+    url = f"/api/agents/{v20_agent['id']}/browser-tasks/t-1/end-and-release"
+    assert v20_client.post(url, headers=admin_headers).status_code == 400
+    assert gateway.calls == []
+    ok = v20_client.post(url, json={"confirm": True}, headers=admin_headers)
+    assert ok.status_code == 200, ok.text
+    assert gateway.calls[0][0] == "browser_task.end_and_release"
+
+
+def test_v20_browser_clipboard_readiness_posts_to_gateway(
+    v20_client, v20_agent, admin_headers, monkeypatch
+):
+    gateway = FakeGateway(responses={"browser_task.clipboard.readiness": {"ready": True}})
+    _patch_gateway(monkeypatch, gateway)
+    response = v20_client.post(
+        f"/api/agents/{v20_agent['id']}/browser-tasks/t-1/clipboard/readiness",
+        headers=admin_headers,
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["data"] == {"ready": True}
+    assert gateway.calls[0][0] == "browser_task.clipboard.readiness"
+
+
+def test_v20_browser_lifecycle_extras_forward(v20_client, v20_agent, admin_headers, monkeypatch):
+    gateway = FakeGateway(responses={
+        "browser_task.heartbeat": {"ok": True},
+        "browser_task.present": {"ok": True},
+        "browser_task.close": {"closed": True},
+        "browser_task.refresh_environment": {"refreshed": True},
+    })
+    _patch_gateway(monkeypatch, gateway)
+    base = f"/api/agents/{v20_agent['id']}/browser-tasks/t-1"
+    assert v20_client.post(f"{base}/heartbeat", headers=admin_headers).status_code == 200
+    assert v20_client.post(f"{base}/present", headers=admin_headers).status_code == 200
+    assert v20_client.post(f"{base}/close", headers=admin_headers).status_code == 400
+    assert v20_client.post(
+        f"{base}/close", json={"confirm": True}, headers=admin_headers
+    ).status_code == 200
+    assert v20_client.post(f"{base}/refresh-environment", headers=admin_headers).status_code == 400
+    assert v20_client.post(
+        f"{base}/refresh-environment", json={"confirm": True}, headers=admin_headers
+    ).status_code == 200
+    assert [call[0] for call in gateway.calls] == [
+        "browser_task.heartbeat",
+        "browser_task.present",
+        "browser_task.close",
+        "browser_task.refresh_environment",
+    ]
+
+
+def test_v20_browser_stop_maps_403_and_404(v20_client, v20_agent, admin_headers, monkeypatch):
+    url = f"/api/agents/{v20_agent['id']}/browser-tasks/t-1/stop"
+    _patch_gateway(monkeypatch, FakeGateway(responses={"browser_task.stop": gateway_failure(403)}))
+    denied = v20_client.post(url, json={"confirm": True}, headers=admin_headers)
+    assert denied.status_code == 403 and "403" in denied.json()["detail"]
+    _patch_gateway(monkeypatch, FakeGateway(responses={"browser_task.stop": gateway_failure(404)}))
+    missing = v20_client.post(url, json={"confirm": True}, headers=admin_headers)
+    assert missing.status_code == 404 and "不存在" in missing.json()["detail"]
+
+
+def test_v20_browser_viewer_rejects_non_object_body(v20_client, v20_agent, admin_headers):
+    response = v20_client.patch(
+        f"/api/agents/{v20_agent['id']}/browser-tasks/t-1/viewer",
+        json=["not", "an", "object"],
+        headers=admin_headers,
+    )
+    assert response.status_code == 422

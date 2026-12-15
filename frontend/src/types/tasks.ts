@@ -79,6 +79,24 @@ export interface DispatchPreviewOut {
   recommended_agent_id: number | null
   candidates: DispatchCandidateOut[]
 }
+export interface SchedulerTaskBriefOut {
+  id: number
+  title: string
+  priority: string
+  required_tags: string[]
+  assignee_agent_id: number | null
+  depends_on_task_id: number | null
+}
+export interface SchedulerPlanOut {
+  channel_id: number
+  counts: Record<string, number>
+  next_task: SchedulerTaskBriefOut | null
+  ready: SchedulerTaskBriefOut[]
+  blocked: SchedulerTaskBriefOut[]
+  recommended_agent_id: number | null
+  candidates: DispatchCandidateOut[]
+  hint: string
+}
 export interface MuseNativeTaskOut {
   job_id: string
   title: string
@@ -139,4 +157,3 @@ export interface PlaybookLaunchInput {
   channel_id: number
   topic: string
 }
-

@@ -195,3 +195,21 @@ def spaces_debug_invocations(agent, slug: str) -> dict:
 def spaces_share_template_publish(agent, slug: str) -> dict:
     """Publish a shared Space template (service layer confirms first)."""
     return _call(agent, "spaces.share.template.publish", path_params={"slug": slug}, body={})
+
+
+def voice_active_save(agent, voice_id: str) -> dict:
+    """Save the active voice via voice.active_voice.save."""
+    return _call(agent, "voice.active_voice.save", body={"voice_id": voice_id})
+
+
+def artifacts_slides_rebuild(agent, artifact_ref: str) -> dict:
+    """Rebuild the slides of one artifact (routes.json timeout 180000ms).
+
+    [未真机验证] body 仅使用 artifacts.list 响应确认的 artifact_ref 键；
+    上游是否要求其它字段待实测确认。
+    """
+    with _session(agent, slot=_APPROVAL_SLOT) as gateway:
+        raw = gateway.call_json(
+            "artifacts.slides.rebuild", body={"artifact_ref": artifact_ref}, timeout=180
+        )
+    return _as_dict(raw)

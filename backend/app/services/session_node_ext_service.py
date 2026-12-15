@@ -190,3 +190,52 @@ async def set_ssh_operator(db: Session, agent_id: int, enabled: bool, confirm: b
 def ssh_boundary() -> dict:
     """Return the statically recorded ssh_access protocol boundary."""
     return dict(SSH_BOUNDARY)
+
+
+async def nodes_invoke_ack(
+    db: Session, agent_id: int, node_id: str, invocation_id: str, confirm: bool
+) -> dict:
+    """回执设备节点调用确认（nodes.invoke_ack，需 confirm=true）。"""
+    require_confirm(confirm, "nodes.invoke_ack")
+    agent = get_direct_agent(db, agent_id)
+    data = await _run(
+        session_node_ext.nodes_invoke_ack,
+        agent,
+        _clean(node_id, "node_id"),
+        _clean(invocation_id, "invocation_id"),
+    )
+    logger.info("20f nodes.invoke_ack agent=%s node=%s invocation=%s", agent_id, node_id, invocation_id)
+    return data
+
+
+async def nodes_invoke_result(
+    db: Session,
+    agent_id: int,
+    node_id: str,
+    invocation_id: str,
+    result: dict | None,
+    error: str | None,
+    confirm: bool,
+) -> dict:
+    """回执设备节点调用结果（nodes.invoke_result，需 confirm=true）。"""
+    require_confirm(confirm, "nodes.invoke_result")
+    agent = get_direct_agent(db, agent_id)
+    data = await _run(
+        session_node_ext.nodes_invoke_result,
+        agent,
+        _clean(node_id, "node_id"),
+        _clean(invocation_id, "invocation_id"),
+        result,
+        error,
+    )
+    logger.info("20f nodes.invoke_result agent=%s node=%s invocation=%s", agent_id, node_id, invocation_id)
+    return data
+
+
+async def nodes_sync(db: Session, agent_id: int, node_id: str, confirm: bool) -> dict:
+    """请求设备节点同步（nodes.sync，需 confirm=true）。"""
+    require_confirm(confirm, "nodes.sync")
+    agent = get_direct_agent(db, agent_id)
+    data = await _run(session_node_ext.nodes_sync, agent, _clean(node_id, "node_id"))
+    logger.info("20f nodes.sync agent=%s node=%s", agent_id, node_id)
+    return data

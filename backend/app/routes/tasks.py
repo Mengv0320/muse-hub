@@ -16,10 +16,10 @@ from app.routes.deps import require_admin
 from app.schemas.common import Data, Page
 from app.schemas.message import MessageOut
 from app.schemas.task import (
-    DispatchPreviewOut, DispatchPreviewRequest, TaskCreate, TaskDetail, TaskOut, TaskRequeue,
-    TaskReviewRequest, TaskStatus, TaskUpdate,
+    DispatchPreviewOut, DispatchPreviewRequest, SchedulerPlanOut, TaskCreate, TaskDetail, TaskOut,
+    TaskRequeue, TaskReviewRequest, TaskStatus, TaskUpdate,
 )
-from app.services import dispatch_service, muse_direct_client, task_service
+from app.services import dispatch_service, muse_direct_client, task_service, team_scheduler_service
 
 router = APIRouter(prefix="/api/tasks", tags=["tasks"], dependencies=[Depends(require_admin)])
 
@@ -79,6 +79,13 @@ def dispatch_preview(payload: DispatchPreviewRequest, db: Session = Depends(get_
     """Rank members by skill, readiness, workload and cached Muse quota."""
     preview = dispatch_service.preview_dispatch(db, payload.channel_id, payload.required_tags)
     return {"data": DispatchPreviewOut.model_validate(preview)}
+
+
+@router.get("/scheduler-plan", response_model=Data[SchedulerPlanOut])
+def scheduler_plan(channel_id: int = Query(gt=0), db: Session = Depends(get_db)) -> dict:
+    """Return the next-move plan for one channel's task board."""
+    plan = team_scheduler_service.build_scheduler_plan(db, channel_id)
+    return {"data": SchedulerPlanOut.model_validate(plan)}
 
 
 def _fetch_agent_native_tasks(snapshot) -> list[dict]:

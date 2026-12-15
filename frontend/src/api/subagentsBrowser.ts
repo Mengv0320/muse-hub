@@ -142,6 +142,91 @@ export function browserClipboard(
   )
 }
 
+export function browserViewer(
+  agentId: number,
+  taskId: string,
+  payload: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/agents/${agentId}/browser-tasks/${encodeURIComponent(taskId)}/viewer`,
+    { method: 'PATCH', body: JSON.stringify(payload) },
+  )
+}
+
+export function browserStop(
+  agentId: number,
+  taskId: string,
+  confirm: boolean,
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/agents/${agentId}/browser-tasks/${encodeURIComponent(taskId)}/stop`,
+    { method: 'POST', body: JSON.stringify({ confirm }) },
+  )
+}
+
+export function browserEndAndRelease(
+  agentId: number,
+  taskId: string,
+  confirm: boolean,
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/agents/${agentId}/browser-tasks/${encodeURIComponent(taskId)}/end-and-release`,
+    { method: 'POST', body: JSON.stringify({ confirm }) },
+  )
+}
+
+export function browserClipboardReadiness(
+  agentId: number,
+  taskId: string,
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/agents/${agentId}/browser-tasks/${encodeURIComponent(taskId)}/clipboard/readiness`,
+    { method: 'POST' },
+  )
+}
+
+export function browserHeartbeat(
+  agentId: number,
+  taskId: string,
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/agents/${agentId}/browser-tasks/${encodeURIComponent(taskId)}/heartbeat`,
+    { method: 'POST' },
+  )
+}
+
+export function browserPresent(
+  agentId: number,
+  taskId: string,
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/agents/${agentId}/browser-tasks/${encodeURIComponent(taskId)}/present`,
+    { method: 'POST' },
+  )
+}
+
+export function browserClose(
+  agentId: number,
+  taskId: string,
+  confirm: boolean,
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/agents/${agentId}/browser-tasks/${encodeURIComponent(taskId)}/close`,
+    { method: 'POST', body: JSON.stringify({ confirm }) },
+  )
+}
+
+export function browserRefreshEnvironment(
+  agentId: number,
+  taskId: string,
+  confirm: boolean,
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/agents/${agentId}/browser-tasks/${encodeURIComponent(taskId)}/refresh-environment`,
+    { method: 'POST', body: JSON.stringify({ confirm }) },
+  )
+}
+
 function parseNoiseFrames(chunk: string): NoiseStreamFrame[] {
   const frames: NoiseStreamFrame[] = []
   for (const line of chunk.split('\n')) {

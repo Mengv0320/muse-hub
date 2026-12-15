@@ -424,3 +424,138 @@ def test_single_account_404_reads_gateway_payload(muse_client, direct_agent, adm
     response = muse_client.get(f"{_base(direct_agent)}/connectors/adobe/accounts", headers=admin_headers)
     assert response.status_code == 200, response.text
     assert response.json()["data"]["supports_multiple_accounts"] is False
+
+
+@pytest.mark.parametrize(
+    "path,payload",
+    [
+        ("nodes/n1/invoke-ack", {"invocation_id": "inv-1"}),
+        ("nodes/n1/invoke-result", {"invocation_id": "inv-1"}),
+        ("nodes/n1/sync", {}),
+        ("artifacts/slides/rebuild", {"artifact_ref": "artifact:1"}),
+        ("voice/active", {"voice_id": "avocado_v2:MAI_01"}),
+    ],
+)
+def test_new_write_routes_require_confirmation(
+    muse_client, direct_agent, admin_headers, fake_gateway, path, payload
+):
+    response = muse_client.post(
+        f"{_base(direct_agent)}/{path}", json=payload, headers=admin_headers
+    )
+    assert response.status_code == 400
+    assert "confirm" in response.json()["detail"]
+    assert fake_gateway.calls == []
+
+
+def test_node_invoke_ack_success_sends_node_and_invocation(
+    muse_client, direct_agent, admin_headers, fake_gateway
+):
+    fake_gateway.responses["nodes.invoke_ack"] = {"ok": True}
+    response = muse_client.post(
+        f"{_base(direct_agent)}/nodes/n1/invoke-ack",
+        json={"invocation_id": "inv-1", "confirm": True},
+        headers=admin_headers,
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["data"] == {"ok": True}
+    call = fake_gateway.calls[0]
+    assert call["route"] == "nodes.invoke_ack"
+    assert call["body"] == {"node_id": "n1", "invocation_id": "inv-1"}
+
+
+def test_node_invoke_result_success_sends_result(
+    muse_client, direct_agent, admin_headers, fake_gateway
+):
+    response = muse_client.post(
+        f"{_base(direct_agent)}/nodes/n1/invoke-result",
+        json={"invocation_id": "inv-1", "result": {"status": "done"}, "confirm": True},
+        headers=admin_headers,
+    )
+    assert response.status_code == 200, response.text
+    call = fake_gateway.calls[0]
+    assert call["route"] == "nodes.invoke_result"
+    assert call["body"] == {
+        "node_id": "n1",
+        "invocation_id": "inv-1",
+        "result": {"status": "done"},
+    }
+
+
+def test_node_sync_success_sends_node_id(muse_client, direct_agent, admin_headers, fake_gateway):
+    response = muse_client.post(
+        f"{_base(direct_agent)}/nodes/n1/sync", json={"confirm": True}, headers=admin_headers
+    )
+    assert response.status_code == 200, response.text
+    call = fake_gateway.calls[0]
+    assert call["route"] == "nodes.sync"
+    assert call["body"] == {"node_id": "n1"}
+
+
+def test_slides_rebuild_success_sends_artifact_ref(
+    muse_client, direct_agent, admin_headers, fake_gateway
+):
+    response = muse_client.post(
+        f"{_base(direct_agent)}/artifacts/slides/rebuild",
+        json={"artifact_ref": "space:abc", "confirm": True},
+        headers=admin_headers,
+    )
+    assert response.status_code == 200, response.text
+    call = fake_gateway.calls[0]
+    assert call["route"] == "artifacts.slides.rebuild"
+    assert call["body"] == {"artifact_ref": "space:abc"}
+    assert call["timeout"] == 180
+
+
+def test_voice_active_save_success_sends_voice_id(
+    muse_client, direct_agent, admin_headers, fake_gateway
+):
+    fake_gateway.responses["voice.active_voice.save"] = {"voice_id": "avocado_v2:MAI_01"}
+    response = muse_client.post(
+        f"{_base(direct_agent)}/voice/active",
+        json={"voice_id": "avocado_v2:MAI_01", "confirm": True},
+        headers=admin_headers,
+    )
+    assert response.status_code == 200, response.text
+    call = fake_gateway.calls[0]
+    assert call["route"] == "voice.active_voice.save"
+    assert call["body"] == {"voice_id": "avocado_v2:MAI_01"}
+
+
+def test_node_invoke_ack_gateway_403_is_mapped(
+    muse_client, direct_agent, admin_headers, fake_gateway
+):
+    fake_gateway.responses["nodes.invoke_ack"] = GatewayError(403, {"error": "forbidden"})
+    response = muse_client.post(
+        f"{_base(direct_agent)}/nodes/n1/invoke-ack",
+        json={"invocation_id": "inv-1", "confirm": True},
+        headers=admin_headers,
+    )
+    assert response.status_code == 403, response.text
+    assert "403" in response.json()["detail"]
+
+
+def test_slides_rebuild_gateway_403_is_mapped(
+    muse_client, direct_agent, admin_headers, fake_gateway
+):
+    fake_gateway.responses["artifacts.slides.rebuild"] = GatewayError(403, {"error": "forbidden"})
+    response = muse_client.post(
+        f"{_base(direct_agent)}/artifacts/slides/rebuild",
+        json={"artifact_ref": "space:abc", "confirm": True},
+        headers=admin_headers,
+    )
+    assert response.status_code == 403, response.text
+
+
+def test_voice_active_save_403_gate_returns_chinese_message(
+    muse_client, direct_agent, admin_headers, fake_gateway
+):
+    fake_gateway.responses["voice.active_voice.save"] = GatewayError(
+        403, {"error": "voice_calling_not_enabled"}
+    )
+    response = muse_client.post(
+        f"{_base(direct_agent)}/voice/active",
+        json={"voice_id": "avocado_v2:MAI_01", "confirm": True},
+        headers=admin_headers,
+    )
+    assert response.status_code == 403, response.text
+    assert "voice_calling_not_enabled" in response.json()["detail"]

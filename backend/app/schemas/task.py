@@ -110,6 +110,30 @@ class DispatchPreviewOut(BaseModel):
     candidates: list[DispatchCandidateOut]
 
 
+class SchedulerTaskBriefOut(BaseModel):
+    """One compact task row in the channel's scheduler plan."""
+
+    id: int
+    title: str
+    priority: str
+    required_tags: list[str]
+    assignee_agent_id: int | None = None
+    depends_on_task_id: int | None = None
+
+
+class SchedulerPlanOut(BaseModel):
+    """Read-only next-move view for the team scheduler."""
+
+    channel_id: int
+    counts: dict[str, int]
+    next_task: SchedulerTaskBriefOut | None = None
+    ready: list[SchedulerTaskBriefOut] = Field(default_factory=list)
+    blocked: list[SchedulerTaskBriefOut] = Field(default_factory=list)
+    recommended_agent_id: int | None = None
+    candidates: list[DispatchCandidateOut] = Field(default_factory=list)
+    hint: str
+
+
 class TaskEventOut(BaseModel):
     id: int
     task_id: int

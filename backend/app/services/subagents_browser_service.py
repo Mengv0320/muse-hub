@@ -16,6 +16,7 @@ from app.services.workspace_service import get_direct_agent
 LIMIT_DEFAULT = 20
 LIMIT_MAX = 100
 CLIPBOARD_TEXT_MAX = 16384
+CONFIRM_HINT = "属于敏感写操作，必须显式确认（confirm=true）才能执行"
 
 _STATUS_HINTS: dict[int, str] = {
     400: "Muse 拒绝了该请求（400）",
@@ -251,6 +252,107 @@ async def browser_clipboard(
         raise _browser_error(exc) from exc
 
 
+def require_confirm(confirm: bool, action: str) -> None:
+    """Reject a sensitive browser task write unless confirm is explicitly true."""
+    if not confirm:
+        raise AppError(f"{action} {CONFIRM_HINT}", 400)
+
+
+def _viewer_body(payload: Any) -> dict[str, Any]:
+    """Validate the free-form viewer patch body as a JSON object."""
+    if payload is None:
+        return {}
+    if not isinstance(payload, dict):
+        raise AppError("viewer 参数必须是 JSON 对象", 400)
+    return payload
+
+
+async def _task_call(method: Any, db: Session, agent_id: int, task_id: str) -> dict[str, Any]:
+    """Load the agent and run one bare browser task wrapper in a worker thread."""
+    agent = get_direct_agent(db, agent_id)
+    safe_task = subagents_browser.validate_task_id(task_id)
+    try:
+        return await asyncio.to_thread(method, agent, safe_task)
+    except AppError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - gateway failures are user-visible
+        raise _browser_error(exc) from exc
+
+
+async def browser_viewer(
+    db: Session, agent_id: int, task_id: str, payload: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Patch the viewer state of one browser task (browser_task.viewer)."""
+    agent = get_direct_agent(db, agent_id)
+    safe_task = subagents_browser.validate_task_id(task_id)
+    body = _viewer_body(payload)
+    try:
+        return await asyncio.to_thread(
+            subagents_browser.browser_task_viewer, agent, safe_task, body
+        )
+    except AppError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - gateway failures are user-visible
+        raise _browser_error(exc) from exc
+
+
+async def browser_stop(
+    db: Session, agent_id: int, task_id: str, confirm: bool = False
+) -> dict[str, Any]:
+    """Stop a running browser task only after explicit confirmation."""
+    require_confirm(confirm, "browser_task.stop")
+    return await _task_call(subagents_browser.browser_task_stop, db, agent_id, task_id)
+
+
+async def browser_end_and_release(
+    db: Session, agent_id: int, task_id: str, confirm: bool = False
+) -> dict[str, Any]:
+    """End a browser task and release its lease after explicit confirmation."""
+    require_confirm(confirm, "browser_task.end_and_release")
+    return await _task_call(subagents_browser.browser_task_end_and_release, db, agent_id, task_id)
+
+
+async def browser_clipboard_readiness(
+    db: Session, agent_id: int, task_id: str
+) -> dict[str, Any]:
+    """Read the browser task clipboard readiness flag (browser_task.clipboard.readiness)."""
+    return await _task_call(
+        subagents_browser.browser_task_clipboard_readiness, db, agent_id, task_id
+    )
+
+
+async def browser_heartbeat(
+    db: Session, agent_id: int, task_id: str
+) -> dict[str, Any]:
+    """Send one browser task heartbeat (browser_task.heartbeat)."""
+    return await _task_call(subagents_browser.browser_task_heartbeat, db, agent_id, task_id)
+
+
+async def browser_present(
+    db: Session, agent_id: int, task_id: str
+) -> dict[str, Any]:
+    """Present one browser task in the viewer (browser_task.present)."""
+    return await _task_call(subagents_browser.browser_task_present, db, agent_id, task_id)
+
+
+async def browser_close(
+    db: Session, agent_id: int, task_id: str, confirm: bool = False
+) -> dict[str, Any]:
+    """Close one browser task only after explicit confirmation."""
+    require_confirm(confirm, "browser_task.close")
+    return await _task_call(subagents_browser.browser_task_close, db, agent_id, task_id)
+
+
+async def browser_refresh_environment(
+    db: Session, agent_id: int, task_id: str, confirm: bool = False
+) -> dict[str, Any]:
+    """Refresh the browser environment after explicit confirmation."""
+    require_confirm(confirm, "browser_task.refresh_environment")
+    return await _task_call(
+        subagents_browser.browser_task_refresh_environment, db, agent_id, task_id
+    )
+
+
 def get_agent(db: Session, agent_id: int) -> Agent:
     """Load one logged-in direct Muse agent for a stream route."""
     return get_direct_agent(db, agent_id)
@@ -286,6 +388,15 @@ __all__ = [
     "browser_takeover",
     "browser_release",
     "browser_clipboard",
+    "require_confirm",
+    "browser_viewer",
+    "browser_stop",
+    "browser_end_and_release",
+    "browser_clipboard_readiness",
+    "browser_heartbeat",
+    "browser_present",
+    "browser_close",
+    "browser_refresh_environment",
     "stream_domain",
     "stream_events",
 ]

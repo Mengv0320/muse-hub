@@ -42,7 +42,7 @@
               <p class="mt-0.5 truncate text-[11px] text-[#52525B]">{{ taskMeta(task) }}</p>
               <p class="mt-0.5 truncate text-[11px] text-[#8A8A93]">{{ snapshotText(task) }}</p>
             </div>
-            <div class="flex shrink-0 items-center gap-2">
+            <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
                 class="h-10 min-w-10 rounded-lg bg-[#18181B] px-3 text-[12px] text-[#EAEAEF] transition-opacity hover:opacity-90 disabled:opacity-40"
@@ -61,6 +61,24 @@
               >
                 释放
               </button>
+              <button
+                type="button"
+                class="h-10 min-w-10 rounded-lg border border-[#EAEAEF] px-3 text-[12px] text-[#52525B] transition-colors hover:border-[#18181B] hover:text-[#111113] disabled:opacity-40"
+                aria-label="停止远程浏览器任务"
+                :disabled="busyKey !== ''"
+                @click="run(task.task_id, 'stop')"
+              >
+                停止
+              </button>
+              <button
+                type="button"
+                class="h-10 min-w-10 rounded-lg border border-[#EAEAEF] px-3 text-[12px] text-[#52525B] transition-colors hover:border-[#18181B] hover:text-[#111113] disabled:opacity-40"
+                aria-label="结束并释放远程浏览器任务"
+                :disabled="busyKey !== ''"
+                @click="run(task.task_id, 'endAndRelease')"
+              >
+                结束并释放
+              </button>
             </div>
           </div>
         </li>
@@ -73,12 +91,23 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { RefreshCw } from 'lucide-vue-next'
 import {
+  browserEndAndRelease,
   browserRelease,
+  browserStop,
   browserTakeover,
   fetchBrowserContext,
   type BrowserContextPayload,
   type BrowserTaskRow,
 } from '@/api/subagentsBrowser'
+
+type BrowserTaskAction = 'takeover' | 'release' | 'stop' | 'endAndRelease'
+
+const ACTION_NOTICES: Record<BrowserTaskAction, string> = {
+  takeover: '已提交接管请求。',
+  release: '已提交释放请求。',
+  stop: '已提交停止请求。',
+  endAndRelease: '已提交结束并释放请求。',
+}
 
 const props = defineProps<{ agentId: number }>()
 
@@ -117,16 +146,22 @@ async function load(): Promise<void> {
   }
 }
 
-async function run(taskId: string, kind: 'takeover' | 'release'): Promise<void> {
+async function run(taskId: string, kind: BrowserTaskAction): Promise<void> {
+  if (kind === 'stop' || kind === 'endAndRelease') {
+    const prompt = kind === 'stop' ? '确认停止该远程浏览器任务？' : '确认结束并释放该远程浏览器任务？'
+    if (!window.confirm(prompt)) return
+  }
   const agentId = props.agentId
   const seq = ++runSeq
   busyKey.value = `${kind}:${taskId}`
   notice.value = ''
   try {
     if (kind === 'takeover') await browserTakeover(agentId, taskId)
-    else await browserRelease(agentId, taskId)
+    else if (kind === 'release') await browserRelease(agentId, taskId)
+    else if (kind === 'stop') await browserStop(agentId, taskId, true)
+    else await browserEndAndRelease(agentId, taskId, true)
     if (seq !== runSeq || props.agentId !== agentId) return
-    notice.value = kind === 'takeover' ? '已提交接管请求。' : '已提交释放请求。'
+    notice.value = ACTION_NOTICES[kind]
     await load()
   } catch (err) {
     if (seq !== runSeq || props.agentId !== agentId) return

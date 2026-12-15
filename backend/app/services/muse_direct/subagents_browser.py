@@ -21,6 +21,14 @@ BROWSER_TASK_GET = "browser_task.get"
 BROWSER_TASK_LEASE_INFO = "browser_task.lease_info"
 BROWSER_TASK_TAKEOVER = "browser_task.takeover"
 BROWSER_TASK_RELEASE = "browser_task.release"
+BROWSER_TASK_STOP = "browser_task.stop"
+BROWSER_TASK_END_AND_RELEASE = "browser_task.end_and_release"
+BROWSER_TASK_VIEWER = "browser_task.viewer"
+BROWSER_TASK_HEARTBEAT = "browser_task.heartbeat"
+BROWSER_TASK_PRESENT = "browser_task.present"
+BROWSER_TASK_CLOSE = "browser_task.close"
+BROWSER_TASK_REFRESH_ENVIRONMENT = "browser_task.refresh_environment"
+BROWSER_TASK_CLIPBOARD_READINESS = "browser_task.clipboard.readiness"
 CLIPBOARD_METHODS = {
     "copy": "browser_task.clipboard.copy",
     "paste": "browser_task.clipboard.paste",
@@ -132,6 +140,96 @@ def browser_task_release(agent: Any, task_id: str) -> dict[str, Any]:
         path_params={"task_id": validate_task_id(task_id)},
         body={},
         timeout=10.0,
+    )
+
+
+def browser_task_stop(agent: Any, task_id: str) -> dict[str, Any]:
+    """Stop one browser task without releasing its lease."""
+    return _call(
+        agent,
+        BROWSER_TASK_STOP,
+        path_params={"task_id": validate_task_id(task_id)},
+        body={},
+        timeout=15.0,
+    )
+
+
+def browser_task_end_and_release(agent: Any, task_id: str) -> dict[str, Any]:
+    """End one browser task and release its lease (long-running Muse call)."""
+    return _call(
+        agent,
+        BROWSER_TASK_END_AND_RELEASE,
+        path_params={"task_id": validate_task_id(task_id)},
+        body={},
+        timeout=120.0,
+    )
+
+
+def browser_task_viewer(
+    agent: Any, task_id: str, body: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Patch a browser task viewer payload (passed through to Muse)."""
+    return _call(
+        agent,
+        BROWSER_TASK_VIEWER,
+        path_params={"task_id": validate_task_id(task_id)},
+        body=body or {},
+        timeout=15.0,
+    )
+
+
+def browser_task_clipboard_readiness(agent: Any, task_id: str) -> dict[str, Any]:
+    """Ask whether the browser task clipboard can be read or written."""
+    return _call(
+        agent,
+        BROWSER_TASK_CLIPBOARD_READINESS,
+        path_params={"task_id": validate_task_id(task_id)},
+        body={},
+        timeout=15.0,
+    )
+
+
+def browser_task_heartbeat(agent: Any, task_id: str) -> dict[str, Any]:
+    """Send one agent heartbeat for a browser task."""
+    return _call(
+        agent,
+        BROWSER_TASK_HEARTBEAT,
+        path_params={"task_id": validate_task_id(task_id)},
+        body={},
+        timeout=10.0,
+    )
+
+
+def browser_task_present(agent: Any, task_id: str) -> dict[str, Any]:
+    """Mark one browser task as presented in the live viewer."""
+    return _call(
+        agent,
+        BROWSER_TASK_PRESENT,
+        path_params={"task_id": validate_task_id(task_id)},
+        body={},
+        timeout=20.0,
+    )
+
+
+def browser_task_close(agent: Any, task_id: str) -> dict[str, Any]:
+    """Close one browser task."""
+    return _call(
+        agent,
+        BROWSER_TASK_CLOSE,
+        path_params={"task_id": validate_task_id(task_id)},
+        body={},
+        timeout=10.0,
+    )
+
+
+def browser_task_refresh_environment(agent: Any, task_id: str) -> dict[str, Any]:
+    """Refresh the browser environment for one task (long-running Muse call)."""
+    return _call(
+        agent,
+        BROWSER_TASK_REFRESH_ENVIRONMENT,
+        path_params={"task_id": validate_task_id(task_id)},
+        body={},
+        timeout=150.0,
     )
 
 

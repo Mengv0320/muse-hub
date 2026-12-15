@@ -29,6 +29,7 @@
 - `AddAgentModal` 的 Handle 行在窄屏不再挤压换行。
 - Synced 群聊提示恢复上下文：阶段摘要、长期规则、期间队友消息与最近 8 条群聊窗口重新注入，不再只看当前一句。
 - 协作剧本启动弹窗在角色覆盖不齐时禁用「创建任务链」并说明缺哪些角色，避免创建出永远无人可认领的待派任务链。
+- 军团 `control-overview` 五个 section 使用独立 gateway slot，不再被同一把 `fleet` 锁串成 23.88s；`/muse/connectors` 去掉 consent/icon_url 等超大字段（451KB → 76KB），列表首屏不再被 281 条原始数据拖慢。
 
 ### 文档与工程
 - README 首屏精简（279 → 51 行），完整正文移到 `docs/guide/features.md`；52 篇内部计划/审计稿归档到 `docs/internal/`。

@@ -559,3 +559,27 @@ def test_voice_active_save_403_gate_returns_chinese_message(
     )
     assert response.status_code == 403, response.text
     assert "voice_calling_not_enabled" in response.json()["detail"]
+
+
+def test_connectors_list_drops_oversized_consent_and_icon_fields(
+    muse_client, direct_agent, admin_headers, fake_gateway
+):
+    fake_gateway.responses["connectors.list"] = {
+        "connectors": [
+            {
+                "id": "c1",
+                "name": "Connector One",
+                "state": "connected",
+                "needs_reauth": False,
+                "description": "d" * 500,
+                "icon_url": "data:image/png;base64," + "A" * 5000,
+                "consent": [{"text": "x" * 5000}],
+            }
+        ]
+    }
+    response = muse_client.get(f"{_base(direct_agent)}/connectors", headers=admin_headers)
+    assert response.status_code == 200, response.text
+    row = response.json()["data"]["connectors"][0]
+    assert row["id"] == "c1" and row["state"] == "connected"
+    assert "consent" not in row and "icon_url" not in row
+    assert len(row["description"]) == 200

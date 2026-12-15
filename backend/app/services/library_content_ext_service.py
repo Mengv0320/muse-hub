@@ -148,11 +148,34 @@ async def memory_consolidate(db: Session, agent_id: int, confirm: bool) -> dict:
     return result
 
 
+_CONNECTOR_BRIEF_KEYS = (
+    "id",
+    "name",
+    "state",
+    "needs_reauth",
+    "is_custom",
+    "management_kind",
+    "non_confidential",
+    "supports_multiple_accounts",
+    "hidden_methods",
+)
+
+
+def _connector_brief(row: dict) -> dict:
+    """Drop the megabyte-scale consent/icon fields while keeping list state."""
+    brief = {key: row[key] for key in _CONNECTOR_BRIEF_KEYS if key in row}
+    description = str(row.get("description") or "")
+    if description:
+        brief["description"] = description[:200]
+    return brief
+
+
 async def connectors_list(db: Session, agent_id: int) -> dict:
     """List connectors for one agent."""
     agent = get_direct_agent(db, agent_id)
     raw = await _run(library_content_ext.connectors_list, agent)
     rows = raw.get("connectors") if isinstance(raw.get("connectors"), list) else []
+    rows = [_connector_brief(row) for row in rows if isinstance(row, dict)]
     return {"agent_id": agent_id, "connectors": rows, "count": len(rows)}
 
 

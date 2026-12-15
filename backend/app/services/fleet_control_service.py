@@ -15,11 +15,11 @@ from app.services.muse_direct.errors import MuseDirectError
 
 _ADDRESS_KEYS = ("address", "email", "email_address", "mailbox")
 _OVERVIEW_SECTIONS = {
-    "model": fleet_control.get_model,
-    "skills": fleet_control.list_skills,
-    "connectors": fleet_control.list_connectors,
-    "egress": fleet_control.get_egress_overview,
-    "spaces": fleet_control.list_spaces,
+    "model": lambda agent: fleet_control.get_model(agent, slot="fleet-overview-model"),
+    "skills": lambda agent: fleet_control.list_skills(agent, slot="fleet-overview-skills"),
+    "connectors": lambda agent: fleet_control.list_connectors(agent, slot="fleet-overview-connectors"),
+    "egress": lambda agent: fleet_control.get_egress_overview(agent, slot="fleet-overview-egress"),
+    "spaces": lambda agent: fleet_control.list_spaces(agent, slot="fleet-overview-spaces"),
 }
 
 

@@ -224,9 +224,9 @@ def _normalize_model(raw) -> dict:
     }
 
 
-def get_model(agent) -> dict:
+def get_model(agent, *, slot: str = "fleet") -> dict:
     """Read the active model for one agent."""
-    with _session(agent, slot="fleet") as gateway:
+    with _session(agent, slot=slot) as gateway:
         raw = gateway.call_json("model.get", body={}, timeout=15)
     return _normalize_model(raw)
 
@@ -254,10 +254,10 @@ def _route_missing(exc: BaseException) -> bool:
     return False
 
 
-def _call_skills(agent, route: str, body: dict | None = None):
+def _call_skills(agent, route: str, body: dict | None = None, *, slot: str = "fleet"):
     """Call a skills route, translating a retired route into a clear business error."""
     try:
-        with _session(agent, slot="fleet") as gateway:
+        with _session(agent, slot=slot) as gateway:
             return gateway.call_json(route, body=body, timeout=15)
     except AppError:
         raise
@@ -267,9 +267,9 @@ def _call_skills(agent, route: str, body: dict | None = None):
         raise
 
 
-def list_skills(agent) -> list[dict]:
+def list_skills(agent, *, slot: str = "fleet") -> list[dict]:
     """List skills exposed by the agent gateway."""
-    raw = _call_skills(agent, "skills.list")
+    raw = _call_skills(agent, "skills.list", slot=slot)
     return [_normalize_skill(item) for item in _as_list(raw, "skills") if isinstance(item, dict)]
 
 
@@ -282,9 +282,9 @@ def set_skill_disabled(agent, skill_id: str, disabled: bool) -> dict:
     return raw if isinstance(raw, dict) else {"ok": bool(raw)}
 
 
-def list_connectors(agent) -> list[dict]:
+def list_connectors(agent, *, slot: str = "fleet") -> list[dict]:
     """List connectors and their linked accounts."""
-    with _session(agent, slot="fleet") as gateway:
+    with _session(agent, slot=slot) as gateway:
         raw = gateway.call_json("connectors.list", timeout=15)
     return [_normalize_connector(item) for item in _as_list(raw, "connectors") if isinstance(item, dict)]
 
@@ -511,11 +511,11 @@ def _egress_history_summary(raw_items: list) -> list[dict]:
     return rows
 
 
-def _egress_call(agent, method: str, timeout: int = 15):
+def _egress_call(agent, method: str, timeout: int = 15, *, slot: str = "fleet"):
     """Retry one fleet route once on a transient transport failure."""
     for attempt in range(2):
         try:
-            with _session(agent, slot="fleet") as gateway:
+            with _session(agent, slot=slot) as gateway:
                 return gateway.call_json(method, body={}, timeout=timeout)
         except Exception as exc:  # noqa: BLE001 - only dead sockets get one fresh retry
             if attempt == 0 and (_is_connection_closed(exc) or is_transient_error(exc)):
@@ -524,16 +524,16 @@ def _egress_call(agent, method: str, timeout: int = 15):
     return {}
 
 
-def get_egress_overview(agent) -> dict:
+def get_egress_overview(agent, *, slot: str = "fleet") -> dict:
     """Read a bounded egress permission summary and normalized approval history."""
     result: dict = {"permissions": {}, "history": [], "history_total": 0, "errors": {}}
     try:
-        raw_permissions = _egress_call(agent, "egress.permissions")
+        raw_permissions = _egress_call(agent, "egress.permissions", slot=slot)
         result["permissions"] = _egress_permission_summary(raw_permissions)
     except Exception as exc:  # noqa: BLE001 - degrade one field only
         result["errors"]["permissions"] = _friendly_error(exc)
     try:
-        raw = _egress_call(agent, "egress.approval.history")
+        raw = _egress_call(agent, "egress.approval.history", slot=slot)
         items = [item for item in _as_list(raw, "history", "approvals") if isinstance(item, dict)]
         result["history_total"] = len(items)
         result["history"] = _egress_history_summary(items)
@@ -551,9 +551,9 @@ def update_egress_hitl(agent, payload: dict) -> dict:
     return raw if isinstance(raw, dict) else {"ok": bool(raw)}
 
 
-def list_spaces(agent) -> list[dict]:
+def list_spaces(agent, *, slot: str = "fleet") -> list[dict]:
     """List Spaces owned by the agent account."""
-    with _session(agent, slot="fleet") as gateway:
+    with _session(agent, slot=slot) as gateway:
         raw = gateway.call_json("spaces.list", timeout=15)
     return [_normalize_space(item) for item in _as_list(raw, "spaces") if isinstance(item, dict)]
 

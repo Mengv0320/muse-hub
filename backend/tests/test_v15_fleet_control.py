@@ -2,6 +2,7 @@
 
 import contextlib
 import json
+import types
 import uuid
 
 import pytest
@@ -91,6 +92,27 @@ def test_control_overview_isolates_section_failure(fleet_client, direct_agent, a
     assert body["skills"]["data"] is None and body["skills"]["error"]
     assert body["egress"]["data"] == {"permissions": {"hitl": True}}
     assert body["ok"] is False
+
+
+def test_control_overview_uses_distinct_gateway_slots(monkeypatch):
+    seen = []
+
+    def recorder(name):
+        def fake(agent, **kwargs):
+            seen.append(kwargs.get("slot"))
+            return {}
+
+        return fake
+
+    for name in ("get_model", "list_skills", "list_connectors", "get_egress_overview", "list_spaces"):
+        monkeypatch.setattr(gateway_control, name, recorder(name))
+    dummy = types.SimpleNamespace(id=1, handle="dummy", display_name="Dummy")
+    monkeypatch.setattr(fleet_control_service, "snapshot_agent", lambda agent: agent)
+    monkeypatch.setattr(fleet_control_service.workspace_service, "get_direct_agent", lambda _db, _id: dummy)
+
+    assert fleet_control_service.get_control_overview(None, 1)["ok"] is True
+    assert len(seen) == 5 and len(set(seen)) == 5
+    assert all(slot and slot.startswith("fleet-overview-") for slot in seen)
 
 
 def test_update_model_forwards_selected_model(fleet_client, direct_agent, admin_headers, monkeypatch):

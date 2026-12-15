@@ -4,6 +4,7 @@ import { Archive, Ban, ChevronDown, ChevronRight, Plus } from 'lucide-vue-next'
 import { taskApi } from '@/api/tasks'
 import TaskContractCard from './TaskContractCard.vue'
 import TaskEventTimeline from './TaskEventTimeline.vue'
+import TaskCheckpointCard from './TaskCheckpointCard.vue'
 import SchedulerInsightBar from './SchedulerInsightBar.vue'
 import SchedulerOverviewPanel from './SchedulerOverviewPanel.vue'
 import type { AgentOut, TaskOut } from '@/types/muse'
@@ -110,6 +111,7 @@ async function requeueTask(task: TaskOut) {
       <div v-if="t.current_step" class="text-[#52525B] truncate">{{ t.current_step }}</div>
       <div v-if="expandedTaskId === t.id" class="pt-2 border-t border-[#EAEAEF] space-y-2">
         <TaskContractCard v-if="taskDetails[t.id]" :task="taskDetails[t.id]" @review="reviewTask(t.id, $event)" />
+        <TaskCheckpointCard v-if="taskDetails[t.id]" :task="taskDetails[t.id]" />
         <div v-for="run in taskDetails[t.id]?.agent_runs || []" :key="run.id" class="space-y-1 text-[11px] text-[#52525B]">
           <div class="font-medium text-[#111113]">Run #{{ run.id }}（{{ run.status }}）</div>
           <div v-for="step in run.steps" :key="step.id" class="flex justify-between gap-2 pl-2"><span class="truncate">{{ step.step_no }}. {{ step.kind }}</span><span class="text-[#8A8A93] truncate max-w-[140px]">{{ step.detail.current_step || step.detail.status || 'ok' }}</span></div>

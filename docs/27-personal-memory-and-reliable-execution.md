@@ -16,4 +16,5 @@
   `summary`、可选 `progress`、`current_step`；终态返回 409。
 - `task_service.requeue_task()` 重新派发时保留 checkpoint，`attempt_count + 1`。
 - `prompting._task_prompt()` 会把 `【上次执行检查点（可续跑）】` 追加到任务提示里，下一轮接手直接续跑。
+- 任务看板展开项 `TaskCheckpointCard` 显示最近 `checkpoint.summary`、`saved_at` 与 `attempt_count`。
 - 旧 SQLite 库在 `core/db._migrate_task_contract_columns()` 中自动补列，无需手工迁移。

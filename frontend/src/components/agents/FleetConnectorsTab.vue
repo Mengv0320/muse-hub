@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { confirmDialog } from '@/composables/useConfirm'
 import { Cable, RefreshCw } from 'lucide-vue-next'
 import { ApiError } from '@/api/client'
 import { fleetControlApi, type FleetConnector } from '@/api/fleetControl'
@@ -65,8 +66,8 @@ async function openConnect(connector: FleetConnector): Promise<void> {
   }
 }
 
-function disconnectConnector(connector: FleetConnector): void {
-  if (!window.confirm(`确定断开「${connector.name}」？相关授权将被撤销。`)) return
+async function disconnectConnector(connector: FleetConnector): Promise<void> {
+  if (!await confirmDialog(`确定断开「${connector.name}」？相关授权将被撤销。`)) return
   const agentId = props.agentId
   void act('connector:' + connector.id + ':disconnect', () => fleetControlExtApi.disconnectConnector(agentId, connector.id), '连接器已断开')
 }

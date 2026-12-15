@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onUnmounted, ref, watch } from 'vue'
+import { confirmDialog } from '@/composables/useConfirm'
 import { X, ExternalLink, RefreshCw, CheckCircle2, Globe, Keyboard, RotateCcw, Trash2 } from 'lucide-vue-next'
 import { cloudLoginApi } from '@/api/cloud-login'
 import { ApiError } from '@/api/client'
@@ -47,7 +48,7 @@ function clearPoll() {
 
 async function startBrowser(resetProfile = false) {
   if (!props.agent || loading.value) return
-  if (resetProfile && !window.confirm('将清空该成员云端浏览器缓存与旧登录态并重新打开，确认继续？')) return
+  if (resetProfile && !await confirmDialog('将清空该成员云端浏览器缓存与旧登录态并重新打开，确认继续？')) return
   loading.value = true
   errorMsg.value = ''
   clearPoll()

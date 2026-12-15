@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import WorkspaceFilesModal from '@/components/vm/WorkspaceFilesModal.vue'
+import { confirmState, resolveConfirm } from '@/composables/useConfirm'
 
 const readFiles = vi.fn()
 const writeFiles = vi.fn()
@@ -28,15 +29,19 @@ describe('WorkspaceFilesModal 未保存保护', () => {
     await flushPromises()
     const vm = wrapper.vm as unknown as Record<string, any>
     vm.filesMap['SOUL.md'] = 'draft'
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
     const calls = readFiles.mock.calls.length
 
-    vm.selectFile('IDENTITY.md')
+    const first = vm.selectFile('IDENTITY.md')
+    expect(confirmState.open).toBe(true)
+    resolveConfirm(false)
+    await first
     expect(vm.activeFile).toBe('SOUL.md')
-    vm.selectFile('IDENTITY.md')
+    const second = vm.selectFile('IDENTITY.md')
+    expect(confirmState.open).toBe(true)
+    resolveConfirm(true)
+    await second
     expect(vm.activeFile).toBe('IDENTITY.md')
     expect(readFiles.mock.calls.length).toBe(calls)
-    expect(confirm).toHaveBeenCalledTimes(2)
   })
 
   it('保存失败保留输入和原值，不报成功', async () => {

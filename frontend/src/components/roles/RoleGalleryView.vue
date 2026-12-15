@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { confirmDialog } from '@/composables/useConfirm'
 import { Plus, ChevronDown, Search, Settings2, UsersRound, Workflow } from 'lucide-vue-next'
 import { agentApi } from '@/api/agents'
 import { workspaceApi } from '@/api/workspace'
@@ -158,7 +159,7 @@ function cloneCard(preset: RolePreset) {
   creatorOpen.value = true
 }
 async function deleteCustomCard(preset: RolePreset) {
-  if (!preset.serverId || !window.confirm(`确认删除角色卡「${preset.label}」？`)) return
+  if (!preset.serverId || !await confirmDialog(`确认删除角色卡「${preset.label}」？`)) return
   try {
     await rolePresetApi.remove(preset.serverId)
     serverPresets.value = serverPresets.value.filter((p) => p.serverId !== preset.serverId)

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { confirmDialog } from '@/composables/useConfirm'
 import { Lightbulb, RefreshCw } from 'lucide-vue-next'
 import { taskApi } from '@/api/tasks'
 import type { SchedulerPlanOut } from '@/types/muse'
@@ -30,7 +31,7 @@ async function assignNext() {
   const agentId = plan.value?.recommended_agent_id
   if (!task || !agentId || assigning.value) return
   const handle = recommended.value?.handle || String(agentId)
-  if (!window.confirm(`把 #${task.id}「${task.title}」派给 @${handle}？`)) return
+  if (!await confirmDialog(`把 #${task.id}「${task.title}」派给 @${handle}？`)) return
   assigning.value = true
   assignError.value = ''
   try {

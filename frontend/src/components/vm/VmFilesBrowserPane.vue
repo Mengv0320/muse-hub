@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { confirmDialog } from '@/composables/useConfirm'
 import { ArrowUp, Download, FileArchive, FileCode2, FileText, Film, Folder, FolderPlus, Image as ImageIcon, Loader2, Pencil, Search, Trash2, Upload, X } from 'lucide-vue-next'
 import { workspaceApi } from '@/api/workspace'
 import { classifyVmFile, formatBytes, workspaceExtApi, type VmFileKind } from '@/api/workspaceExt'
@@ -123,7 +124,7 @@ async function renameEntry(item: VmFileEntry): Promise<void> {
 
 async function removeEntry(item: VmFileEntry): Promise<void> {
   if (!props.agent) return
-  if (!window.confirm(`确认删除「${item.name}」？此操作不可撤销。`)) return
+  if (!await confirmDialog(`确认删除「${item.name}」？此操作不可撤销。`)) return
   try {
     await workspaceApi.deleteVmFile(props.agent.id, item.path)
     notify(`已删除 ${item.name}`)

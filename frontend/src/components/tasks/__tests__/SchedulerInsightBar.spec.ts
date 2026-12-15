@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import SchedulerInsightBar from '@/components/tasks/SchedulerInsightBar.vue'
+import { confirmState, resolveConfirm } from '@/composables/useConfirm'
 
 const schedulerPlan = vi.fn()
 const assignTask = vi.fn()
@@ -59,12 +60,13 @@ describe('SchedulerInsightBar', () => {
   it('确认后一键派单并刷新建议', async () => {
     schedulerPlan.mockResolvedValueOnce(plan).mockResolvedValueOnce({ ...plan, next_task: null })
     assignTask.mockResolvedValue({})
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     const wrapper = mount(SchedulerInsightBar, { props: { channelId: 1 } })
     await flushPromises()
     const button = wrapper.findAll('button').find((item) => item.text().includes('一键派单'))
     expect(button).toBeTruthy()
     await button!.trigger('click')
+    expect(confirmState.open).toBe(true)
+    resolveConfirm(true)
     await flushPromises()
     expect(assignTask).toHaveBeenCalledWith(7, 2)
     expect(schedulerPlan).toHaveBeenCalledTimes(2)
@@ -73,11 +75,13 @@ describe('SchedulerInsightBar', () => {
 
   it('取消确认时不派单', async () => {
     schedulerPlan.mockResolvedValue(plan)
-    vi.spyOn(window, 'confirm').mockReturnValue(false)
     const wrapper = mount(SchedulerInsightBar, { props: { channelId: 1 } })
     await flushPromises()
     const button = wrapper.findAll('button').find((item) => item.text().includes('一键派单'))
     await button!.trigger('click')
+    expect(confirmState.open).toBe(true)
+    resolveConfirm(false)
+    await flushPromises()
     expect(assignTask).not.toHaveBeenCalled()
   })
 })

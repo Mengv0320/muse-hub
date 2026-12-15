@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { confirmDialog } from '@/composables/useConfirm'
 import { useAuthStore } from '@/stores/auth'
 import { useWsStore } from '@/stores/ws'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -185,7 +186,7 @@ async function onChannelModalUpdated(msg: string, selectId?: number) {
   if (selectId) { await store.selectChannel(selectId); activeNav.value = 'chat'; mobileChatDetailOpen.value = true }
 }
 function onLogoutConfirmed() { store.teardownRealtime(); auth.logout() }
-function onLogout() { if (window.confirm('确认退出当前登录？退出后需要重新输入密码。')) onLogoutConfirmed() }
+async function onLogout() { if (await confirmDialog('确认退出当前登录？退出后需要重新输入密码。')) onLogoutConfirmed() }
 </script>
 
 <template>

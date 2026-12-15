@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { confirmDialog } from '@/composables/useConfirm'
 import { Plus } from 'lucide-vue-next'
 import { ApiError } from '@/api/client'
 import { playbookApi } from '@/api/playbooks'
@@ -80,7 +81,7 @@ async function createBook(payload: PlaybookCreateInput) {
 }
 
 async function removeBook(book: PlaybookOut) {
-  if (!window.confirm(`确认删除剧本「${book.name}」？`)) return
+  if (!await confirmDialog(`确认删除剧本「${book.name}」？`)) return
   try {
     await playbookApi.remove(book.id)
     books.value = books.value.filter((item) => item.id !== book.id)

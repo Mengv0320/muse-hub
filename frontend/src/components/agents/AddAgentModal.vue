@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { confirmDialog } from '@/composables/useConfirm'
 import { X, Globe, Trash2, Eye, Sparkles, Cpu, ChevronDown } from 'lucide-vue-next'
 import { agentApi } from '@/api/agents'
 import { ApiError } from '@/api/client'
@@ -77,7 +78,7 @@ async function loadPromptPreview() {
 
 async function removeCurrentAgent() {
   if (!props.editingAgent || submitting.value) return
-  if (!window.confirm(`确认删除成员 @${props.editingAgent.handle}？`)) return
+  if (!await confirmDialog(`确认删除成员 @${props.editingAgent.handle}？`)) return
   submitting.value = true
   try {
     await agentApi.remove(props.editingAgent.id)

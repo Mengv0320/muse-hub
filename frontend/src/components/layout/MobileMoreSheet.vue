@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
+import { confirmDialog } from '@/composables/useConfirm'
 import {
   BrainCircuit, Gauge, Gift, Image, LogOut, Mail, Monitor, Moon,
   Settings, SlidersHorizontal, Sparkles, Sun, Users, X,
@@ -49,8 +50,8 @@ function openPanel(panel: typeof activePanel.value) {
   activePanel.value = panel
 }
 
-function requestLogout() {
-  if (!window.confirm('确认退出当前登录？退出后需要重新输入密码。')) return
+async function requestLogout() {
+  if (!await confirmDialog('确认退出当前登录？退出后需要重新输入密码。')) return
   emit('close')
   emit('logout')
 }

@@ -1,4 +1,5 @@
 import { channelApi } from '@/api/channels'
+import { confirmDialog } from '@/composables/useConfirm'
 import { interactionApi } from '@/api/interactions'
 import { messageApi } from '@/api/messages'
 import { taskApi } from '@/api/tasks'
@@ -31,7 +32,7 @@ export function useWorkspaceActions() {
   }
 
   async function onClearChannel() {
-    if (!store.activeChannel || !window.confirm(`确认清空 ${store.activeChannel.name} 的聊天记录？（长期规则会保留）`)) return
+    if (!store.activeChannel || !await confirmDialog(`确认清空 ${store.activeChannel.name} 的聊天记录？（长期规则会保留）`)) return
     try {
       await channelApi.clearMessages(store.activeChannel.id, true)
       store.messages = []
@@ -42,7 +43,7 @@ export function useWorkspaceActions() {
   }
 
   async function onDeleteChannel() {
-    if (!store.activeChannel || !window.confirm(`确认删除群聊 ${store.activeChannel.name}？`)) return
+    if (!store.activeChannel || !await confirmDialog(`确认删除群聊 ${store.activeChannel.name}？`)) return
     try {
       await channelApi.remove(store.activeChannel.id)
       store.activeChannelId = null

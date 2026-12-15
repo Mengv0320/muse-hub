@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { confirmDialog } from '@/composables/useConfirm'
 import { Brain, FolderOpen, History, Save, RefreshCw, Users, X } from 'lucide-vue-next'
 import { workspaceApi } from '@/api/workspace'
 import WorkspaceHistoryPane from '@/components/agents/WorkspaceHistoryPane.vue'
@@ -101,22 +102,22 @@ async function syncUserToAll() {
   }
 }
 
-function selectTab(next: 'persona' | 'files') {
+async function selectTab(next: 'persona' | 'files') {
   if (tab.value === next) return
-  if (personaDirty.value && !window.confirm('当前文件有未保存修改，切换后将保留草稿但不会写入 VM。继续？')) return
+  if (personaDirty.value && !await confirmDialog('当前文件有未保存修改，切换后将保留草稿但不会写入 VM。继续？')) return
   tab.value = next
   if (next === 'persona' && !personaLoaded.value) void loadPersona()
 }
 
-function selectFile(name: string) {
+async function selectFile(name: string) {
   if (name === activeFile.value) return
-  if (personaDirty.value && !window.confirm(`当前 ${activeFile.value} 有未保存修改，是否继续切换？（草稿会保留）`)) return
+  if (personaDirty.value && !await confirmDialog(`当前 ${activeFile.value} 有未保存修改，是否继续切换？（草稿会保留）`)) return
   activeFile.value = name
   historyOpen.value = false
 }
 
-function closeModal() {
-  if (personaDirty.value && !window.confirm('当前文件有未保存修改，确定关闭吗？')) return
+async function closeModal() {
+  if (personaDirty.value && !await confirmDialog('当前文件有未保存修改，确定关闭吗？')) return
   emit('close')
 }
 

@@ -34,6 +34,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { confirmDialog } from '@/composables/useConfirm'
 import { Archive, Bug, Loader2 } from 'lucide-vue-next'
 import { downloadBugReport, downloadDyiExport } from '@/api/voiceAvatarDiag'
 
@@ -44,7 +45,7 @@ const emit = defineEmits<{ (e: 'toast', message: string): void }>()
 const busy = ref<'' | 'dyi' | 'report'>('')
 
 async function exportDyi(): Promise<void> {
-  if (!window.confirm('确认导出该 Agent 的个人数据归档（DYI）？')) return
+  if (!await confirmDialog('确认导出该 Agent 的个人数据归档（DYI）？')) return
   busy.value = 'dyi'
   try {
     const name = await downloadDyiExport(props.agentId)
@@ -57,7 +58,7 @@ async function exportDyi(): Promise<void> {
 }
 
 async function buildBugReport(): Promise<void> {
-  if (!window.confirm('确认在 VM 内生成诊断日志包？可能需要数分钟。')) return
+  if (!await confirmDialog('确认在 VM 内生成诊断日志包？可能需要数分钟。')) return
   busy.value = 'report'
   try {
     const name = await downloadBugReport(props.agentId)

@@ -89,6 +89,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { confirmDialog } from '@/composables/useConfirm'
 import { RefreshCw } from 'lucide-vue-next'
 import {
   browserEndAndRelease,
@@ -149,7 +150,7 @@ async function load(): Promise<void> {
 async function run(taskId: string, kind: BrowserTaskAction): Promise<void> {
   if (kind === 'stop' || kind === 'endAndRelease') {
     const prompt = kind === 'stop' ? '确认停止该远程浏览器任务？' : '确认结束并释放该远程浏览器任务？'
-    if (!window.confirm(prompt)) return
+    if (!await confirmDialog(prompt)) return
   }
   const agentId = props.agentId
   const seq = ++runSeq

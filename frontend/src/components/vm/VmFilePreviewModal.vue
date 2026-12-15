@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { confirmDialog } from '@/composables/useConfirm'
 import {
   AlertTriangle, Download, Eye, FileText, Film, Image as ImageIcon, Loader2, Pencil, Save, X,
 } from 'lucide-vue-next'
@@ -104,8 +105,8 @@ async function save(): Promise<void> {
   }
 }
 
-function close(): void {
-  if (dirty.value && !window.confirm('当前修改尚未保存，确定关闭吗？')) return
+async function close(): Promise<void> {
+  if (dirty.value && !await confirmDialog('当前修改尚未保存，确定关闭吗？')) return
   emit('close')
 }
 

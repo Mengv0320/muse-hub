@@ -3,6 +3,7 @@ import { onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import LoginView from '@/views/LoginView.vue'
 import WorkspaceView from '@/views/WorkspaceView.vue'
+import ConfirmDialog from '@/components/layout/ConfirmDialog.vue'
 
 const auth = useAuthStore()
 
@@ -17,4 +18,5 @@ onMounted(() => {
   </div>
   <WorkspaceView v-else-if="auth.token && auth.user" />
   <LoginView v-else />
+  <ConfirmDialog />
 </template>

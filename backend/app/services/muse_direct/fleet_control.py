@@ -4,7 +4,7 @@ import json
 import re
 
 from app.core.exceptions import AppError
-from app.services.error_text import _friendly_error
+from app.services.error_text import _friendly_error, is_transient_error
 from app.services.muse_direct.errors import MuseMailDisabledError, MuseMailMissingError
 from app.services.muse_direct.transport import _is_connection_closed, _session
 
@@ -512,13 +512,13 @@ def _egress_history_summary(raw_items: list) -> list[dict]:
 
 
 def _egress_call(agent, method: str, timeout: int = 15):
-    """Retry one fleet route once when the pooled websocket is already dead."""
+    """Retry one fleet route once on a transient transport failure."""
     for attempt in range(2):
         try:
             with _session(agent, slot="fleet") as gateway:
                 return gateway.call_json(method, body={}, timeout=timeout)
         except Exception as exc:  # noqa: BLE001 - only dead sockets get one fresh retry
-            if attempt == 0 and _is_connection_closed(exc):
+            if attempt == 0 and (_is_connection_closed(exc) or is_transient_error(exc)):
                 continue
             raise
     return {}

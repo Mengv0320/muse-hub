@@ -12,6 +12,7 @@ from app.core.db import SessionLocal
 from app.models import Agent, AgentRun, AgentRunStep, Channel, ChannelMember, Task
 from app.realtime.hub import manager
 from app.services import cloud_login_cdp, discussion_service, muse_direct_client
+from app.services.error_text import is_transient_error
 from app.services.muse_direct_runtime.state import PROGRESS_STEP_LIMIT, REFRESH_COOLDOWN_SECONDS, _refresh_cooldown, logger
 
 
@@ -146,8 +147,7 @@ def _ensure_channel_session(run_id: int, agent_id: int) -> str | None:
 
 def _is_transient(error: Exception) -> bool:
     """Recognize the short network faults that deserve one delayed retry."""
-    status = getattr(error, "status", None) or getattr(error.__cause__, "status", None)
-    return isinstance(error, (TimeoutError, OSError)) or status in (502, 503)
+    return is_transient_error(error)
 
 def _is_heartbeat_text(text: str) -> bool:
     """Return whether a progress line is only a silence heartbeat."""

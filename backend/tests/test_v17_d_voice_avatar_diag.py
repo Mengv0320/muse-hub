@@ -586,9 +586,5 @@ def test_v17_avatar_keeps_string_revision_and_exposes_thumbnail(
     )
     assert blocked.status_code == 400
 
-    stock = v17_app.get(
-        f"/api/agents/{v17_agent['id']}/avatar-thumbnail",
-        params={"path": "assets/avatar/reference/hatch-call-light-reference.png"},
-        headers=admin_headers,
-    )
+    stock = v17_app.get(f"/api/agents/{v17_agent['id']}/avatar-thumbnail", params={"path": "assets/avatar/reference/hatch-call-light-reference.png"}, headers=admin_headers)
     assert stock.status_code == 200

@@ -499,8 +499,17 @@ def _cancel_queued_task_runs(
 
 
 def _cancel_task_runs(db: Session, task_id: int) -> int:
-    """Cancel queued runs belonging to a cancelled task."""
-    return _cancel_queued_task_runs(db, task_id, "task_cancelled")
+    """Cancel queued and waiting-approval runs belonging to a terminal task."""
+    result = db.execute(
+        update(AgentRun)
+        .where(
+            AgentRun.task_id == task_id,
+            AgentRun.status.in_(("queued", "waiting_approval")),
+        )
+        .values(status="cancelled", finished_at=utcnow(), error_detail="task_cancelled")
+    )
+    db.commit()
+    return int(result.rowcount or 0)
 
 
 def cancel_run_after_claim_loss(db: Session, run_id: int, agent_id: int) -> AgentRun | None:

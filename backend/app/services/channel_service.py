@@ -283,9 +283,12 @@ def clear_messages(db: Session, channel_id: int, keep_pinned_context: bool = Tru
 def stop_generating(
     db: Session, channel_id: int, agent_id: int | None = None
 ) -> tuple[list[int], list[dict]]:
-    """Cancel queued work and mark running direct runs stopped before remote cancel."""
+    """Cancel queued work and mark active runs stopped before remote cancel."""
     channel = get_channel(db, channel_id)
-    conditions = [AgentRun.channel_id == channel.id, AgentRun.status == "running"]
+    conditions = [
+        AgentRun.channel_id == channel.id,
+        AgentRun.status.in_(("running", "waiting_approval")),
+    ]
     if agent_id is not None:
         conditions.append(AgentRun.agent_id == agent_id)
     queued = cancel_queued_runs(

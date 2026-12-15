@@ -97,6 +97,28 @@ def test_stop_generating_cancels_running_direct_and_calls_remote(client, admin_h
         assert db.get(Agent, agent["id"]).status == "idle"
 
 
+def test_stop_generating_cancels_waiting_approval_run(client, admin_headers, agent_factory, monkeypatch):
+    agent = _direct(agent_factory, f"stop-a-{uuid.uuid4().hex[:6]}")
+    channel = _channel(client, admin_headers)
+    _member(client, admin_headers, channel["id"], agent["id"])
+    _message_id, run_id = _queued(channel["id"], agent["id"])
+    with SessionLocal() as db:
+        db.get(AgentRun, run_id).status = "waiting_approval"
+        db.get(Agent, agent["id"]).status = "waiting_human"
+        db.commit()
+    called = []
+    monkeypatch.setattr(muse_direct_client, "cancel_chat", lambda snapshot, session_id=None: called.append(snapshot.id))
+    response = client.post(
+        f"/api/channels/{channel['id']}/stop-generating", json={}, headers=admin_headers
+    )
+    assert response.status_code == 200, response.text
+    assert run_id in _data(response)["cancelled_run_ids"]
+    assert called == [agent["id"]]
+    with SessionLocal() as db:
+        assert db.get(AgentRun, run_id).status == "cancelled"
+        assert db.get(Agent, agent["id"]).status == "idle"
+
+
 def test_retry_message_requeues_failed_run(client, admin_headers, agent_factory):
     agent = _direct(agent_factory, f"retry-{uuid.uuid4().hex[:6]}")
     channel = _channel(client, admin_headers)

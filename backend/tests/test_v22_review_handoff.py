@@ -5,7 +5,7 @@ import uuid
 from sqlalchemy import select
 
 from app.core.db import SessionLocal
-from app.models import Agent, AgentRun
+from app.models import Agent, AgentRun, Message
 
 
 def _data(response):
@@ -48,6 +48,23 @@ def _park_agent(agent_id, task_id):
         agent.status = "waiting_human"
         agent.current_task_id = task_id
         db.commit()
+
+
+def _waiting_approval_run(channel_id, agent_id, task_id):
+    with SessionLocal() as db:
+        message = Message(
+            channel_id=channel_id, sender_type="human", sender_name="admin",
+            msg_type="chat", content="等待验收的任务回执", mentions_json="[]", hop_count=0,
+        )
+        db.add(message)
+        db.flush()
+        run = AgentRun(
+            channel_id=channel_id, trigger_message_id=message.id, task_id=task_id,
+            agent_id=agent_id, trigger_type="task", status="waiting_approval", hop_count=0,
+        )
+        db.add(run)
+        db.commit()
+        return run.id
 
 
 def _agent(db, agent_id):
@@ -104,6 +121,25 @@ def test_cancel_from_waiting_human_releases_assignee(client, admin_headers, agen
         released = _agent(db, agent["id"])
         assert released.status == "idle"
         assert released.current_task_id is None
+
+
+def test_cancel_from_waiting_human_closes_waiting_approval_run(
+    client, admin_headers, agent_factory
+):
+    agent = agent_factory()
+    channel = _channel(client, admin_headers)
+    task = _task(client, admin_headers, channel["id"], agent["id"])
+    _waiting_task(client, admin_headers, task["id"])
+    _park_agent(agent["id"], task["id"])
+    run_id = _waiting_approval_run(channel["id"], agent["id"], task["id"])
+    cancelled = _data(client.patch(
+        f"/api/tasks/{task['id']}", json={"status": "cancelled"}, headers=admin_headers
+    ))
+    assert cancelled["status"] == "cancelled"
+    with SessionLocal() as db:
+        run = db.get(AgentRun, run_id)
+        assert run.status == "cancelled"
+        assert run.error_detail == "task_cancelled"
 
 
 def test_review_does_not_release_an_unrelated_agent(client, admin_headers, agent_factory):

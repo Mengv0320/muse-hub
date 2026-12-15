@@ -50,6 +50,7 @@ const allPresets = computed(() => {
     return true
   })
 })
+const roleOptions = computed(() => [...new Set(allPresets.value.map((p) => p.role))].filter(Boolean).map((value) => ({ value, label: allPresets.value.find((p) => p.role === value)?.label || value })))
 const categories = computed(() => {
   const roles: string[] = []
   for (const p of allPresets.value) if (!roles.includes(p.role)) roles.push(p.role)
@@ -204,6 +205,7 @@ async function syncLegacy() {
   }
   emit('applied', `已同步 ${done} 张本机角色卡到服务器`)
 }
+function openRolesFor(tag: string) { activeTab.value = 'roles'; activeRole.value = tag; query.value = '' }
 </script>
 <template>
   <main class="flex-1 min-w-0 flex flex-col bg-[#F7F7F8] overflow-hidden">
@@ -282,7 +284,7 @@ async function syncLegacy() {
         </div>
       </div>
     </template>
-    <PlaybookGalleryPane v-else :channels="channels" @toast="emit('toast', $event)" @openChannel="emit('openChannel', $event)" />
+    <PlaybookGalleryPane v-else :channels="channels" :agents="agents" :role-options="roleOptions" @toast="emit('toast', $event)" @openChannel="emit('openChannel', $event)" @open-roles="openRolesFor" />
     <RoleCardCreator :open="creatorOpen" :initial="creatorInitial" :saving="saving" @close="creatorOpen = false" @submit="createCard" />
   </main>
 </template>

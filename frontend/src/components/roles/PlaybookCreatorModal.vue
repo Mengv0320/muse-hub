@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { Plus, Trash2, X } from 'lucide-vue-next'
 import { PLAYBOOK_ICON_KEYS, WORKFLOW_ROLES, playbookIcon, roleMeta } from '@/constants/workflowIcons'
 import type { PlaybookCreateInput } from '@/types/tasks'
 
 interface DraftStep { title: string; instruction: string; role: string; human: boolean }
 
-const props = defineProps<{ open: boolean; submitting: boolean }>()
+const props = defineProps<{ open: boolean; submitting: boolean; roleOptions?: { value: string; label: string }[] }>()
 const emit = defineEmits<{ (e: 'close'): void; (e: 'submit', payload: PlaybookCreateInput): void }>()
 
 const MAX_STEPS = 10
@@ -18,6 +18,11 @@ const error = ref('')
 const nameEl = ref<HTMLInputElement | null>(null)
 const stepTitleEls = ref<HTMLInputElement[]>([])
 const stepInstructionEls = ref<HTMLTextAreaElement[]>([])
+const roleChoices = computed(() => {
+  const base = WORKFLOW_ROLES.map((role) => ({ value: role, label: roleMeta(role).label }))
+  const seen = new Set(base.map((role) => role.value))
+  return [...base, ...(props.roleOptions ?? []).filter((role) => role.value && !seen.has(role.value))]
+})
 
 function blankStep(role = 'developer'): DraftStep {
   return { title: '', instruction: '', role, human: false }
@@ -94,7 +99,7 @@ async function submit() {
           <div class="flex flex-wrap items-center gap-2">
             <select v-model="step.role" aria-label="步骤负责角色" class="h-11 sm:h-10 px-2 rounded-xl border border-[#E4E4E8] bg-white text-[16px] sm:text-xs text-[#111113] outline-none focus:border-[#C7C7D1]">
               <option value="">任意成员可领取</option>
-              <option v-for="role in WORKFLOW_ROLES" :key="role" :value="role">{{ roleMeta(role).label }}（{{ role }}）</option>
+              <option v-for="role in roleChoices" :key="role.value" :value="role.value">{{ role.label }}（{{ role.value }}）</option>
             </select>
             <label class="inline-flex items-center gap-1.5 text-[11px] text-[#52525B] cursor-pointer select-none">
               <input v-model="step.human" type="checkbox" class="accent-[#18181B]" />完成后需人工验收

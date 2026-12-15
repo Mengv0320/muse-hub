@@ -3,12 +3,16 @@ import { computed } from 'vue'
 import { Play, Trash2, UserCheck } from 'lucide-vue-next'
 import { playbookIcon, roleMeta } from '@/constants/workflowIcons'
 import type { PlaybookOut } from '@/types/tasks'
+import type { AgentOut } from '@/types/agents'
+import { playbookCoverage } from './rolePlaybookCoverage'
 
-const props = defineProps<{ book: PlaybookOut }>()
+const props = withDefaults(defineProps<{ book: PlaybookOut; agents?: AgentOut[] }>(), { agents: () => [] })
 const emit = defineEmits<{ (e: 'launch'): void; (e: 'remove'): void }>()
 
 const icon = computed(() => playbookIcon(props.book.icon))
 const humanSteps = computed(() => props.book.steps.filter((s) => s.review_mode === 'human').length)
+const coverage = computed(() => playbookCoverage(props.book, props.agents))
+const missingLabels = computed(() => coverage.value.missing.map((tag) => roleMeta(tag).label).join(' / '))
 </script>
 
 <template>
@@ -21,6 +25,8 @@ const humanSteps = computed(() => props.book.steps.filter((s) => s.review_mode =
           <span>{{ book.builtin ? '内置' : '自定义' }}</span>
           <span>· {{ book.steps.length }} 步</span>
           <span v-if="humanSteps">· {{ humanSteps }} 处人工验收</span>
+          <span v-if="coverage.ready" class="text-emerald-700" data-testid="playbook-ready">· 角色齐备</span>
+          <span v-else class="text-amber-700" data-testid="playbook-missing">· 缺 {{ missingLabels || '可派成员' }}</span>
         </div>
       </div>
       <button v-if="!book.builtin" type="button" title="删除剧本" aria-label="删除剧本" class="w-10 h-10 sm:w-8 sm:h-8 -mr-1.5 rounded-lg pressable text-[#8A8A93] hover:text-red-600 hover:bg-[#FFF1F0] flex items-center justify-center shrink-0" @click="emit('remove')">

@@ -4,9 +4,15 @@ import { ArrowDown, X } from 'lucide-vue-next'
 import { roleMeta } from '@/constants/workflowIcons'
 import type { ChannelOut } from '@/types/channels'
 import type { PlaybookOut } from '@/types/tasks'
+import type { AgentOut } from '@/types/agents'
+import { playbookCoverage, stepCandidateCount } from './rolePlaybookCoverage'
 
-const props = defineProps<{ book: PlaybookOut | null; channels: ChannelOut[]; submitting: boolean }>()
-const emit = defineEmits<{ (e: 'close'): void; (e: 'confirm', payload: { channelId: number; topic: string }): void }>()
+const props = defineProps<{ book: PlaybookOut | null; channels: ChannelOut[]; agents?: AgentOut[]; submitting: boolean }>()
+const emit = defineEmits<{
+  (e: 'close'): void
+  (e: 'confirm', payload: { channelId: number; topic: string }): void
+  (e: 'openRoles', tag: string): void
+}>()
 
 const channelId = ref(0)
 const topic = ref('')
@@ -15,6 +21,13 @@ const topicEl = ref<HTMLInputElement | null>(null)
 const groupChannels = computed(() => props.channels.filter((c) => c.channel_type !== 'dm'))
 const options = computed(() => (groupChannels.value.length ? groupChannels.value : props.channels))
 const preview = computed(() => (props.book?.steps || []).map((s, i) => `${topic.value.trim() || '主题'} · 步骤${i + 1} ${s.title}`))
+const channelAgents = computed(() => {
+  const channel = props.channels.find((c) => c.id === channelId.value)
+  const memberIds = new Set((channel?.members ?? []).map((member) => member.agent_id))
+  return (props.agents ?? []).filter((agent) => memberIds.has(agent.id))
+})
+const coverage = computed(() => (props.book ? playbookCoverage(props.book, channelAgents.value) : null))
+const missingLabels = computed(() => (coverage.value?.missing ?? []).map((tag) => roleMeta(tag).label).join('、'))
 
 watch(() => props.book, (book) => {
   if (!book) return
@@ -62,10 +75,15 @@ async function submit() {
         <p v-if="errorText" class="text-[11px] text-red-600 dark:text-red-400" role="alert">{{ errorText }}</p>
         <div class="rounded-xl border border-[#EAEAEF] bg-[#F7F7F8] p-3 space-y-1.5">
           <p class="text-[11px] font-medium text-[#52525B]">将按顺序创建 {{ book.steps.length }} 个任务，上一步完成后自动唤醒下一步</p>
+          <p v-if="coverage && !coverage.ready" class="text-[11px] text-amber-700" data-testid="playbook-coverage-warning">
+            当前频道缺 {{ missingLabels || '可派成员' }}。
+            <button type="button" class="underline" @click="emit('openRoles', coverage.missing[0] ?? '')">去角色库补角色</button>
+          </p>
           <template v-for="(title, index) in preview" :key="index">
             <div class="flex items-center gap-2 text-[11px]">
               <span class="px-1.5 py-0.5 rounded-md shrink-0 bg-[#F4F4F5] text-[#52525B]">{{ roleMeta(book.steps[index].required_tags[0]).label }}</span>
               <span class="text-[#111113] truncate">{{ title }}</span>
+              <span class="ml-auto shrink-0 text-[10px] text-[#8A8A93]">{{ stepCandidateCount(book.steps[index], channelAgents) }} 人可接</span>
             </div>
             <ArrowDown v-if="index < preview.length - 1" class="w-3 h-3 text-[#8A8A93] ml-3" />
           </template>

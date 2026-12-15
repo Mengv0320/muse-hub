@@ -20,6 +20,7 @@
 
 - [23-team-scheduler-v2.md](23-team-scheduler-v2.md) — Team Scheduler v2（一键派单 / 跨频道队列 / 传递阻塞链）
 - [24-team-review-handoff.md](24-team-review-handoff.md) — Team Collaboration v3（验收后交接释放 / 待验收计数）
+- [25-role-playbook-loop.md](25-role-playbook-loop.md) — 角色卡 × 协作剧本闭环（覆盖提示 / 角色库跳转 / 自定义 role）
 - [22-team-scheduler-v1.md](22-team-scheduler-v1.md) — Team Scheduler v1（派单建议 / 阻塞链）
 - [20-deep-polish-and-reverse-plan.md](20-deep-polish-and-reverse-plan.md) — v1.9 深度打磨与逆向
 - [17-deepseek-v1.7-native-muse-master-plan.md](17-deepseek-v1.7-native-muse-master-plan.md) — v1.7 原生 Muse 能力

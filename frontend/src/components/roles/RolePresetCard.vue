@@ -4,6 +4,7 @@ import { Check, ChevronDown, Copy, Trash2 } from 'lucide-vue-next'
 import { roleMeta } from '@/constants/workflowIcons'
 import type { RolePreset } from '@/constants/rolePresets'
 import type { AgentOut } from '@/types/muse'
+import { agentRoleTags, normalizeRoleTag } from './rolePlaybookCoverage'
 
 const props = defineProps<{ preset: RolePreset; agents: AgentOut[]; selectedId: number; applying: boolean }>()
 const emit = defineEmits<{
@@ -15,7 +16,7 @@ const emit = defineEmits<{
 
 const expanded = ref(false)
 const meta = computed(() => roleMeta(props.preset.role))
-const members = computed(() => props.agents.filter((a) => a.role === props.preset.role).length)
+const members = computed(() => props.agents.filter((a) => agentRoleTags(a).includes(normalizeRoleTag(props.preset.role))).length)
 </script>
 
 <template>

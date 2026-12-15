@@ -361,7 +361,8 @@ def get_native_profile_bundle(agent) -> dict:
 def fetch_avatar_thumbnail(agent, path: str) -> tuple[bytes, str]:
     """Proxy one whitelisted avatar thumbnail from the Muse workspace."""
     clean = _text(path).replace("\\", "/")
-    if not clean.startswith("workspace/avatars/") or ".." in clean.split("/"):
+    allowed = clean.startswith("workspace/avatars/") or clean.startswith("assets/avatar/")
+    if not allowed or ".." in clean.split("/"):
         raise AppError("非法的形象资源路径", 400)
     with _session(agent, slot="fleet") as gateway:
         data = gateway.request("fs.thumbnail", path_params={"*path": clean}, timeout=30)

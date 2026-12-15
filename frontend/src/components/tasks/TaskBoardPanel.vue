@@ -1,0 +1,136 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { Archive, Ban, ChevronDown, ChevronRight, Plus } from 'lucide-vue-next'
+import { taskApi } from '@/api/tasks'
+import TaskContractCard from './TaskContractCard.vue'
+import TaskEventTimeline from './TaskEventTimeline.vue'
+import type { AgentOut, TaskOut } from '@/types/muse'
+
+const props = defineProps<{ tasks: TaskOut[]; agents: AgentOut[] }>()
+const emit = defineEmits<{
+  (e: 'toast', payload: { text: string; tone: 'info' | 'success' | 'error' }): void
+  (e: 'createTask'): void
+  (e: 'cancelTask', taskId: number): void
+  (e: 'reassignTask', payload: { taskId: number; agentId: number }): void
+}>()
+
+type TaskFilter = 'all' | 'active' | 'review' | 'done' | 'ended'
+const filterOptions: Array<{ key: TaskFilter; label: string }> = [
+  { key: 'all', label: '全部' },
+  { key: 'active', label: '进行中' },
+  { key: 'review', label: '待验收' },
+  { key: 'done', label: '已完成' },
+  { key: 'ended', label: '已结束' },
+]
+const statusFilter = ref<TaskFilter>('all')
+const expandedTaskId = ref<number | null>(null)
+const taskDetails = ref<Record<number, TaskOut>>({})
+const showArchivedHub = ref(false)
+function matchesFilter(t: TaskOut, key: TaskFilter): boolean {
+  if (key === 'all') return true
+  if (key === 'active') return t.status === 'pending' || t.status === 'running'
+  if (key === 'review') return t.status === 'waiting_human'
+  if (key === 'done') return t.status === 'done'
+  return t.status === 'failed' || t.status === 'cancelled'
+}
+function filterCount(key: TaskFilter): number {
+  return props.tasks.filter((t) => matchesFilter(t, key)).length
+}
+const filteredTasks = computed(() => props.tasks.filter((t) => matchesFilter(t, statusFilter.value)))
+const activeHubTasks = computed(() => filteredTasks.value.filter((t) => ['pending', 'running', 'waiting_human'].includes(t.status)))
+const archivedHubTasks = computed(() => filteredTasks.value.filter((t) => !['pending', 'running', 'waiting_human'].includes(t.status)))
+
+function hubStatusText(t: TaskOut): string {
+  if (t.status === 'running') return `进行中 ${t.progress}%`
+  if (t.status === 'waiting_human' && t.review_mode === 'human') return '待验收'
+  const map: Record<TaskOut['status'], string> = { pending: '排队中', running: '进行中', waiting_human: '待审批', done: '已完成', failed: '已失败', cancelled: '已取消' }
+  return map[t.status] || t.status
+}
+function toggleTask(taskId: number) {
+  if (expandedTaskId.value === taskId) { expandedTaskId.value = null; return }
+  expandedTaskId.value = taskId
+  taskApi.detail(taskId).then((d) => { taskDetails.value[taskId] = d }).catch(() => {})
+}
+function agentHandle(id: number | null): string {
+  return id ? `@${props.agents.find((a) => a.id === id)?.handle || id}` : '待领取'
+}
+function badgeClass(status: TaskOut['status']): string {
+  if (status === 'running') return 'bg-[#18181B] text-white'
+  if (status === 'waiting_human') return 'bg-[#F4F4F5] text-[#111113] ring-1 ring-[#EAEAEF]'
+  if (status === 'failed' || status === 'cancelled') return 'bg-[#F4F4F5] text-[#8A8A93]'
+  if (status === 'done') return 'bg-[#F4F4F5] text-[#52525B]'
+  return 'bg-[#F4F4F5] text-[#52525B]'
+}
+async function reviewTask(taskId: number, payload: { action: 'approve' | 'reject'; note: string; checked: number[] }) {
+  try {
+    await taskApi.review(taskId, { action: payload.action, note: payload.note })
+    taskDetails.value[taskId] = await taskApi.detail(taskId)
+    emit('toast', { text: payload.action === 'approve' ? `任务 #${taskId} 已验收通过` : `任务 #${taskId} 已打回重做`, tone: 'success' })
+  } catch (error) {
+    emit('toast', { text: error instanceof Error ? error.message : '验收操作失败', tone: 'error' })
+  }
+}
+async function requeueTask(task: TaskOut) {
+  try {
+    await taskApi.requeue(task.id, {})
+    taskDetails.value[task.id] = await taskApi.detail(task.id)
+    emit('toast', { text: `任务 #${task.id} 已重新进入派发池`, tone: 'success' })
+  } catch (error) {
+    emit('toast', { text: error instanceof Error ? error.message : '重新派发失败', tone: 'error' })
+  }
+}
+</script>
+
+<template>
+  <div class="flex-1 overflow-y-auto feishu-scroll p-3 space-y-3 text-xs">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-[12.5px] font-semibold text-[#111113]">任务单 ({{ filteredTasks.length }})</span>
+      <button class="h-10 sm:h-8 px-2.5 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-white text-[11px] font-medium pressable inline-flex items-center gap-1" @click="emit('createTask')"><Plus class="w-3.5 h-3.5" />派任务</button>
+    </div>
+    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="任务状态筛选">
+      <button v-for="opt in filterOptions" :key="opt.key" type="button" role="tab" :aria-selected="statusFilter === opt.key" class="shrink-0 h-10 sm:h-8 px-2.5 rounded-full border text-[11px] whitespace-nowrap pressable" :class="statusFilter === opt.key ? 'border-[#18181B] bg-[#18181B] text-white' : 'border-[#EAEAEF] bg-white text-[#52525B] hover:border-[#C7C7D1]'" @click="statusFilter = opt.key">{{ opt.label }} <span class="tabular-nums opacity-70">{{ filterCount(opt.key) }}</span></button>
+    </div>
+
+    <div v-if="filteredTasks.length === 0" class="py-10 text-center text-[11.5px] text-[#8A8A93]">{{ statusFilter === 'all' ? '当前频道暂无任务' : '当前筛选下暂无任务' }}</div>
+    <div v-for="t in activeHubTasks" :key="t.id" class="p-3 rounded-2xl border border-[#EAEAEF] hover:border-[#C7C7D1] bg-white transition-[border-color,box-shadow] space-y-2">
+      <div class="flex items-center justify-between gap-2 cursor-pointer" @click="toggleTask(t.id)">
+        <span class="font-medium text-[#111113] text-[13px] truncate flex items-center gap-1">
+          <ChevronDown v-if="expandedTaskId === t.id" class="w-3.5 h-3.5 text-[#8A8A93] shrink-0" /><ChevronRight v-else class="w-3.5 h-3.5 text-[#8A8A93] shrink-0" />
+          #{{ t.id }} {{ t.title }}
+        </span>
+        <span class="px-1.5 py-0.5 rounded-md font-medium shrink-0 whitespace-nowrap" :class="badgeClass(t.status)">{{ hubStatusText(t) }}</span>
+      </div>
+      <div class="w-full h-1 rounded-full bg-[#EAEAEF] overflow-hidden"><div class="h-full rounded-full bg-[#18181B] transition-all" :style="{ width: Math.max(4, t.progress) + '%' }" /></div>
+      <div class="flex items-center justify-between text-[#8A8A93] whitespace-nowrap"><span>负责：{{ agentHandle(t.assignee_agent_id) }}</span><span>{{ t.priority }}</span></div>
+      <div v-if="t.current_step" class="text-[#52525B] truncate">{{ t.current_step }}</div>
+      <div v-if="expandedTaskId === t.id" class="pt-2 border-t border-[#EAEAEF] space-y-2">
+        <TaskContractCard v-if="taskDetails[t.id]" :task="taskDetails[t.id]" @review="reviewTask(t.id, $event)" />
+        <div v-for="run in taskDetails[t.id]?.agent_runs || []" :key="run.id" class="space-y-1 text-[11px] text-[#52525B]">
+          <div class="font-medium text-[#111113]">Run #{{ run.id }}（{{ run.status }}）</div>
+          <div v-for="step in run.steps" :key="step.id" class="flex justify-between gap-2 pl-2"><span class="truncate">{{ step.step_no }}. {{ step.kind }}</span><span class="text-[#8A8A93] truncate max-w-[140px]">{{ step.detail.current_step || step.detail.status || 'ok' }}</span></div>
+        </div>
+        <TaskEventTimeline v-if="taskDetails[t.id]?.events?.length" :events="taskDetails[t.id]?.events || []" />
+        <div class="flex items-center gap-1.5 pt-1">
+          <select class="flex-1 min-h-[40px] sm:min-h-0 text-[16px] sm:text-[11px] border border-[#EAEAEF] rounded-lg px-1.5 py-1 bg-white text-[#111113]" @change="emit('reassignTask', { taskId: t.id, agentId: Number(($event.target as HTMLSelectElement).value) })">
+            <option value="" disabled selected>转派给...</option>
+            <option v-for="a in agents" :key="a.id" :value="a.id">@{{ a.handle }}</option>
+          </select>
+          <button title="取消任务" class="min-h-[40px] px-2 rounded-lg border border-[#EAEAEF] text-[#52525B] hover:text-[#111113] hover:border-[#C7C7D1] flex items-center gap-1 shrink-0" @click="emit('cancelTask', t.id)"><Ban class="w-3 h-3" />取消</button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="archivedHubTasks.length > 0" class="rounded-lg border border-[#EAEAEF] bg-white overflow-hidden">
+      <button class="w-full min-h-[40px] px-2.5 py-2 flex items-center justify-between text-[11px] text-[#52525B] hover:text-[#111113]" @click="showArchivedHub = !showArchivedHub">
+        <span class="flex items-center gap-1"><ChevronDown v-if="showArchivedHub" class="w-3 h-3" /><ChevronRight v-else class="w-3 h-3" /><Archive class="w-3 h-3" />已完成 / 已结束任务 ({{ archivedHubTasks.length }})</span>
+        <span class="text-[10px] text-[#8A8A93]">{{ showArchivedHub ? '收起' : '展开查看' }}</span>
+      </button>
+      <div v-if="showArchivedHub" class="px-2.5 pb-2.5 space-y-1.5 border-t border-[#EAEAEF] pt-2">
+        <div v-for="t in archivedHubTasks" :key="'h-' + t.id" class="p-2 rounded bg-white border border-[#EAEAEF] space-y-1 opacity-85">
+          <div class="flex items-center justify-between gap-2"><span class="font-medium text-[#52525B] truncate">#{{ t.id }} {{ t.title }}</span><span class="px-1.5 py-0.5 rounded text-[10px] shrink-0" :class="badgeClass(t.status)">{{ hubStatusText(t) }}</span></div>
+          <div class="text-[10px] text-[#8A8A93] flex items-center justify-between gap-2"><span>{{ agentHandle(t.assignee_agent_id) }}</span><div class="flex items-center gap-1.5"><span>{{ t.current_step || '' }}</span><button v-if="t.status === 'failed' || t.status === 'cancelled'" class="min-h-[40px] px-2 rounded-lg border border-[#EAEAEF] text-[#52525B] hover:bg-[#F4F4F5]" @click="requeueTask(t)">重新派发</button></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

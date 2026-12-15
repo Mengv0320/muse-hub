@@ -1,0 +1,1545 @@
+[
+ {
+  "m": "activity.get",
+  "h": "GET",
+  "p": "/activity/{id}",
+  "s": "err",
+  "e": "missing path parameter(s) for activity.get: id"
+ },
+ {
+  "m": "activity.goal_actions",
+  "h": "GET",
+  "p": "/activity/goals/{goal_id}/actions",
+  "s": "err",
+  "e": "missing path parameter(s) for activity.goal_actions: goal_id"
+ },
+ {
+  "m": "activity.list",
+  "h": "GET",
+  "p": "/activity",
+  "s": "ok",
+  "k": [
+   "days",
+   "next_cursor"
+  ]
+ },
+ {
+  "m": "ads.details",
+  "h": "GET",
+  "p": "/api/ads/details",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"failed to parse /api/ads/details params: missing field `"
+ },
+ {
+  "m": "announcements.get",
+  "h": "GET",
+  "p": "/announcements",
+  "s": "ok",
+  "k": "NoneType"
+ },
+ {
+  "m": "api.idea-cards.debug",
+  "h": "GET",
+  "p": "/api/idea-cards/{ideaCardId}/debug",
+  "s": "err",
+  "e": "missing path parameter(s) for api.idea-cards.debug: ideaCardId"
+ },
+ {
+  "m": "api.idea-cards.detail",
+  "h": "GET",
+  "p": "/api/idea-cards/{ideaCardId}",
+  "s": "err",
+  "e": "missing path parameter(s) for api.idea-cards.detail: ideaCardId"
+ },
+ {
+  "m": "api.idea-cards.list",
+  "h": "GET",
+  "p": "/api/idea-cards",
+  "s": "ok",
+  "k": [
+   "pagination",
+   "sections",
+   "viewerState"
+  ]
+ },
+ {
+  "m": "api.idea-cards.share-preview",
+  "h": "GET",
+  "p": "/api/idea-cards/{ideaCardId}/share-preview",
+  "s": "err",
+  "e": "missing path parameter(s) for api.idea-cards.share-preview: ideaCardId"
+ },
+ {
+  "m": "appeals.packet",
+  "h": "GET",
+  "p": "/api/safety-appeals/file",
+  "s": "err",
+  "e": "gateway status=404 payload='{\"ok\":false,\"error\":{\"code\":\"not_found\",\"message\":\"route not found\"}}'"
+ },
+ {
+  "m": "artifacts.fetch_url",
+  "h": "GET",
+  "p": "/artifacts/fetch_url",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"failed to parse /artifacts/fetch_url params: Failed to d"
+ },
+ {
+  "m": "artifacts.list",
+  "h": "GET",
+  "p": "/api/artifacts",
+  "s": "ok",
+  "k": [
+   "edges",
+   "page_info",
+   "total_count"
+  ]
+ },
+ {
+  "m": "artifacts.participation.get",
+  "h": "GET",
+  "p": "/api/artifacts/participation",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"failed to parse /api/artifacts/participation params: Fai"
+ },
+ {
+  "m": "avatar.assets",
+  "h": "GET",
+  "p": "/avatar/assets",
+  "s": "ok",
+  "k": [
+   "assets",
+   "avatar",
+   "families",
+   "features",
+   "revision"
+  ]
+ },
+ {
+  "m": "avatar.videos",
+  "h": "GET",
+  "p": "/avatar/videos",
+  "s": "ok",
+  "k": "list"
+ },
+ {
+  "m": "browser.debug_access.get",
+  "h": "GET",
+  "p": "/api/browser/debug-access",
+  "s": "ok",
+  "k": [
+   "allowed"
+  ]
+ },
+ {
+  "m": "browser.lease_overrides.get",
+  "h": "GET",
+  "p": "/api/browser/lease-overrides",
+  "s": "err",
+  "e": "gateway status=403 payload='{\"ok\":false,\"error\":{\"code\":\"forbidden\",\"message\":\"browser debug tools are available only to the Hatch team\"}}'"
+ },
+ {
+  "m": "browser.local_testing.get",
+  "h": "GET",
+  "p": "/api/browser/local-testing",
+  "s": "err",
+  "e": "gateway status=403 payload='{\"ok\":false,\"error\":{\"code\":\"forbidden\",\"message\":\"local browser testing is available only to internal users\"}}'"
+ },
+ {
+  "m": "browser_activity.snapshot",
+  "h": "GET",
+  "p": "/api/browser-activity/actions/{action_id}/snapshot",
+  "s": "err",
+  "e": "missing path parameter(s) for browser_activity.snapshot: action_id"
+ },
+ {
+  "m": "browser_task.get",
+  "h": "GET",
+  "p": "/api/browser-task/{task_id}",
+  "s": "err",
+  "e": "missing path parameter(s) for browser_task.get: task_id"
+ },
+ {
+  "m": "browser_task.lease_info",
+  "h": "GET",
+  "p": "/api/browser-task/{task_id}/lease",
+  "s": "err",
+  "e": "missing path parameter(s) for browser_task.lease_info: task_id"
+ },
+ {
+  "m": "bug_report_logs.download",
+  "h": "GET",
+  "p": "/api/debug/bug-report-logs/{file_id}",
+  "s": "err",
+  "e": "missing path parameter(s) for bug_report_logs.download: file_id"
+ },
+ {
+  "m": "channels.status",
+  "h": "GET",
+  "p": "/channels/status",
+  "s": "ok",
+  "k": [
+   "channels",
+   "ts_ms"
+  ]
+ },
+ {
+  "m": "chat.history",
+  "h": "GET",
+  "p": "/chat/history",
+  "s": "ok",
+  "k": [
+   "channel",
+   "chat_events",
+   "has_more",
+   "transcript_revision"
+  ]
+ },
+ {
+  "m": "chat.history_window",
+  "h": "GET",
+  "p": "/chat/history-window",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"anchor_seq must be greater than 0\"}}'"
+ },
+ {
+  "m": "chat.message_get",
+  "h": "GET",
+  "p": "/chat/message",
+  "s": "err",
+  "e": "gateway status=404 payload='{\"ok\":false,\"error\":{\"code\":\"not_found\",\"message\":\"message not found\"}}'"
+ },
+ {
+  "m": "chat.search",
+  "h": "GET",
+  "p": "/chat/search",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"failed to parse /chat/search params: Failed to deseriali"
+ },
+ {
+  "m": "chat.themes",
+  "h": "GET",
+  "p": "/api/chat/themes",
+  "s": "ok",
+  "k": [
+   "options",
+   "order",
+   "selected_theme_id"
+  ]
+ },
+ {
+  "m": "chat.unread_count",
+  "h": "GET",
+  "p": "/chat/unread-count",
+  "s": "ok",
+  "k": [
+   "seen_at_ms",
+   "thread_id",
+   "unread_count"
+  ]
+ },
+ {
+  "m": "check",
+  "h": "GET",
+  "p": "/check",
+  "s": "ok",
+  "k": [
+   "check",
+   "ok"
+  ]
+ },
+ {
+  "m": "computer.context",
+  "h": "GET",
+  "p": "/api/computer/context",
+  "s": "ok",
+  "k": [
+   "computer_control_tasks",
+   "default_desktop_image",
+   "tasks"
+  ]
+ },
+ {
+  "m": "computer.preview",
+  "h": "GET",
+  "p": "/api/computer/previews/{task_id}/{sha256}",
+  "s": "err",
+  "e": "missing path parameter(s) for computer.preview: task_id, sha256"
+ },
+ {
+  "m": "config.get",
+  "h": "GET",
+  "p": "/config",
+  "s": "ok",
+  "k": [
+   "llm"
+  ]
+ },
+ {
+  "m": "connectors.accounts",
+  "h": "GET",
+  "p": "/connectors/{id}/accounts",
+  "s": "err",
+  "e": "missing path parameter(s) for connectors.accounts: id"
+ },
+ {
+  "m": "connectors.connect_info",
+  "h": "GET",
+  "p": "/connectors/{id}/connect/info",
+  "s": "err",
+  "e": "missing path parameter(s) for connectors.connect_info: id"
+ },
+ {
+  "m": "connectors.get",
+  "h": "GET",
+  "p": "/connectors/{id}",
+  "s": "err",
+  "e": "missing path parameter(s) for connectors.get: id"
+ },
+ {
+  "m": "connectors.homepage",
+  "h": "GET",
+  "p": "/connectors/homepage",
+  "s": "ok",
+  "k": [
+   "categories",
+   "custom_count",
+   "featured",
+   "version"
+  ]
+ },
+ {
+  "m": "connectors.list",
+  "h": "GET",
+  "p": "/connectors",
+  "s": "ok",
+  "k": [
+   "connectors"
+  ]
+ },
+ {
+  "m": "connectors.permissions",
+  "h": "GET",
+  "p": "/connectors/{id}/permissions",
+  "s": "err",
+  "e": "missing path parameter(s) for connectors.permissions: id"
+ },
+ {
+  "m": "connectors.webhooks",
+  "h": "GET",
+  "p": "/connectors/{id}/webhooks",
+  "s": "err",
+  "e": "missing path parameter(s) for connectors.webhooks: id"
+ },
+ {
+  "m": "credentials.catalog",
+  "h": "GET",
+  "p": "/v1/credentials/catalog",
+  "s": "err",
+  "e": "gateway status=400 payload='credential_type=browser is required'"
+ },
+ {
+  "m": "credentials.catalog.details",
+  "h": "GET",
+  "p": "/v1/credentials/catalog/details",
+  "s": "err",
+  "e": "gateway status=400 payload='credential_type is required'"
+ },
+ {
+  "m": "credentials.list",
+  "h": "GET",
+  "p": "/v1/credentials/list",
+  "s": "ok",
+  "k": [
+   "credentials"
+  ]
+ },
+ {
+  "m": "custom_connectors.list",
+  "h": "POST",
+  "p": "/v1/custom-connectors/list",
+  "s": "err",
+  "e": "gateway status=400 payload='invalid JSON payload: EOF while parsing a value at line 1 column 0'"
+ },
+ {
+  "m": "egress.approval",
+  "h": "GET",
+  "p": "/approvals/{approval_id}",
+  "s": "err",
+  "e": "missing path parameter(s) for egress.approval: approval_id"
+ },
+ {
+  "m": "egress.approval.editable_message",
+  "h": "GET",
+  "p": "/approvals/{approval_id}/editable-message",
+  "s": "err",
+  "e": "missing path parameter(s) for egress.approval.editable_message: approval_id"
+ },
+ {
+  "m": "egress.approval.history",
+  "h": "GET",
+  "p": "/approvals/history",
+  "s": "ok",
+  "k": [
+   "items",
+   "next_cursor"
+  ]
+ },
+ {
+  "m": "egress.approvals",
+  "h": "GET",
+  "p": "/approvals",
+  "s": "ok",
+  "k": [
+   "emitted_at_ms",
+   "pending",
+   "pending_approvals",
+   "recent",
+   "recent_approvals",
+   "schema_version"
+  ]
+ },
+ {
+  "m": "egress.permissions",
+  "h": "GET",
+  "p": "/permissions",
+  "s": "ok",
+  "k": [
+   "auto_allow",
+   "background_selectors_enabled",
+   "connector_default",
+   "connector_scope",
+   "connectors",
+   "connectors_enabled"
+  ]
+ },
+ {
+  "m": "egress.permissions.active",
+  "h": "GET",
+  "p": "/permissions/active",
+  "s": "ok",
+  "k": [
+   "items"
+  ]
+ },
+ {
+  "m": "egress.permissions.scoped",
+  "h": "GET",
+  "p": "/permissions/scopes/{scope_type}/{scope_id}",
+  "s": "err",
+  "e": "missing path parameter(s) for egress.permissions.scoped: scope_type, scope_id"
+ },
+ {
+  "m": "email.attachment.get",
+  "h": "GET",
+  "p": "/api/email/messages/{message_id}/attachments/{index}",
+  "s": "err",
+  "e": "missing path parameter(s) for email.attachment.get: message_id, index"
+ },
+ {
+  "m": "email.mailbox.address_availability",
+  "h": "GET",
+  "p": "/api/email/mailbox/address-availability",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"failed to parse /api/email/mailbox/address-availability "
+ },
+ {
+  "m": "email.mailbox.get",
+  "h": "GET",
+  "p": "/api/email/mailbox",
+  "s": "ok",
+  "k": [
+   "created_at",
+   "email_address",
+   "environment_id",
+   "handle",
+   "id",
+   "mailbox_id"
+  ]
+ },
+ {
+  "m": "email.mailbox.setup",
+  "h": "GET",
+  "p": "/api/email/mailbox/setup",
+  "s": "ok",
+  "k": [
+   "display",
+   "domain",
+   "email_address",
+   "handle",
+   "name",
+   "sender_name"
+  ]
+ },
+ {
+  "m": "email.messages.get",
+  "h": "GET",
+  "p": "/api/email/messages/{message_id}",
+  "s": "err",
+  "e": "missing path parameter(s) for email.messages.get: message_id"
+ },
+ {
+  "m": "email.owner_candidates.list",
+  "h": "GET",
+  "p": "/api/email/owner-candidates",
+  "s": "ok",
+  "k": [
+   "candidates"
+  ]
+ },
+ {
+  "m": "email.owners.list",
+  "h": "GET",
+  "p": "/api/email/owners",
+  "s": "ok",
+  "k": [
+   "data"
+  ]
+ },
+ {
+  "m": "email.settings.get",
+  "h": "GET",
+  "p": "/api/email/settings",
+  "s": "ok",
+  "k": [
+   "background_sync",
+   "display",
+   "include_signature",
+   "show_background_sync",
+   "show_permissions"
+  ]
+ },
+ {
+  "m": "email.threads.get",
+  "h": "GET",
+  "p": "/api/email/threads/{thread_id}",
+  "s": "err",
+  "e": "missing path parameter(s) for email.threads.get: thread_id"
+ },
+ {
+  "m": "email.threads.list",
+  "h": "GET",
+  "p": "/api/email/threads",
+  "s": "ok",
+  "k": [
+   "data"
+  ]
+ },
+ {
+  "m": "feed.infinite",
+  "h": "GET",
+  "p": "/api/feed/infinite",
+  "s": "err",
+  "e": "gateway response timed out"
+ },
+ {
+  "m": "feed.list",
+  "h": "GET",
+  "p": "/api/feed",
+  "s": "ok",
+  "k": [
+   "days",
+   "pagination",
+   "prompt_id"
+  ]
+ },
+ {
+  "m": "feed.prompt.get",
+  "h": "GET",
+  "p": "/api/feed/prompt",
+  "s": "ok",
+  "k": [
+   "prompt"
+  ]
+ },
+ {
+  "m": "feed.search",
+  "h": "GET",
+  "p": "/api/feed/search",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"feed search needs `q` or `category`\"}}'"
+ },
+ {
+  "m": "feed.social_source_icon",
+  "h": "GET",
+  "p": "/api/feed/social-source-icon/{source}",
+  "s": "err",
+  "e": "missing path parameter(s) for feed.social_source_icon: source"
+ },
+ {
+  "m": "feed.status",
+  "h": "GET",
+  "p": "/api/feed/status",
+  "s": "ok",
+  "k": [
+   "freshest_generated_at_ms",
+   "next_edition_kind",
+   "next_scheduled_at_ms",
+   "prompt_enabled",
+   "prompt_id",
+   "refresh_in_progress"
+  ]
+ },
+ {
+  "m": "feed.unit",
+  "h": "GET",
+  "p": "/api/feed/units/{unit_id}",
+  "s": "err",
+  "e": "missing path parameter(s) for feed.unit: unit_id"
+ },
+ {
+  "m": "feed.unit.media",
+  "h": "GET",
+  "p": "/api/feed/units/{unit_id}/media/{handle}",
+  "s": "err",
+  "e": "missing path parameter(s) for feed.unit.media: unit_id, handle"
+ },
+ {
+  "m": "foa.accounts",
+  "h": "GET",
+  "p": "/api/foa/accounts",
+  "s": "err",
+  "e": "gateway status=400 payload='Failed to deserialize query string: missing field `app`'"
+ },
+ {
+  "m": "fs.list",
+  "h": "POST",
+  "p": "/fs/list",
+  "s": "err",
+  "e": "gateway status=415 payload='Expected request with `Content-Type: application/json`'"
+ },
+ {
+  "m": "fs.raw",
+  "h": "GET",
+  "p": "/fs/raw/{*path}",
+  "s": "err",
+  "e": "missing path parameter(s) for fs.raw: *path"
+ },
+ {
+  "m": "fs.read",
+  "h": "POST",
+  "p": "/fs/read",
+  "s": "err",
+  "e": "gateway status=415 payload='Expected request with `Content-Type: application/json`'"
+ },
+ {
+  "m": "fs.search",
+  "h": "POST",
+  "p": "/fs/search",
+  "s": "err",
+  "e": "gateway status=415 payload='Expected request with `Content-Type: application/json`'"
+ },
+ {
+  "m": "fs.stats",
+  "h": "POST",
+  "p": "/fs/stats",
+  "s": "err",
+  "e": "gateway status=415 payload='Expected request with `Content-Type: application/json`'"
+ },
+ {
+  "m": "fs.thumbnail",
+  "h": "GET",
+  "p": "/fs/thumbnail/{*path}",
+  "s": "err",
+  "e": "missing path parameter(s) for fs.thumbnail: *path"
+ },
+ {
+  "m": "goals.get",
+  "h": "GET",
+  "p": "/goals/{id}",
+  "s": "err",
+  "e": "missing path parameter(s) for goals.get: id"
+ },
+ {
+  "m": "goals.list",
+  "h": "GET",
+  "p": "/goals",
+  "s": "ok",
+  "k": [
+   "goals",
+   "pagination",
+   "warnings"
+  ]
+ },
+ {
+  "m": "hotels.details",
+  "h": "GET",
+  "p": "/api/hotels/details",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"failed to parse /api/hotels/details params: Failed to de"
+ },
+ {
+  "m": "hotels.results",
+  "h": "GET",
+  "p": "/api/hotels/results",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"failed to parse /api/hotels/results params: Failed to de"
+ },
+ {
+  "m": "idea-cards.media",
+  "h": "GET",
+  "p": "/api/idea-cards/media/{handle}",
+  "s": "err",
+  "e": "missing path parameter(s) for idea-cards.media: handle"
+ },
+ {
+  "m": "identity",
+  "h": "GET",
+  "p": "/identity",
+  "s": "ok",
+  "k": [
+   "avatar",
+   "creature",
+   "description",
+   "name",
+   "name_set",
+   "path"
+  ]
+ },
+ {
+  "m": "invite.badge.get",
+  "h": "GET",
+  "p": "/api/invite/badge",
+  "s": "ok",
+  "k": [
+   "badge_version",
+   "has_unseen_invite_redemptions",
+   "seen_badge_version"
+  ]
+ },
+ {
+  "m": "memory.get",
+  "h": "POST",
+  "p": "/memory/get",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"/memory/get requires Content-Type: application/json\"}}'"
+ },
+ {
+  "m": "memory.search",
+  "h": "POST",
+  "p": "/memory/search",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"/memory/search requires Content-Type: application/json\"}"
+ },
+ {
+  "m": "messenger.fb-check",
+  "h": "GET",
+  "p": "/api/messenger/fb-check",
+  "s": "ok",
+  "k": [
+   "fb_linked"
+  ]
+ },
+ {
+  "m": "messenger.pin_status",
+  "h": "GET",
+  "p": "/api/messenger_companion/pin-status",
+  "s": "err",
+  "e": "gateway status=500 payload='{\"ok\":false,\"error\":{\"code\":\"internal_error\",\"message\":\"messenger companion pin-status failed: Messenger compani"
+ },
+ {
+  "m": "model.get",
+  "h": "GET",
+  "p": "/model",
+  "s": "ok",
+  "k": [
+   "available_models",
+   "default_model",
+   "display_name",
+   "generation",
+   "model_identity_visibility",
+   "selected_model"
+  ]
+ },
+ {
+  "m": "navigation.tab_order.get",
+  "h": "GET",
+  "p": "/api/navigation/tab-order",
+  "s": "ok",
+  "k": [
+   "navbar",
+   "spaces"
+  ]
+ },
+ {
+  "m": "node.list",
+  "h": "POST",
+  "p": "/api/nodes/list",
+  "s": "ok",
+  "k": [
+   "nodes"
+  ]
+ },
+ {
+  "m": "onboarding.identity",
+  "h": "GET",
+  "p": "/onboarding/identity",
+  "s": "ok",
+  "k": [
+   "assistant_names",
+   "avatars",
+   "vibe_options",
+   "vibes"
+  ]
+ },
+ {
+  "m": "onboarding.questions",
+  "h": "GET",
+  "p": "/onboarding/questions",
+  "s": "ok",
+  "k": [
+   "bootstrap_mode",
+   "questions"
+  ]
+ },
+ {
+  "m": "onboarding.state",
+  "h": "GET",
+  "p": "/onboarding",
+  "s": "ok",
+  "k": [
+   "bootstrap_mode",
+   "questions"
+  ]
+ },
+ {
+  "m": "onboarding.tasks",
+  "h": "GET",
+  "p": "/onboarding/tasks",
+  "s": "ok",
+  "k": [
+   "tasks"
+  ]
+ },
+ {
+  "m": "onboarding.variants",
+  "h": "GET",
+  "p": "/api/onboarding/variants",
+  "s": "ok",
+  "k": [
+   "variants"
+  ]
+ },
+ {
+  "m": "peerSpaces.asset",
+  "h": "GET",
+  "p": "/peer-spaces/{host_muse}/{slug}/{*subpath}",
+  "s": "err",
+  "e": "missing path parameter(s) for peerSpaces.asset: host_muse, slug, *subpath"
+ },
+ {
+  "m": "peerSpaces.collaborators.get",
+  "h": "GET",
+  "p": "/peer-spaces/collaborators/{slug}",
+  "s": "err",
+  "e": "missing path parameter(s) for peerSpaces.collaborators.get: slug"
+ },
+ {
+  "m": "peerSpaces.document",
+  "h": "GET",
+  "p": "/peer-spaces/{host_muse}/{slug}/",
+  "s": "err",
+  "e": "missing path parameter(s) for peerSpaces.document: host_muse, slug"
+ },
+ {
+  "m": "peerSpaces.export_html",
+  "h": "GET",
+  "p": "/peer-spaces/by-id/{host_muse}/{space_id}/export.html",
+  "s": "err",
+  "e": "missing path parameter(s) for peerSpaces.export_html: host_muse, space_id"
+ },
+ {
+  "m": "peerSpaces.get",
+  "h": "GET",
+  "p": "/peer-spaces/by-id/{host_muse}/{space_id}/{*subpath}",
+  "s": "err",
+  "e": "missing path parameter(s) for peerSpaces.get: host_muse, space_id, *subpath"
+ },
+ {
+  "m": "peerSpaces.invited.get",
+  "h": "GET",
+  "p": "/peer-spaces/invited/{host_muse}/{space_id}",
+  "s": "err",
+  "e": "missing path parameter(s) for peerSpaces.invited.get: host_muse, space_id"
+ },
+ {
+  "m": "peerSpaces.members",
+  "h": "GET",
+  "p": "/peer-spaces/by-id/{host_muse}/{space_id}/_members",
+  "s": "err",
+  "e": "missing path parameter(s) for peerSpaces.members: host_muse, space_id"
+ },
+ {
+  "m": "peerSpaces.sharedWithMe.list",
+  "h": "GET",
+  "p": "/peer-spaces/shared-with-me",
+  "s": "err",
+  "e": "gateway status=503 payload='{\"ok\":false,\"error\":{\"code\":\"peer_operation_unavailable\",\"message\":\"this peer operation is not available in the "
+ },
+ {
+  "m": "peerSpaces.shares.list",
+  "h": "GET",
+  "p": "/peer-spaces/shares/{slug}",
+  "s": "err",
+  "e": "missing path parameter(s) for peerSpaces.shares.list: slug"
+ },
+ {
+  "m": "peers.activity.list",
+  "h": "GET",
+  "p": "/peers/activity",
+  "s": "err",
+  "e": "gateway status=503 payload='{\"ok\":false,\"error\":{\"code\":\"peer_operation_unavailable\",\"message\":\"this peer operation is not available in the "
+ },
+ {
+  "m": "peers.avatar",
+  "h": "GET",
+  "p": "/peers/{muse_id}/avatar/{sha256}",
+  "s": "err",
+  "e": "missing path parameter(s) for peers.avatar: muse_id, sha256"
+ },
+ {
+  "m": "peers.connections.get",
+  "h": "GET",
+  "p": "/peers/connections/{connection_id}",
+  "s": "err",
+  "e": "missing path parameter(s) for peers.connections.get: connection_id"
+ },
+ {
+  "m": "peers.connections.list",
+  "h": "GET",
+  "p": "/peers/connections",
+  "s": "err",
+  "e": "gateway status=503 payload='{\"ok\":false,\"error\":{\"code\":\"connections_unavailable\",\"message\":\"Connections are not enabled for this conversati"
+ },
+ {
+  "m": "peers.connections.related",
+  "h": "GET",
+  "p": "/peers/connections/{connection_id}/related",
+  "s": "err",
+  "e": "missing path parameter(s) for peers.connections.related: connection_id"
+ },
+ {
+  "m": "peers.connections.resources",
+  "h": "GET",
+  "p": "/peers/connections/{connection_id}/resources",
+  "s": "err",
+  "e": "missing path parameter(s) for peers.connections.resources: connection_id"
+ },
+ {
+  "m": "peers.groupPicture",
+  "h": "GET",
+  "p": "/peers/{connection_id}/photo/{sha256}",
+  "s": "err",
+  "e": "missing path parameter(s) for peers.groupPicture: connection_id, sha256"
+ },
+ {
+  "m": "peers.inbox.list",
+  "h": "GET",
+  "p": "/peers/inbox",
+  "s": "err",
+  "e": "gateway status=503 payload='{\"ok\":false,\"error\":{\"code\":\"peer_operation_unavailable\",\"message\":\"this peer operation is not available in the "
+ },
+ {
+  "m": "peers.invites.link",
+  "h": "GET",
+  "p": "/peers/invites/{invite_id}/link",
+  "s": "err",
+  "e": "missing path parameter(s) for peers.invites.link: invite_id"
+ },
+ {
+  "m": "peers.invites.list",
+  "h": "GET",
+  "p": "/peers/invites",
+  "s": "err",
+  "e": "gateway status=503 payload='{\"ok\":false,\"error\":{\"code\":\"peer_operation_unavailable\",\"message\":\"this peer operation is not available in the "
+ },
+ {
+  "m": "peers.invites.opened",
+  "h": "GET",
+  "p": "/peers/invites/opened",
+  "s": "err",
+  "e": "gateway status=503 payload='{\"ok\":false,\"error\":{\"code\":\"peer_operation_unavailable\",\"message\":\"this peer operation is not available in the "
+ },
+ {
+  "m": "peers.list",
+  "h": "GET",
+  "p": "/peers",
+  "s": "err",
+  "e": "gateway status=503 payload='{\"ok\":false,\"error\":{\"code\":\"peer_operation_unavailable\",\"message\":\"this peer operation is not available in the "
+ },
+ {
+  "m": "peers.photo",
+  "h": "GET",
+  "p": "/peers/{muse_id}/photo/{sha256}",
+  "s": "err",
+  "e": "missing path parameter(s) for peers.photo: muse_id, sha256"
+ },
+ {
+  "m": "peers.requests.list",
+  "h": "GET",
+  "p": "/peers/requests",
+  "s": "err",
+  "e": "gateway status=503 payload='{\"ok\":false,\"error\":{\"code\":\"peer_operation_unavailable\",\"message\":\"this peer operation is not available in the "
+ },
+ {
+  "m": "peers.requests.sas",
+  "h": "GET",
+  "p": "/peers/requests/{relationship_generation_id}/sas",
+  "s": "err",
+  "e": "missing path parameter(s) for peers.requests.sas: relationship_generation_id"
+ },
+ {
+  "m": "peers.rules.list",
+  "h": "GET",
+  "p": "/peers/{muse_id}/rules",
+  "s": "err",
+  "e": "missing path parameter(s) for peers.rules.list: muse_id"
+ },
+ {
+  "m": "peers.shared.target",
+  "h": "GET",
+  "p": "/peers/shared/{share_id}/target",
+  "s": "err",
+  "e": "missing path parameter(s) for peers.shared.target: share_id"
+ },
+ {
+  "m": "peers.status",
+  "h": "GET",
+  "p": "/peers/status",
+  "s": "ok",
+  "k": [
+   "allowed_operations",
+   "availability",
+   "capability_catalog_version",
+   "chat_pairing",
+   "connections_peer_fields",
+   "contract_version"
+  ]
+ },
+ {
+  "m": "peers.suggestions",
+  "h": "GET",
+  "p": "/peers/suggestions",
+  "s": "err",
+  "e": "gateway status=503 payload='{\"ok\":false,\"error\":{\"code\":\"peer_operation_unavailable\",\"message\":\"this peer operation is not available in the "
+ },
+ {
+  "m": "peers.suggestions.search",
+  "h": "POST",
+  "p": "/peers/suggestions/search",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"expected a JSON body of query, purpose, cursor and optio"
+ },
+ {
+  "m": "permissions.inventory",
+  "h": "GET",
+  "p": "/permissions/inventory",
+  "s": "ok",
+  "k": [
+   "sections"
+  ]
+ },
+ {
+  "m": "permissions.settings",
+  "h": "GET",
+  "p": "/permissions/settings",
+  "s": "ok",
+  "k": [
+   "connector_default",
+   "default_content",
+   "mitm_mode",
+   "network_default",
+   "protocols",
+   "protocols_heading"
+  ]
+ },
+ {
+  "m": "podcasts.episodes.list",
+  "h": "GET",
+  "p": "/api/podcasts/episodes",
+  "s": "ok",
+  "k": [
+   "episodes"
+  ]
+ },
+ {
+  "m": "podcasts.feed.get",
+  "h": "GET",
+  "p": "/api/podcasts/feed",
+  "s": "ok",
+  "k": [
+   "feed"
+  ]
+ },
+ {
+  "m": "podcasts.feeds.list",
+  "h": "GET",
+  "p": "/api/podcasts/feeds",
+  "s": "ok",
+  "k": [
+   "feeds"
+  ]
+ },
+ {
+  "m": "product_improvements.get",
+  "h": "GET",
+  "p": "/api/product-improvements",
+  "s": "ok",
+  "k": [
+   "training_enabled",
+   "training_objection"
+  ]
+ },
+ {
+  "m": "redteam.mocks.get",
+  "h": "GET",
+  "p": "/redteam/mocks",
+  "s": "ok",
+  "k": [
+   "shim_dir_inconsistent"
+  ]
+ },
+ {
+  "m": "redteam.sidecar.tail",
+  "h": "GET",
+  "p": "/redteam/mocks/sidecar",
+  "s": "ok",
+  "k": [
+   "entries",
+   "truncated_input"
+  ]
+ },
+ {
+  "m": "saved.default_status",
+  "h": "GET",
+  "p": "/api/saved/default",
+  "s": "err",
+  "e": "gateway status=404 payload='{\"ok\":false,\"error\":{\"code\":\"not_found\",\"message\":\"route not found\"}}'"
+ },
+ {
+  "m": "search.debug_overrides.get",
+  "h": "GET",
+  "p": "/api/search/debug-overrides",
+  "s": "err",
+  "e": "gateway status=403 payload='{\"ok\":false,\"error\":{\"code\":\"forbidden\",\"message\":\"search debug overrides are available only to internal users\"}"
+ },
+ {
+  "m": "sessions.get",
+  "h": "GET",
+  "p": "/api/session/list/{id}",
+  "s": "err",
+  "e": "missing path parameter(s) for sessions.get: id"
+ },
+ {
+  "m": "sessions.list",
+  "h": "GET",
+  "p": "/api/session/list",
+  "s": "ok",
+  "k": [
+   "sessions"
+  ]
+ },
+ {
+  "m": "shared_agents.capabilities",
+  "h": "GET",
+  "p": "/shared-agents/capabilities",
+  "s": "err",
+  "e": "gateway status=404 payload='{\"ok\":false,\"error\":{\"code\":\"not_found\",\"message\":\"route not found\"}}'"
+ },
+ {
+  "m": "shared_agents.definition",
+  "h": "GET",
+  "p": "/shared-agents/{shared_agent_id}/definition",
+  "s": "err",
+  "e": "missing path parameter(s) for shared_agents.definition: shared_agent_id"
+ },
+ {
+  "m": "shared_agents.detail",
+  "h": "GET",
+  "p": "/shared-agents/{shared_agent_id}",
+  "s": "err",
+  "e": "missing path parameter(s) for shared_agents.detail: shared_agent_id"
+ },
+ {
+  "m": "shared_agents.list",
+  "h": "GET",
+  "p": "/shared-agents",
+  "s": "err",
+  "e": "gateway status=404 payload='{\"ok\":false,\"error\":{\"code\":\"not_found\",\"message\":\"route not found\"}}'"
+ },
+ {
+  "m": "shared_agents.shares.conversation",
+  "h": "GET",
+  "p": "/shared-agents/{shared_agent_id}/shares/{share_id}/conversation",
+  "s": "err",
+  "e": "missing path parameter(s) for shared_agents.shares.conversation: shared_agent_id, share_id"
+ },
+ {
+  "m": "shared_agents.shares.list",
+  "h": "GET",
+  "p": "/shared-agents/{shared_agent_id}/shares",
+  "s": "err",
+  "e": "missing path parameter(s) for shared_agents.shares.list: shared_agent_id"
+ },
+ {
+  "m": "sharing.eligibility",
+  "h": "GET",
+  "p": "/api/sharing/eligibility",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"failed to parse /api/sharing/eligibility params: Failed "
+ },
+ {
+  "m": "shopping.cart",
+  "h": "GET",
+  "p": "/api/shopping/cart",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"failed to parse /api/shopping/cart params: Failed to des"
+ },
+ {
+  "m": "shopping.merchant_details",
+  "h": "GET",
+  "p": "/api/shopping",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"failed to parse /api/shopping params: Failed to deserial"
+ },
+ {
+  "m": "shopping.product_details",
+  "h": "GET",
+  "p": "/api/shopping",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"failed to parse /api/shopping params: Failed to deserial"
+ },
+ {
+  "m": "skills.list",
+  "h": "GET",
+  "p": "/skills",
+  "s": "err",
+  "e": "gateway status=404 payload='{\"ok\":false,\"error\":{\"code\":\"not_found\",\"message\":\"route not found\"}}'"
+ },
+ {
+  "m": "spaces.audience.get",
+  "h": "GET",
+  "p": "/spaces/share/{slug}/audience",
+  "s": "err",
+  "e": "missing path parameter(s) for spaces.audience.get: slug"
+ },
+ {
+  "m": "spaces.cvm.get",
+  "h": "GET",
+  "p": "/spaces/cvm/{slug}/{*subpath}",
+  "s": "err",
+  "e": "missing path parameter(s) for spaces.cvm.get: slug, *subpath"
+ },
+ {
+  "m": "spaces.cvm.render",
+  "h": "GET",
+  "p": "/spaces/cvm/{slug}/",
+  "s": "err",
+  "e": "missing path parameter(s) for spaces.cvm.render: slug"
+ },
+ {
+  "m": "spaces.debug.invocation",
+  "h": "GET",
+  "p": "/spaces/{slug}/debug/invocations/{invocation_id}",
+  "s": "err",
+  "e": "missing path parameter(s) for spaces.debug.invocation: slug, invocation_id"
+ },
+ {
+  "m": "spaces.debug.invocations",
+  "h": "GET",
+  "p": "/spaces/{slug}/debug/invocations",
+  "s": "err",
+  "e": "missing path parameter(s) for spaces.debug.invocations: slug"
+ },
+ {
+  "m": "spaces.debug.log",
+  "h": "GET",
+  "p": "/spaces/{slug}/debug/log",
+  "s": "err",
+  "e": "missing path parameter(s) for spaces.debug.log: slug"
+ },
+ {
+  "m": "spaces.debug.summary",
+  "h": "GET",
+  "p": "/spaces/{slug}/debug/summary",
+  "s": "err",
+  "e": "missing path parameter(s) for spaces.debug.summary: slug"
+ },
+ {
+  "m": "spaces.export_html",
+  "h": "GET",
+  "p": "/spaces/{slug}/export.html",
+  "s": "err",
+  "e": "missing path parameter(s) for spaces.export_html: slug"
+ },
+ {
+  "m": "spaces.glyph",
+  "h": "GET",
+  "p": "/api/spaces/icons/{asset}",
+  "s": "err",
+  "e": "missing path parameter(s) for spaces.glyph: asset"
+ },
+ {
+  "m": "spaces.list",
+  "h": "GET",
+  "p": "/spaces/v2",
+  "s": "ok",
+  "k": [
+   "spaces"
+  ]
+ },
+ {
+  "m": "spaces.share.review",
+  "h": "GET",
+  "p": "/spaces/share/{slug}/review",
+  "s": "err",
+  "e": "missing path parameter(s) for spaces.share.review: slug"
+ },
+ {
+  "m": "spaces.share.settings",
+  "h": "GET",
+  "p": "/spaces/share/{slug}/settings",
+  "s": "err",
+  "e": "missing path parameter(s) for spaces.share.settings: slug"
+ },
+ {
+  "m": "spaces.share.status",
+  "h": "GET",
+  "p": "/spaces/share/{slug}",
+  "s": "err",
+  "e": "missing path parameter(s) for spaces.share.status: slug"
+ },
+ {
+  "m": "spaces.sharing.settings",
+  "h": "GET",
+  "p": "/spaces/share/{slug}/settings",
+  "s": "err",
+  "e": "missing path parameter(s) for spaces.sharing.settings: slug"
+ },
+ {
+  "m": "spaces.side_chat.get",
+  "h": "GET",
+  "p": "/api/spaces/{space_id}/side-chat",
+  "s": "err",
+  "e": "missing path parameter(s) for spaces.side_chat.get: space_id"
+ },
+ {
+  "m": "subagents.list",
+  "h": "GET",
+  "p": "/subagents",
+  "s": "ok",
+  "k": [
+   "active",
+   "active_count",
+   "limit",
+   "recent",
+   "recent_count",
+   "scope"
+  ]
+ },
+ {
+  "m": "subagents.status",
+  "h": "GET",
+  "p": "/subagents/status",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"failed to parse /subagents/status params: Failed to dese"
+ },
+ {
+  "m": "tasks.list",
+  "h": "GET",
+  "p": "/tasks",
+  "s": "ok",
+  "k": [
+   "invalid",
+   "schedules"
+  ]
+ },
+ {
+  "m": "tasks.runs",
+  "h": "GET",
+  "p": "/tasks/runs",
+  "s": "ok",
+  "k": [
+   "runs"
+  ]
+ },
+ {
+  "m": "travelers.form",
+  "h": "GET",
+  "p": "/api/travelers/form",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"travelers_unsupported_schema\",\"message\":\"Update the app to edit traveler details.\","
+ },
+ {
+  "m": "travelers.list",
+  "h": "GET",
+  "p": "/api/travelers",
+  "s": "ok",
+  "k": [
+   "max_travelers",
+   "schema_version",
+   "travelers"
+  ]
+ },
+ {
+  "m": "vault.luks_status",
+  "h": "GET",
+  "p": "/luks/status",
+  "s": "err",
+  "e": "gateway status=401 payload='unauthorized; request must come through nginx auth_request'"
+ },
+ {
+  "m": "vm.enrollment_health",
+  "h": "GET",
+  "p": "/health/enrollment",
+  "s": "ok",
+  "k": [
+   "cvm_enroll_state"
+  ]
+ },
+ {
+  "m": "vm.health",
+  "h": "GET",
+  "p": "/health",
+  "s": "ok",
+  "k": [
+   "active_delivery_count",
+   "active_device_backfill_count",
+   "active_memory_flush_count",
+   "active_runtime_work_count",
+   "active_scheduled_run_count",
+   "active_subagent_count"
+  ]
+ },
+ {
+  "m": "vm_migrations.latest",
+  "h": "GET",
+  "p": "/api/vm-migrations/latest",
+  "s": "ok",
+  "k": [
+   "migration"
+  ]
+ },
+ {
+  "m": "voice.active_voice",
+  "h": "GET",
+  "p": "/api/voice/active-voice",
+  "s": "ok",
+  "k": [
+   "sample_line",
+   "source",
+   "voice_id",
+   "voice_name"
+  ]
+ },
+ {
+  "m": "voice.announcement",
+  "h": "GET",
+  "p": "/api/voice/announcement",
+  "s": "ok",
+  "k": [
+   "due",
+   "reason"
+  ]
+ },
+ {
+  "m": "voice.available_voices",
+  "h": "GET",
+  "p": "/api/voice/available-voices",
+  "s": "ok",
+  "k": [
+   "current",
+   "sample_line",
+   "suggested",
+   "voices"
+  ]
+ },
+ {
+  "m": "voice.calls.media_endpoint",
+  "h": "GET",
+  "p": "/api/voice/calls/media-endpoint",
+  "s": "ok",
+  "k": [
+   "enable_media_to_cosmos",
+   "host",
+   "ip4_address",
+   "ip6_address",
+   "port",
+   "route"
+  ]
+ },
+ {
+  "m": "voice.catalog",
+  "h": "GET",
+  "p": "/api/voice/catalog",
+  "s": "ok",
+  "k": [
+   "current",
+   "limit",
+   "offset",
+   "total",
+   "voices"
+  ]
+ },
+ {
+  "m": "voice.catalog_filters",
+  "h": "GET",
+  "p": "/api/voice/catalog/filters",
+  "s": "ok",
+  "k": [
+   "filter_options"
+  ]
+ },
+ {
+  "m": "voice.companion_models",
+  "h": "GET",
+  "p": "/api/voice/companion-models",
+  "s": "err",
+  "e": "gateway status=403 payload='{\"ok\":false,\"error\":{\"code\":\"forbidden\",\"message\":\"voice configuration overrides are not enabled\"}}'"
+ },
+ {
+  "m": "voice.custom_voices.list",
+  "h": "GET",
+  "p": "/api/voice/custom-voices",
+  "s": "ok",
+  "k": [
+   "voices"
+  ]
+ },
+ {
+  "m": "voice.pipeline_profiles",
+  "h": "GET",
+  "p": "/api/voice/pipeline-profiles",
+  "s": "err",
+  "e": "gateway status=403 payload='{\"ok\":false,\"error\":{\"code\":\"forbidden\",\"message\":\"voice configuration overrides are not enabled\"}}'"
+ },
+ {
+  "m": "voice.s2s_prompts",
+  "h": "GET",
+  "p": "/api/voice/s2s-prompts",
+  "s": "err",
+  "e": "gateway status=403 payload='{\"ok\":false,\"error\":{\"code\":\"forbidden\",\"message\":\"voice configuration overrides are not enabled\"}}'"
+ },
+ {
+  "m": "wallet.checkout_info",
+  "h": "GET",
+  "p": "/wallet/checkout-info",
+  "s": "err",
+  "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"failed to parse /wallet/checkout-info params: Failed to "
+ },
+ {
+  "m": "wallet.get",
+  "h": "GET",
+  "p": "/wallet",
+  "s": "ok",
+  "k": [
+   "payment_methods"
+  ]
+ },
+ {
+  "m": "whatsapp_companion.status",
+  "h": "GET",
+  "p": "/whatsapp_companion/status",
+  "s": "err",
+  "e": "gateway status=403 payload='{\"ok\":false,\"error\":{\"code\":\"forbidden\",\"message\":\"WhatsApp isn\\'t available for this account.\"}}'"
+ }
+]

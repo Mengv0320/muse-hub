@@ -1,0 +1,27 @@
+.env
+*.env
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+node_modules/
+frontend/dist/
+backend/data/
+deploy/data/
+*.db
+*.db-wal
+*.db-shm
+uploads/
+undefined/
+
+~/
+
+# local muse.ai probe artifacts (contain live account cookies)
+tools/muse_cookies.json
+tools/muse_probe_out/
+tools/_ssh_tmp.py
+muse_probe_profile/
+.ui_token
+shots/
+.deploy_*.tar.gz

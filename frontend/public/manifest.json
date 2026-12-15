@@ -1,0 +1,19 @@
+{
+  "name": "Muse Hub · 多智能体工作台",
+  "short_name": "Muse Hub",
+  "description": "跨频道指挥 Muse 智能体军团的工作台",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#1B2336",
+  "background_color": "#1B2336",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import ChatComposer from '@/components/chat/ChatComposer.vue'
+import VoiceDictationButton from '@/components/chat/VoiceDictationButton.vue'
+import type { AgentOut, ChannelOut, MessageAttachment, MessageOut } from '@/types/muse'
+
+const upload = vi.fn()
+vi.mock('@/api/media', () => ({ mediaApi: { upload: (...args: unknown[]) => upload(...args) } }))
+
+const agent = { id: 7, handle: 'muse', display_name: 'Muse', transport: 'muse_direct' } as AgentOut
+const channel = (id: number): ChannelOut => ({
+  id, slug: String(id), name: `频道${id}`, topic: '', channel_type: 'group',
+  dm_agent_id: null, is_muted: false, max_hops: 6, created_at: '2026-01-01T00:00:00Z', members: [],
+})
+const attachment = (name: string): MessageAttachment => ({
+  file_id: `f-${name}`, url: `/api/media/${name}`, filename: name, mime: 'image/png', kind: 'image', size: 10,
+})
+const humanMessage = (id: number, content: string): MessageOut => ({
+  id, channel_id: 1, thread_id: null, sender_type: 'human', sender_id: null, sender_name: '我',
+  msg_type: 'chat', content, mentions: [], task_id: null, hop_count: 0, created_at: '2026-01-01T00:00:00Z',
+})
+
+describe('ChatComposer 输入与多频道隔离', () => {
+  beforeEach(() => {
+    upload.mockReset()
+    upload.mockImplementation(async (file: File) => attachment(file.name))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  it('中文选词回车不发送，手机 Enter 换行，桌面 Enter 发送', async () => {
+    const wrapper = mount(ChatComposer, { props: { channel: channel(1), channelMembers: [agent] } })
+    const textarea = wrapper.get('textarea')
+    await textarea.setValue('候选词')
+    textarea.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }))
+    expect(wrapper.emitted('send')).toBeUndefined()
+
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }),
+    })
+    await textarea.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('send')).toBeUndefined()
+
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: () => ({ matches: false }) })
+    await textarea.trigger('keydown', { key: 'Enter' })
+    expect((wrapper.emitted('send') as unknown[][]).length).toBe(1)
+    wrapper.unmount()
+  })
+
+  it('发送失败保留草稿，超时后提示且可再次发送', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(ChatComposer, { props: { channel: channel(1), channelMembers: [agent] } })
+    await wrapper.get('textarea').setValue('不能丢的草稿')
+    await wrapper.get('[aria-label="发送消息"]').trigger('click')
+    expect((wrapper.emitted('send') as unknown[][]).length).toBe(1)
+    expect(wrapper.get('textarea').element.value).toBe('不能丢的草稿')
+
+    vi.advanceTimersByTime(15000)
+    await flushPromises()
+    const toasts = wrapper.emitted('toast') as unknown[][]
+    const lastToast = toasts[toasts.length - 1]?.[0] as { text: string }
+    expect(lastToast.text).toContain('草稿已保留')
+    expect(wrapper.get('textarea').element.value).toBe('不能丢的草稿')
+    expect(wrapper.get('[aria-label="发送消息"]').attributes('disabled')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('发送成功后只清空已成功的那条草稿', async () => {
+    const wrapper = mount(ChatComposer, { props: { channel: channel(1), channelMembers: [agent] } })
+    await wrapper.get('textarea').setValue('成功消息')
+    await wrapper.get('[aria-label="发送消息"]').trigger('click')
+    await wrapper.get('textarea').setValue('成功消息后续输入')
+    await wrapper.setProps({ messages: [humanMessage(99, '成功消息')] })
+    await flushPromises()
+    expect(wrapper.get('textarea').element.value).toBe('后续输入')
+    wrapper.unmount()
+  })
+
+  it('切换频道保留各自附件，移除附件不触发发送', async () => {
+    const wrapper = mount(ChatComposer, { props: { channel: channel(1), channelMembers: [agent] } })
+    await (wrapper.vm as unknown as { uploadFiles: (f: File[]) => Promise<void> }).uploadFiles([
+      new File(['x'], '2026年第三季度产品复盘与下一步计划.pdf', { type: 'application/pdf' }),
+    ])
+    await flushPromises()
+    expect(wrapper.text()).toContain('…')
+    expect(wrapper.text()).toContain('.pdf')
+
+    await wrapper.setProps({ channel: channel(2), channelMembers: [agent] })
+    expect(wrapper.find('[aria-label^="移除"]').exists()).toBe(false)
+    await wrapper.setProps({ channel: channel(1), channelMembers: [agent] })
+    expect(wrapper.find('[aria-label^="移除"]').exists()).toBe(true)
+
+    await wrapper.get('[aria-label^="移除"]').trigger('click')
+    expect(wrapper.find('[aria-label^="移除"]').exists()).toBe(false)
+    expect(wrapper.emitted('send')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('同一 Agent 两频道延迟转写只追加原频道草稿且不抢焦点', async () => {
+    const wrapper = mount(ChatComposer, { props: { channel: channel(1), channelMembers: [agent] } })
+    await wrapper.get('textarea').setValue('原稿')
+    await wrapper.setProps({ channel: channel(2), channelMembers: [agent] })
+    await wrapper.get('textarea').setValue('另一条')
+    wrapper.getComponent(VoiceDictationButton).vm.$emit('transcribed', '补充', { agentId: 7, channelId: 1, requestId: 1 })
+    await flushPromises()
+    expect(wrapper.get('textarea').element.value).toBe('另一条')
+    expect(wrapper.emitted('send')).toBeUndefined()
+
+    await wrapper.setProps({ channel: channel(1), channelMembers: [agent] })
+    expect(wrapper.get('textarea').element.value).toBe('原稿补充')
+    wrapper.unmount()
+  })
+
+  it('纯附件发送期间禁用发送按钮，避免连点重发', async () => {
+    const wrapper = mount(ChatComposer, { props: { channel: channel(1), channelMembers: [agent] } })
+    await (wrapper.vm as unknown as { uploadFiles: (f: File[]) => Promise<void> }).uploadFiles([
+      new File(['x'], 'shot.png', { type: 'image/png' }),
+    ])
+    await flushPromises()
+    const sendBtn = wrapper.get('[aria-label="发送消息"]')
+    await sendBtn.trigger('click')
+    expect(sendBtn.attributes('disabled')).toBeDefined()
+    await sendBtn.trigger('click')
+    expect((wrapper.emitted('send') as unknown[][]).length).toBe(1)
+    wrapper.unmount()
+  })
+
+  it('跨频道连续发送时各频道超时独立清理，不互相覆盖', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(ChatComposer, { props: { channel: channel(1), channelMembers: [agent] } })
+    await wrapper.get('textarea').setValue('频道1消息')
+    await wrapper.get('[aria-label="发送消息"]').trigger('click')
+    expect(wrapper.get('[aria-label="发送消息"]').attributes('disabled')).toBeDefined()
+
+    await wrapper.setProps({ channel: channel(2), channelMembers: [agent] })
+    await wrapper.get('textarea').setValue('频道2消息')
+    await wrapper.get('[aria-label="发送消息"]').trigger('click')
+
+    vi.advanceTimersByTime(15000)
+    await flushPromises()
+    await wrapper.setProps({ channel: channel(1), channelMembers: [agent] })
+    expect(wrapper.get('[aria-label="发送消息"]').attributes('disabled')).toBeUndefined()
+    wrapper.unmount()
+  })
+})

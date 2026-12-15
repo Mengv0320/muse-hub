@@ -1,0 +1,150 @@
+<!-- 子代理实时状态面板（只读）。建议挂载：FleetControlDrawer 的 agent 详情副栏，props: agentId -->
+<template>
+  <section class="rounded-xl border border-[#EAEAEF] bg-white p-4">
+    <header class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h3 class="text-[13px] font-semibold text-[#111113]">子代理</h3>
+        <p class="mt-1 text-[12px] text-[#52525B]">{{ summary }}</p>
+      </div>
+      <button
+        type="button"
+        class="flex h-10 min-w-10 items-center justify-center rounded-lg border border-[#EAEAEF] text-[#52525B] transition-colors hover:border-[#18181B] hover:text-[#111113] disabled:opacity-40"
+        aria-label="刷新子代理状态"
+        :disabled="loading"
+        @click="load"
+      >
+        <RefreshCw :size="15" :class="loading ? 'animate-spin' : ''" />
+      </button>
+    </header>
+
+    <p v-if="error" class="mt-3 rounded-lg bg-[#EAEAEF] px-3 py-2 text-[12px] text-[#111113]">{{ error }}</p>
+    <p v-else-if="loading && !data" class="mt-3 text-[12px] text-[#8A8A93]">正在读取子代理状态…</p>
+    <p v-else-if="data?.unsupported" class="mt-3 text-[12px] text-[#8A8A93]">
+      当前 Muse 版本未提供 subagents.list（404），已降级为空。
+    </p>
+    <p v-else-if="!rows.length" class="mt-3 text-[12px] text-[#8A8A93]">暂无子代理活动。</p>
+
+    <ul v-else class="mt-3 space-y-2">
+      <li
+        v-for="row in rows"
+        :key="row.agent_id"
+        class="flex items-start gap-2 rounded-lg border border-[#EAEAEF] px-3 py-2"
+      >
+        <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full" :class="dotClass(row.status)"></span>
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-[12px] font-medium text-[#111113]">
+            {{ shortId(row.agent_id) }}
+            <span class="font-normal text-[#52525B]">· {{ statusLabel(row.status) }}</span>
+          </p>
+          <p class="truncate text-[11px] text-[#8A8A93]">{{ rowDetail(row) }}</p>
+        </div>
+        <span v-if="row.depth" class="shrink-0 text-[11px] text-[#8A8A93]">L{{ row.depth }}</span>
+      </li>
+    </ul>
+
+    <footer v-if="data && !data.unsupported" class="mt-3 text-[11px] text-[#8A8A93]">
+      只读 · scope {{ data.scope || 'descendants' }}
+    </footer>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from 'vue'
+import { RefreshCw } from 'lucide-vue-next'
+import { fetchSubagents, type SubagentPayload, type SubagentRow } from '@/api/subagentsBrowser'
+
+const props = defineProps<{ agentId: number }>()
+
+const data = ref<SubagentPayload | null>(null)
+const loading = ref(false)
+const error = ref('')
+let requestSeq = 0
+
+const rows = computed<SubagentRow[]>(() => {
+  if (!data.value) return []
+  const seen = new Set<string>()
+  const merged: SubagentRow[] = []
+  for (const row of [...data.value.active, ...data.value.recent]) {
+    if (!row?.agent_id || seen.has(row.agent_id)) continue
+    seen.add(row.agent_id)
+    merged.push(row)
+    if (merged.length >= 6) break
+  }
+  return merged
+})
+
+const summary = computed(() => {
+  if (error.value) return '读取失败'
+  if (!data.value) return loading.value ? '读取中…' : '尚无数据'
+  if (data.value.unsupported) return '该 Muse 版本不支持子代理查询'
+  return `活跃 ${data.value.active_count} 个，最近 ${data.value.recent_count} 个`
+})
+
+async function load(): Promise<void> {
+  const current = ++requestSeq
+  loading.value = true
+  error.value = ''
+  try {
+    const payload = await fetchSubagents(props.agentId)
+    if (current !== requestSeq) return
+    data.value = payload
+  } catch (err) {
+    if (current !== requestSeq) return
+    data.value = null
+    error.value = err instanceof Error ? err.message : '子代理状态读取失败'
+  } finally {
+    if (current === requestSeq) loading.value = false
+  }
+}
+
+watch(() => props.agentId, () => {
+  requestSeq += 1
+  data.value = null
+  error.value = ''
+  loading.value = false
+  void load()
+})
+onMounted(() => void load())
+
+function shortId(id: string): string {
+  if (id.length <= 12) return id
+  return `${id.slice(0, 6)}…${id.slice(-4)}`
+}
+
+function statusLabel(status?: string | null): string {
+  const labels: Record<string, string> = {
+    completed: '完成',
+    errored: '失败',
+    running: '运行中',
+    queued: '排队',
+    pending: '等待',
+    active: '活跃',
+  }
+  return labels[status || ''] || status || '未知'
+}
+
+function dotClass(status?: string | null): string {
+  if (status === 'errored') return 'bg-[#111113]'
+  if (status === 'completed') return 'bg-[#52525B]'
+  return 'bg-[#8A8A93]'
+}
+
+function formatTime(value?: string | number | null): string {
+  if (value === null || value === undefined || value === '') return ''
+  const numeric = Number(value)
+  const date = Number.isFinite(numeric)
+    ? new Date(numeric > 1e12 ? numeric : numeric * 1000)
+    : new Date(String(value))
+  if (Number.isNaN(date.getTime())) return ''
+  const hh = String(date.getHours()).padStart(2, '0')
+  const mm = String(date.getMinutes()).padStart(2, '0')
+  return `${date.getMonth() + 1}/${date.getDate()} ${hh}:${mm}`
+}
+
+function rowDetail(row: SubagentRow): string {
+  const from = row.parent_agent_id ? `来自 ${shortId(row.parent_agent_id)}` : ''
+  const when = formatTime(row.created_at)
+  const text = (row.final_response || row.prompt || '').replace(/\s+/g, ' ').trim()
+  return [from, when, text].filter(Boolean).join(' · ') || '无描述'
+}
+</script>

@@ -1,0 +1,55 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+
+const { channelApi, agentApi, interactionApi, taskApi } = vi.hoisted(() => ({
+  channelApi: {
+    list: vi.fn(),
+    listMessages: vi.fn(),
+    getContext: vi.fn(),
+    getOrCreateDm: vi.fn(),
+  },
+  agentApi: { list: vi.fn() },
+  interactionApi: { list: vi.fn() },
+  taskApi: { list: vi.fn(), listMuseNative: vi.fn() },
+}))
+
+vi.mock('@/api/channels', () => ({ channelApi }))
+vi.mock('@/api/agents', () => ({ agentApi }))
+vi.mock('@/api/interactions', () => ({ interactionApi }))
+vi.mock('@/api/tasks', () => ({ taskApi }))
+
+import { useWorkspaceStore } from '@/stores/workspace'
+
+describe('workspace store 部分失败容错', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+    taskApi.listMuseNative.mockResolvedValue({ items: [] })
+  })
+
+  it('上下文失败时仍保留任务与消息', async () => {
+    channelApi.listMessages.mockResolvedValue({ items: [{ id: 1, sender_name: 'a', content: 'hi' }], has_more: false })
+    taskApi.list.mockResolvedValue({ items: [{ id: 7, title: 'task' }] })
+    channelApi.getContext.mockRejectedValue(new Error('context down'))
+    interactionApi.list.mockResolvedValue({ items: [] })
+    const store = useWorkspaceStore()
+    store.activeChannelId = 1
+
+    await (store as unknown as { loadActiveChannelData: (id: number) => Promise<void> }).loadActiveChannelData(1)
+
+    expect(store.tasks).toEqual([{ id: 7, title: 'task' }])
+    expect(store.messages).toEqual([{ id: 1, sender_name: 'a', content: 'hi' }])
+    expect(store.contextBundle).toBeNull()
+  })
+
+  it('刷新时渠道列表失败不影响 agent 列表', async () => {
+    channelApi.list.mockRejectedValue(new Error('channels down'))
+    agentApi.list.mockResolvedValue({ items: [{ id: 3 }] })
+    interactionApi.list.mockResolvedValue({ items: [] })
+    const store = useWorkspaceStore()
+
+    await store.refreshAll()
+
+    expect(store.agents).toEqual([{ id: 3 }])
+  })
+})

@@ -5,6 +5,7 @@ import { taskApi } from '@/api/tasks'
 import { ApiError } from '@/api/client'
 import DispatchPreviewPanel from './DispatchPreviewPanel.vue'
 import type { AgentOut, ChannelOut, DispatchPreviewOut, TaskOut } from '@/types/muse'
+import { useOverlayLayer } from '@/components/layout/overlayLayer'
 
 const props = defineProps<{
   open: boolean
@@ -17,6 +18,9 @@ const emit = defineEmits<{
   (e: 'close'): void
   (e: 'created', msg: string): void
 }>()
+
+const dialogRoot = ref<HTMLElement | null>(null)
+useOverlayLayer({ isOpen: () => props.open, root: () => dialogRoot.value, dismiss: () => emit('close') })
 
 const templates = [
   { label: '巡检', title: '运行巡检', instruction: '检查服务与关键进程状态，记录异常并给出处理建议。' },
@@ -187,7 +191,7 @@ async function submit() {
 </script>
 
 <template>
-  <div v-if="open" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade" role="dialog" aria-modal="true" aria-label="派发结构化任务">
+  <div v-if="open" ref="dialogRoot" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade" role="dialog" aria-modal="true" aria-label="派发结构化任务">
     <div class="w-full max-w-lg max-h-[92dvh] sm:max-h-[88vh] rounded-t-2xl sm:rounded-2xl bg-white shadow-2xl border border-[#EAEAEF] overflow-hidden animate-popover flex flex-col">
       <div class="px-5 py-3.5 border-b border-[#EAEAEF] flex items-center justify-between shrink-0">
         <h2 class="text-[15px] font-semibold text-[#111113] truncate">派发结构化任务 · {{ channel?.name }}</h2>

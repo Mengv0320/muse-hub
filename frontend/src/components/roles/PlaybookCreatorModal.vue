@@ -3,11 +3,15 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { Plus, Trash2, X } from 'lucide-vue-next'
 import { PLAYBOOK_ICON_KEYS, WORKFLOW_ROLES, playbookIcon, roleMeta } from '@/constants/workflowIcons'
 import type { PlaybookCreateInput } from '@/types/tasks'
+import { useOverlayLayer } from '@/components/layout/overlayLayer'
 
 interface DraftStep { title: string; instruction: string; role: string; human: boolean }
 
 const props = defineProps<{ open: boolean; submitting: boolean; roleOptions?: { value: string; label: string }[] }>()
 const emit = defineEmits<{ (e: 'close'): void; (e: 'submit', payload: PlaybookCreateInput): void }>()
+
+const dialogRoot = ref<HTMLElement | null>(null)
+useOverlayLayer({ isOpen: () => props.open, root: () => dialogRoot.value, dismiss: () => emit('close') })
 
 const MAX_STEPS = 10
 const name = ref('')
@@ -72,7 +76,7 @@ async function submit() {
 </script>
 
 <template>
-  <div v-if="open" class="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade" @click.self="emit('close')">
+  <div v-if="open" ref="dialogRoot" class="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade" @click.self="emit('close')">
     <div class="w-full sm:w-[560px] max-h-[92dvh] bg-white rounded-t-2xl sm:rounded-2xl border border-[#EAEAEF] shadow-2xl flex flex-col overflow-hidden animate-popover" role="dialog" aria-modal="true" aria-label="新建协作剧本">
       <header class="h-12 px-4 flex items-center justify-between border-b border-[#EAEAEF] shrink-0">
         <p class="text-[13px] font-semibold text-[#111113]">新建协作剧本</p>

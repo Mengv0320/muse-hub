@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Settings, Wifi, Bell, KeyRound, Terminal, Copy, X } from 'lucide-vue-next'
 import { settingsApi } from '@/api/settings'
 import { ApiError } from '@/api/client'
 import SettingsWebhookTab from './SettingsWebhookTab.vue'
 import SettingsSecurityTab from './SettingsSecurityTab.vue'
+import { useOverlayLayer } from '@/components/layout/overlayLayer'
 
 const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{
   (e: 'close'): void
   (e: 'toast', payload: { text: string; tone: 'info' | 'success' | 'error' }): void
 }>()
+
+const dialogRoot = ref<HTMLElement | null>(null)
+useOverlayLayer({ isOpen: () => props.open, root: () => dialogRoot.value, dismiss: () => emit('close') })
 
 type TabKey = 'network' | 'notify' | 'openai' | 'security'
 const tab = ref<TabKey>('network')
@@ -79,16 +83,11 @@ async function loadSettings() {
     emit('toast', { text: err instanceof ApiError ? err.message : '加载系统设置失败', tone: 'error' })
   }
 }
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && props.open) emit('close')
-}
 watch(() => props.open, (v) => { if (v) { tab.value = 'network'; loadSettings() } })
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <div v-if="open" class="fixed inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-2.5 z-50 animate-fade" @click.self="emit('close')">
+  <div v-if="open" ref="dialogRoot" class="fixed inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-2.5 z-50 animate-fade" @click.self="emit('close')">
     <div role="dialog" aria-modal="true" aria-label="系统设置" class="w-full max-w-[680px] h-[min(640px,90dvh)] rounded-2xl bg-white shadow-[0_20px_50px_rgba(0,0,0,0.12)] border border-[#EAEAEF] flex flex-col overflow-hidden animate-popover">
       <div class="px-5 py-3.5 border-b border-[#EAEAEF] flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2 font-semibold text-[#111113] text-[15px]"><Settings class="w-4 h-4 text-[#111113]" />系统设置</div>

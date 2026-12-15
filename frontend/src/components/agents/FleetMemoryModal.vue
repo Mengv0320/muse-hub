@@ -4,12 +4,16 @@ import { BrainCircuit, Layers, Loader2, RefreshCw, Search, Sparkles, X } from 'l
 import { ApiError } from '@/api/client'
 import { fleetMemoryApi, type FleetMemoryAgentResult, type FleetMemoryHit } from '@/api/fleetMemory'
 import type { AgentOut } from '@/types/muse'
+import { useOverlayLayer } from '@/components/layout/overlayLayer'
 
 const props = defineProps<{ open: boolean; agents: AgentOut[] }>()
 const emit = defineEmits<{
   (e: 'close'): void
   (e: 'toast', payload: { text: string; tone: 'info' | 'success' | 'error' }): void
 }>()
+
+const dialogRoot = ref<HTMLElement | null>(null)
+useOverlayLayer({ isOpen: () => props.open, root: () => dialogRoot.value, dismiss: () => emit('close') })
 
 const query = ref('')
 const loading = ref(false)
@@ -93,7 +97,7 @@ watch(filterAgentId, () => {
 </script>
 
 <template>
-  <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-0 backdrop-blur-[2px] sm:p-4 animate-fade" @click.self="emit('close')">
+  <div v-if="open" ref="dialogRoot" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-0 backdrop-blur-[2px] sm:p-4 animate-fade" @click.self="emit('close')">
     <div class="flex h-[100dvh] w-full max-w-[820px] flex-col overflow-hidden rounded-none border-0 bg-white shadow-2xl dark:bg-[#111113] sm:h-[84vh] sm:rounded-2xl sm:border sm:border-[#EAEAEF] sm:dark:border-[#2A2A31] animate-popover">
       <div class="flex shrink-0 items-center justify-between gap-3 border-b border-[#F1F1F3] px-4 py-3 dark:border-[#2A2A31]">
         <div class="flex min-w-0 items-center gap-2.5">

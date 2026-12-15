@@ -4,12 +4,16 @@ import { Users, FileText, Flame, RefreshCw, X, Sparkles } from 'lucide-vue-next'
 import { workspaceApi } from '@/api/workspace'
 import { ApiError } from '@/api/client'
 import type { AgentOut } from '@/types/muse'
+import { useOverlayLayer } from '@/components/layout/overlayLayer'
 
 const props = defineProps<{ open: boolean; agents: AgentOut[] }>()
 const emit = defineEmits<{
   (e: 'close'): void
   (e: 'toast', payload: { text: string; tone: 'info' | 'success' | 'error' }): void
 }>()
+
+const dialogRoot = ref<HTMLElement | null>(null)
+useOverlayLayer({ isOpen: () => props.open, root: () => dialogRoot.value, dismiss: () => emit('close') })
 
 const DEFAULT_RULES_MD = `# Muse Hub 全军团公共守则
 
@@ -110,7 +114,7 @@ watch(
 </script>
 
 <template>
-  <div v-if="open" class="fixed inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-0 sm:p-4 z-50 animate-fade" @click.self="emit('close')">
+  <div v-if="open" ref="dialogRoot" class="fixed inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-0 sm:p-4 z-50 animate-fade" @click.self="emit('close')">
     <div class="w-full max-w-[760px] h-[100dvh] sm:h-[82vh] rounded-none sm:rounded-2xl bg-white shadow-2xl border-0 sm:border border-[#EAEAEF] flex flex-col overflow-hidden animate-popover">
       <div class="px-4 py-3 border-b border-[#F1F1F3] flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">

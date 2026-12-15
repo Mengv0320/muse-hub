@@ -4,12 +4,16 @@ import { X, UserPlus, UserMinus } from 'lucide-vue-next'
 import { channelApi } from '@/api/channels'
 import { ApiError } from '@/api/client'
 import type { AgentOut, ChannelOut } from '@/types/muse'
+import { useOverlayLayer } from '@/components/layout/overlayLayer'
 
 const props = defineProps<{ open: boolean; mode: 'create' | 'members'; channel: ChannelOut | null; agents: AgentOut[] }>()
 const emit = defineEmits<{
   (e: 'close'): void
   (e: 'updated', msg: string, selectId?: number): void
 }>()
+
+const dialogRoot = ref<HTMLElement | null>(null)
+useOverlayLayer({ isOpen: () => props.open, root: () => dialogRoot.value, dismiss: () => emit('close') })
 
 const slug = ref('')
 const name = ref('')
@@ -120,7 +124,7 @@ async function toggleMember(agent: AgentOut) {
 </script>
 
 <template>
-  <div v-if="open" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4 z-50 animate-fade">
+  <div v-if="open" ref="dialogRoot" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4 z-50 animate-fade">
     <div class="w-full rounded-2xl bg-white shadow-[0_20px_50px_rgba(0,0,0,0.12)] border border-[#EAEAEF] overflow-hidden animate-popover" :class="mode === 'members' ? 'max-w-lg' : 'max-w-md'">
       <div class="px-5 py-4 border-b border-[#EAEAEF] flex items-center justify-between gap-3">
         <div class="min-w-0">

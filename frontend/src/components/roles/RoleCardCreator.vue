@@ -2,12 +2,16 @@
 import { nextTick, ref, watch } from 'vue'
 import { X } from 'lucide-vue-next'
 import type { RolePreset } from '@/constants/rolePresets'
+import { useOverlayLayer } from '@/components/layout/overlayLayer'
 
 const props = defineProps<{ open: boolean; initial?: RolePreset | null; saving?: boolean }>()
 const emit = defineEmits<{
   (e: 'close'): void
   (e: 'submit', payload: { label: string; role: string; tagline: string; tags: string[]; prompt: string }): void
 }>()
+
+const dialogRoot = ref<HTMLElement | null>(null)
+useOverlayLayer({ isOpen: () => props.open, root: () => dialogRoot.value, dismiss: () => emit('close') })
 
 const label = ref('')
 const role = ref('')
@@ -59,7 +63,7 @@ async function submit() {
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-label="新建角色卡模板">
+    <div v-if="open" ref="dialogRoot" class="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-label="新建角色卡模板">
       <div class="absolute inset-0 bg-black/45" @click="emit('close')" />
       <form class="relative w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[88vh] rounded-t-2xl sm:rounded-2xl bg-white border border-[#EAEAEF] flex flex-col overflow-hidden" @submit.prevent="submit">
         <header class="shrink-0 h-12 px-4 flex items-center justify-between border-b border-[#EAEAEF]">

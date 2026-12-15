@@ -4,9 +4,13 @@ import { X, Lock, Eye, EyeOff, ShieldAlert } from 'lucide-vue-next'
 import { channelApi } from '@/api/channels'
 import { ApiError } from '@/api/client'
 import type { AgentOut, ChannelOut, MessageOut } from '@/types/muse'
+import { useOverlayLayer } from '@/components/layout/overlayLayer'
 
 const props = defineProps<{ open: boolean; channel: ChannelOut | null; agents: AgentOut[] }>()
 const emit = defineEmits<{ (e: 'close'): void; (e: 'sent', msg: MessageOut): void }>()
+
+const dialogRoot = ref<HTMLElement | null>(null)
+useOverlayLayer({ isOpen: () => props.open, root: () => dialogRoot.value, dismiss: () => emit('close') })
 
 const targetAgentId = ref<number | ''>('')
 const label = ref('邮箱登录凭证')
@@ -72,7 +76,7 @@ async function submit() {
 </script>
 
 <template>
-  <div v-if="open" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 z-50 animate-fade">
+  <div v-if="open" ref="dialogRoot" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 z-50 animate-fade">
     <div role="dialog" aria-modal="true" aria-label="阅后即焚安全凭证投递" class="w-full max-w-md rounded-2xl bg-white shadow-[0_20px_50px_rgba(0,0,0,0.12)] border border-[#EAEAEF] overflow-hidden animate-popover">
       <div class="px-5 py-3.5 border-b border-[#EAEAEF] flex items-center justify-between">
         <div class="flex items-center gap-2">

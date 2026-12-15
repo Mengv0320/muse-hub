@@ -18,6 +18,7 @@
 
 ## 版本设计（相对新 → 旧）
 
+- [28-synced-context-continuity.md](28-synced-context-continuity.md) — Synced 群聊上下文连续性修复
 - [27-personal-memory-and-reliable-execution.md](27-personal-memory-and-reliable-execution.md) — 个人记忆 v1 与可靠执行 v1
 - [25-role-playbook-loop.md](25-role-playbook-loop.md) — 角色卡 × 协作剧本闭环
 - [26-role-story-prompt-spec.md](26-role-story-prompt-spec.md) — 角色剧情提示词规范

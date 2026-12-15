@@ -26,6 +26,7 @@
 - 停止任务会取消 `waiting_approval` run，不再残留「审核中」。
 - 异常链内的 `GatewayError`（429/5xx）按可重试处理，`MuseDirectError` 文案取真实原因；轮询失败后 live 计时不再继续累加。
 - `AddAgentModal` 的 Handle 行在窄屏不再挤压换行。
+- Synced 群聊提示恢复上下文：阶段摘要、长期规则、期间队友消息与最近 8 条群聊窗口重新注入，不再只看当前一句。
 
 ### 文档与工程
 - README 首屏精简（279 → 51 行），完整正文移到 `docs/guide/features.md`；52 篇内部计划/审计稿归档到 `docs/internal/`。

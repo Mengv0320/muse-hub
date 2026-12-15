@@ -41,21 +41,41 @@ def _trigger_msg(content="在吗", msg_id=99):
     return _msg(msg_id, 0, "主人", content, "human")
 
 
-def test_synced_group_prompt_omits_history_and_metadata():
+def test_synced_group_prompt_includes_compact_context():
     agent = _agent()
     old = [_msg(i, 2, "队友", f"旧消息{i}") for i in range(1, 6)]
     old.append(_msg(6, 2, "队友", "📋 任务 #4：给我生成个美女视频"))
     trigger = _trigger("在吗")
     context = {
         "channel_id": 7, "channel_name": "研发群", "channel_type": "group",
+        "summary": {"content": "阶段摘要正文"},
         "tier2": [{"status": "running"}], "tier3": old + [_trigger_msg()],
     }
     prompt = prompting._build_prompt(agent, SimpleNamespace(id=None), trigger, context)
-    assert "【期间队友新消息】" not in prompt
-    assert "【频道阶段摘要】" not in prompt
-    assert "给我生成个美女视频" not in prompt
+    assert "【频道阶段摘要】" in prompt and "阶段摘要正文" in prompt
+    assert "【期间队友新消息】" in prompt
+    assert "【最近群聊上下文】" in prompt
+    assert "给我生成个美女视频" in prompt
     assert "未读" not in prompt and "hubctl.py" not in prompt
-    assert prompt == "[研发群·7] 主人：在吗"
+    assert prompt.startswith("[研发群·7] 主人：在吗")
+
+
+def test_synced_group_prompt_recent_window_keeps_messages_before_self():
+    agent = _agent()
+    context = {
+        "channel_id": 7, "channel_name": "研发群", "channel_type": "group",
+        "tier2": [], "tier3": [
+            _msg(10, 0, "主人", "谁连接着我的github的", "human"),
+            _msg(11, 1, "Alice", "旧答复"),
+            _msg(12, 0, "主人", "？", "human"),
+        ],
+    }
+    prompt = prompting._build_prompt(
+        agent, SimpleNamespace(id=None), _trigger("在吗"), context
+    )
+    assert "【最近群聊上下文】" in prompt
+    assert "谁连接着我的github的" in prompt
+    assert "旧答复" in prompt
 
 
 def test_synced_group_prompt_is_single_natural_line():

@@ -114,6 +114,25 @@ def _format_recent(context: dict, trigger_id: int | None, agent_id: int | None =
         lines.append("【期间队友新消息】\n" + "\n".join(chat_lines))
     return "\n\n".join(lines)
 
+
+def _recent_messages_block(context: dict, trigger_id: int | None, limit: int = 8) -> str:
+    """Recent chat window for synced prompts so they never answer without context."""
+    rows = [
+        message for message in context.get("tier3", [])
+        if message.get("id") != trigger_id
+        and message.get("content")
+        and message.get("sender_type") != "system"
+        and message.get("msg_type") != "secret_receipt"
+    ][-limit:]
+    if not rows:
+        return ""
+    lines = [
+        f"{message.get('sender_name')}: {str(message.get('content'))[:180]}"
+        for message in rows
+    ]
+    return "【最近群聊上下文】\n" + "\n".join(lines)
+
+
 DEFAULT_TEAM_RULES = (
     "【团队协作与系统守则】\n"
     "1. 协同与防死循环：主人指令优先，回复简洁直接，统一使用北京时间（Asia/Shanghai）。严格分工，不重复认领队友已接手的任务/提醒；队友已确认分工或给出结论时，无需再 @对方寒暄复读，仅在需要交接时才 @队友。\n"
@@ -141,11 +160,10 @@ def _channel_name(trigger: Message | None, context: dict) -> str:
 
 
 def _synced_group_prompt(agent: Agent, trigger: Message | None, context: dict) -> str:
-    """Render one natural group line: channel tag plus the raw message body.
+    """Render the natural group line: channel tag plus the raw message body.
 
-    Unread counters, role labels and hubctl hints used to ride along here, which
-    made every Muse chat message look like a system dump on muse.ai. Those
-    details already live in the VM's AGENTS.md, so only the channel tag stays.
+    Context is appended separately by _build_prompt; only the channel tag stays
+    here so the message trigger itself still reads naturally on muse.ai.
     """
     channel_id = context.get("channel_id") or getattr(trigger, "channel_id", None) or 0
     label = _channel_name(trigger, context)
@@ -189,8 +207,18 @@ def _build_prompt(
             prompt = str(trigger.content if trigger is not None else "")[:20000]
             return f"{prompt}\n\n{personal}"[:20000] if personal else prompt
         base = _synced_group_prompt(agent, trigger, context or {})
-        prompt = f"{base}\n\n{discussion}"[:20000] if discussion else base
-        return f"{prompt}\n\n{personal}"[:20000] if personal else prompt
+        blocks = [base]
+        recent_block = _format_recent(context or {}, trigger.id if trigger else None, agent.id)
+        if recent_block:
+            blocks.append(recent_block)
+        window = _recent_messages_block(context or {}, trigger.id if trigger else None)
+        if window:
+            blocks.append(window)
+        if discussion:
+            blocks.append(discussion)
+        if personal:
+            blocks.append(personal)
+        return "\n\n".join(blocks)[:20000]
     recent_block = _format_recent(context, trigger.id if trigger else None, agent.id) if context else ""
     sender = trigger.sender_name if trigger is not None else "主人"
     body = trigger.content if trigger is not None else ""
@@ -223,6 +251,7 @@ __all__ = [
     "_unread_peer_count",
     "_active_task_count",
     "_format_recent",
+    "_recent_messages_block",
     "_personal_memory_block",
     "DEFAULT_TEAM_RULES",
     "_build_prompt",

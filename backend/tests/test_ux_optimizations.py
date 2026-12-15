@@ -246,11 +246,11 @@ def test_burn_persona_enables_zero_bloat_dm_and_delta_group_prompts(client, admi
     grp_prompt = muse_direct_runner._build_prompt(burned, task, trigger, grp_ctx, roster="@muse/@as1")
     assert "团队协作守则" not in grp_prompt and "古董长摘要" not in grp_prompt
     assert grp_prompt.startswith("[频道") and "撤掉这个提醒" in grp_prompt
-    assert "最近确认了发布计划" not in grp_prompt
-    assert "旧发言" not in grp_prompt and "我自己刚说过" not in grp_prompt
-    assert "队友新增一句" not in grp_prompt and "默认用北京时间" not in grp_prompt
+    assert "最近确认了发布计划" in grp_prompt
+    assert "旧发言" in grp_prompt and "我自己刚说过" in grp_prompt
+    assert "队友新增一句" in grp_prompt and "默认用北京时间" in grp_prompt
     assert "未读" not in grp_prompt and "hubctl.py" not in grp_prompt
-    assert grp_prompt == "[频道·0] admin：@as1 撤掉这个提醒"
+    assert grp_prompt.startswith("[频道·0] admin：@as1 撤掉这个提醒")
 
 
 def test_session_mode_proactive_target_and_non_destructive_memory_burn(client, admin_headers, agent_factory, monkeypatch):

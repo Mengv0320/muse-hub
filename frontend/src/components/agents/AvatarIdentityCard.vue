@@ -5,7 +5,16 @@
   >
     <header class="flex items-start justify-between gap-3">
       <div class="flex items-center gap-3">
+        <img
+          v-if="mainPreviewUrl"
+          :src="mainPreviewUrl"
+          alt=""
+          aria-hidden="true"
+          data-testid="avatar-main-preview"
+          class="h-11 w-11 shrink-0 rounded-full object-cover"
+        />
         <div
+          v-else
           class="flex h-11 w-11 items-center justify-center rounded-full bg-[#18181B]/10 text-[15px] font-semibold text-[#2563EB] dark:bg-[#60A5FA]/15 dark:text-[#60A5FA]"
           aria-hidden="true"
         >
@@ -129,6 +138,13 @@ const emit = defineEmits<{ (e: 'toast', message: string): void }>()
 const speaking = ref(false)
 const initial = computed(() => (props.identity.name || 'M').slice(0, 1).toUpperCase())
 const previews = ref<Map<string, string>>(new Map())
+const mainPreviewUrl = computed(() => {
+  const preferred = props.avatar.assets.find(
+    (asset) => (asset.id === 'portrait.base' || asset.id === 'status.idle') && previews.value.has(asset.id),
+  )
+  if (preferred) return previews.value.get(preferred.id) ?? ''
+  return previews.value.values().next().value ?? ''
+})
 let playback: SpeechPlayback | null = null
 let abortController: AbortController | null = null
 
@@ -148,7 +164,11 @@ function clearPreviews(): void {
 
 async function loadPreviews(): Promise<void> {
   clearPreviews()
-  for (const asset of props.avatar.assets) {
+  const preferred = ['portrait.base', 'status.idle']
+  const ordered = [...props.avatar.assets].sort(
+    (a, b) => (preferred.indexOf(a.id) + 1 || 99) - (preferred.indexOf(b.id) + 1 || 99),
+  )
+  for (const asset of ordered) {
     if (!asset.preview_path) continue
     try {
       const blob = await avatarThumbnail(props.agentId, asset.preview_path)

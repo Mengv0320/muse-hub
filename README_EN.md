@@ -39,6 +39,20 @@ Sign in, open "Agents → Add Muse", and log in to a Meta account through the bu
 - Burn-after-reading credential cards: passwords and verification codes are delivered once and never stored in the database, logs or exports.
 - Scheduled jobs, approval cards with optional PIN, an OpenAI-compatible `/v1` gateway, MCP and HTTP bridge access for external bots.
 
+### Beyond the core: the full feature map
+
+The repo ships 119 Vue components and 38 backend route modules. Beyond the six areas above it also includes:
+
+- **Roles & Playbooks** — role library, role-card creator, multi-step Playbook chains with `required_tags` and `review_mode`.
+- **Subagents & browser tasks** — subagent status pane, remote browser tasks (lease, heartbeat, takeover, clipboard), VM file-library search.
+- **Voice & avatar** — voice catalog, TTS, voice calls, voice dictation, 3D avatar assets.
+- **Email & connectors** — three-state mailbox management, email settings and owner candidates, Muse connector accounts / permissions / webhooks, custom connectors.
+- **Security & permissions** — firewall rules, inventory and protocol panes, fleet / advanced security, egress approvals and permission matrix.
+- **Artifacts & spaces** — Artifacts tab, gallery, Space runner, idea cards, overview board, VM preview wall.
+- **Goals & automation** — goal suggestions, native goals, scheduled jobs, channel schedules, Soul proposals, ⌘K command palette.
+- **Sessions & history** — cloud session list / detail, workspace history, channel files, channel memory.
+- **Open protocols** — OpenAI-compatible `/v1`, MCP server, HTTP bridge, agent invite center, quota center.
+
 ## Security notes
 
 Cookies, webhook URLs and API keys are encrypted at rest with a Fernet key derived from `JWT_SECRET`. WebSocket and download links use short-lived single-purpose tickets instead of the admin JWT. See [SECURITY.md](SECURITY.md) for deployment advice.

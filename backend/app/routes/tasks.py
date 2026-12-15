@@ -16,8 +16,9 @@ from app.routes.deps import require_admin
 from app.schemas.common import Data, Page
 from app.schemas.message import MessageOut
 from app.schemas.task import (
-    DispatchPreviewOut, DispatchPreviewRequest, SchedulerPlanOut, TaskCreate, TaskDetail, TaskOut,
-    TaskRequeue, TaskReviewRequest, TaskStatus, TaskUpdate,
+    DispatchPreviewOut, DispatchPreviewRequest, SchedulerOverviewOut, SchedulerPlanOut,
+    TaskAssignRequest, TaskCreate, TaskDetail, TaskOut, TaskRequeue, TaskReviewRequest,
+    TaskStatus, TaskUpdate,
 )
 from app.services import dispatch_service, muse_direct_client, task_service, team_scheduler_service
 
@@ -86,6 +87,13 @@ def scheduler_plan(channel_id: int = Query(gt=0), db: Session = Depends(get_db))
     """Return the next-move plan for one channel's task board."""
     plan = team_scheduler_service.build_scheduler_plan(db, channel_id)
     return {"data": SchedulerPlanOut.model_validate(plan)}
+
+
+@router.get("/scheduler-overview", response_model=Data[SchedulerOverviewOut])
+def scheduler_overview(db: Session = Depends(get_db)) -> dict:
+    """Return the cross-channel next-move queue."""
+    overview = team_scheduler_service.build_scheduler_overview(db)
+    return {"data": SchedulerOverviewOut.model_validate(overview)}
 
 
 def _fetch_agent_native_tasks(snapshot) -> list[dict]:
@@ -169,6 +177,22 @@ async def update_task(
     await manager.broadcast(task.channel_id, "task.updated", task_service.task_to_dict(task))
     await _broadcast_woken(woken)
     return {"data": _task_detail(db, task.id)}
+
+
+@router.post("/{task_id}/assign", response_model=Data[TaskDetail])
+async def assign_task(
+    task_id: int, payload: TaskAssignRequest, db: Session = Depends(get_db),
+    user: User = Depends(require_admin),
+) -> dict:
+    """Assign one pending task to the chosen agent (one-click scheduler action)."""
+    task = task_service.get_task(db, task_id)
+    if task.status != "pending":
+        raise ConflictError("只有待派任务可以一键派单")
+    task = task_service.update_task(
+        db, task_id, TaskUpdate(assignee_agent_id=payload.assignee_agent_id), user.username
+    )
+    await manager.broadcast(task.channel_id, "task.updated", task_service.task_to_dict(task))
+    return {"data": _task_detail(db, task_id)}
 
 
 @router.post("/{task_id}/requeue", response_model=Data[TaskDetail])

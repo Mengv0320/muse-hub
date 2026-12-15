@@ -78,6 +78,12 @@ class TaskRequeue(BaseModel):
     assignee_agent_id: int | None = Field(default=None, gt=0)
 
 
+class TaskAssignRequest(BaseModel):
+    """One-click assignment of a pending task to a concrete agent."""
+
+    assignee_agent_id: int = Field(gt=0)
+
+
 class DispatchPreviewRequest(BaseModel):
     channel_id: int = Field(gt=0)
     required_tags: list[str] = Field(default_factory=list, max_length=20)
@@ -110,6 +116,15 @@ class DispatchPreviewOut(BaseModel):
     candidates: list[DispatchCandidateOut]
 
 
+class SchedulerBlockerOut(BaseModel):
+    """One unresolved ancestor in a blocked task's dependency chain."""
+
+    id: int
+    title: str
+    status: str
+    depth: int
+
+
 class SchedulerTaskBriefOut(BaseModel):
     """One compact task row in the channel's scheduler plan."""
 
@@ -119,6 +134,7 @@ class SchedulerTaskBriefOut(BaseModel):
     required_tags: list[str]
     assignee_agent_id: int | None = None
     depends_on_task_id: int | None = None
+    blocked_by: list[SchedulerBlockerOut] = Field(default_factory=list)
 
 
 class SchedulerPlanOut(BaseModel):
@@ -132,6 +148,26 @@ class SchedulerPlanOut(BaseModel):
     recommended_agent_id: int | None = None
     candidates: list[DispatchCandidateOut] = Field(default_factory=list)
     hint: str
+
+
+class SchedulerChannelSummaryOut(BaseModel):
+    """One channel row in the cross-channel scheduler queue."""
+
+    channel_id: int
+    channel_name: str
+    channel_type: str
+    counts: dict[str, int]
+    next_task: SchedulerTaskBriefOut | None = None
+    recommended_agent_id: int | None = None
+    hint: str
+
+
+class SchedulerOverviewOut(BaseModel):
+    """Cross-channel next-move summary sorted by actionable load."""
+
+    total_ready: int
+    total_blocked: int
+    channels: list[SchedulerChannelSummaryOut] = Field(default_factory=list)
 
 
 class TaskEventOut(BaseModel):

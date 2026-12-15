@@ -22,6 +22,7 @@ const emit = defineEmits<{
   (e: 'refreshContext'): void
   (e: 'toast', payload: { text: string; tone: 'info' | 'success' | 'error' }): void
   (e: 'createTask'): void
+  (e: 'taskChanged'): void
   (e: 'cancelTask', taskId: number): void; (e: 'reassignTask', payload: { taskId: number; agentId: number }): void
   (e: 'refreshMuseTasks'): void
   (e: 'controlMuseTask', payload: { agentId: number; jobId: string; action: 'pause' | 'resume' | 'run' | 'delete' }): void
@@ -87,6 +88,7 @@ const scheduleCount = computed(() => {
       @create-task="emit('createTask')"
       @cancel-task="emit('cancelTask', $event)"
       @reassign-task="emit('reassignTask', $event)"
+      @task-changed="emit('taskChanged')"
     />
     <NativeActivityGoalsPane
       v-else-if="activeTab === 'native'"

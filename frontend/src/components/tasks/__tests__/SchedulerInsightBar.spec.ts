@@ -3,9 +3,13 @@ import { flushPromises, mount } from '@vue/test-utils'
 import SchedulerInsightBar from '@/components/tasks/SchedulerInsightBar.vue'
 
 const schedulerPlan = vi.fn()
+const assignTask = vi.fn()
 
 vi.mock('@/api/tasks', () => ({
-  taskApi: { schedulerPlan: (...args: unknown[]) => schedulerPlan(...args) },
+  taskApi: {
+    schedulerPlan: (...args: unknown[]) => schedulerPlan(...args),
+    assign: (...args: unknown[]) => assignTask(...args),
+  },
 }))
 
 const plan = {
@@ -20,7 +24,10 @@ const plan = {
 }
 
 describe('SchedulerInsightBar', () => {
-  beforeEach(() => schedulerPlan.mockReset())
+  beforeEach(() => {
+    schedulerPlan.mockReset()
+    assignTask.mockReset()
+  })
 
   it('加载并展示调度建议与三档数量', async () => {
     schedulerPlan.mockResolvedValueOnce(plan)
@@ -47,5 +54,30 @@ describe('SchedulerInsightBar', () => {
     await wrapper.setProps({ channelId: 2 })
     await flushPromises()
     expect(schedulerPlan.mock.calls.slice(-1)[0][0]).toBe(2)
+  })
+
+  it('确认后一键派单并刷新建议', async () => {
+    schedulerPlan.mockResolvedValueOnce(plan).mockResolvedValueOnce({ ...plan, next_task: null })
+    assignTask.mockResolvedValue({})
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const wrapper = mount(SchedulerInsightBar, { props: { channelId: 1 } })
+    await flushPromises()
+    const button = wrapper.findAll('button').find((item) => item.text().includes('一键派单'))
+    expect(button).toBeTruthy()
+    await button!.trigger('click')
+    await flushPromises()
+    expect(assignTask).toHaveBeenCalledWith(7, 2)
+    expect(schedulerPlan).toHaveBeenCalledTimes(2)
+    expect(wrapper.emitted('changed')).toBeTruthy()
+  })
+
+  it('取消确认时不派单', async () => {
+    schedulerPlan.mockResolvedValue(plan)
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const wrapper = mount(SchedulerInsightBar, { props: { channelId: 1 } })
+    await flushPromises()
+    const button = wrapper.findAll('button').find((item) => item.text().includes('一键派单'))
+    await button!.trigger('click')
+    expect(assignTask).not.toHaveBeenCalled()
   })
 })

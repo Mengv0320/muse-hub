@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { Lightbulb, RefreshCw } from 'lucide-vue-next'
 import { taskApi } from '@/api/tasks'
 import type { SchedulerPlanOut } from '@/types/muse'
 
 const props = defineProps<{ channelId: number | null }>()
+const emit = defineEmits<{ (e: 'changed'): void }>()
 const plan = ref<SchedulerPlanOut | null>(null)
 const loading = ref(false)
 const failed = ref(false)
+const assigning = ref(false)
+const assignError = ref('')
+const recommended = computed(() => plan.value?.candidates.find((c) => c.agent_id === plan.value?.recommended_agent_id) ?? null)
 
 async function load() {
   if (!props.channelId) return
@@ -19,6 +23,24 @@ async function load() {
     failed.value = true
   } finally {
     loading.value = false
+  }
+}
+async function assignNext() {
+  const task = plan.value?.next_task
+  const agentId = plan.value?.recommended_agent_id
+  if (!task || !agentId || assigning.value) return
+  const handle = recommended.value?.handle || String(agentId)
+  if (!window.confirm(`把 #${task.id}「${task.title}」派给 @${handle}？`)) return
+  assigning.value = true
+  assignError.value = ''
+  try {
+    await taskApi.assign(task.id, agentId)
+    emit('changed')
+    await load()
+  } catch (error) {
+    assignError.value = error instanceof Error ? error.message : '派单失败'
+  } finally {
+    assigning.value = false
   }
 }
 onMounted(load)
@@ -39,6 +61,10 @@ watch(() => props.channelId, load)
     <template v-else-if="plan">
       <p class="text-[11px] leading-5 text-[#52525B] break-words">{{ plan.hint }}</p>
       <p class="text-[10px] text-[#8A8A93]">可派 {{ plan.counts.ready || 0 }} · 阻塞 {{ plan.counts.blocked || 0 }} · 执行中 {{ plan.counts.running || 0 }}</p>
+      <div v-if="plan.next_task && plan.recommended_agent_id" class="flex items-center gap-2">
+        <button type="button" class="h-7 px-2 rounded-lg bg-[#18181B] text-white text-[10.5px] font-medium pressable disabled:opacity-50" :disabled="assigning" @click="assignNext">一键派单 @{{ recommended?.handle || plan.recommended_agent_id }}</button>
+        <span v-if="assignError" class="text-[10px] text-red-500 break-words">{{ assignError }}</span>
+      </div>
     </template>
   </section>
 </template>

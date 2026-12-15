@@ -3,7 +3,7 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Task
+from app.models import Channel, Task
 from app.services import channel_service, dispatch_service
 
 _ACTIVE_STATUSES = ("pending", "running", "waiting_human")
@@ -32,7 +32,24 @@ def _is_blocked(task: Task, done_ids: set[int]) -> bool:
     )
 
 
-def _brief(task: Task) -> dict:
+def _blocked_chain(task: Task, task_by_id: dict[int, Task]) -> list[dict]:
+    """Walk a blocked task's dependency ancestors, nearest first."""
+    chain: list[dict] = []
+    seen = {task.id}
+    current = task
+    while current.depends_on_task_id is not None:
+        parent = task_by_id.get(current.depends_on_task_id)
+        if parent is None or parent.id in seen or parent.status == "done":
+            break
+        seen.add(parent.id)
+        chain.append({
+            "id": parent.id, "title": parent.title, "status": parent.status, "depth": len(chain) + 1,
+        })
+        current = parent
+    return chain
+
+
+def _brief(task: Task, blocked_by: list[dict] | None = None) -> dict:
     """Serialize the small scheduler-facing projection of one task."""
     return {
         "id": task.id,
@@ -41,6 +58,7 @@ def _brief(task: Task) -> dict:
         "required_tags": task.required_tags,
         "assignee_agent_id": task.assignee_agent_id,
         "depends_on_task_id": task.depends_on_task_id,
+        "blocked_by": blocked_by or [],
     }
 
 
@@ -66,7 +84,7 @@ def _hint(next_task: Task | None, candidates: list[dict], recommended: int | Non
 
 def _build_plan_payload(db: Session, channel_id: int, counts: dict[str, int],
                         next_task: Task | None, ready: list[Task],
-                        blocked: list[Task]) -> dict:
+                        blocked: list[Task], blocked_by: dict[int, list[dict]] | None = None) -> dict:
     """Attach candidate scoring and a plain-language hint to the plan."""
     candidates: list[dict] = []
     recommended: int | None = None
@@ -74,12 +92,13 @@ def _build_plan_payload(db: Session, channel_id: int, counts: dict[str, int],
         preview = dispatch_service.preview_dispatch(db, channel_id, next_task.required_tags)
         candidates = preview["candidates"]
         recommended = next_task.assignee_agent_id or preview["recommended_agent_id"]
+    blockers = blocked_by or {}
     return {
         "channel_id": channel_id,
         "counts": counts,
-        "next_task": _brief(next_task) if next_task is not None else None,
-        "ready": [_brief(task) for task in ready],
-        "blocked": [_brief(task) for task in blocked],
+        "next_task": _brief(next_task, blockers.get(next_task.id)) if next_task is not None else None,
+        "ready": [_brief(task, blockers.get(task.id)) for task in ready],
+        "blocked": [_brief(task, blockers.get(task.id)) for task in blocked],
         "recommended_agent_id": recommended,
         "candidates": candidates,
         "hint": _hint(next_task, candidates, recommended, blocked),
@@ -101,7 +120,35 @@ def build_scheduler_plan(db: Session, channel_id: int) -> dict:
     counts["ready"] = len(ready)
     counts["blocked"] = len(blocked)
     next_task = ready[0] if ready else None
-    return _build_plan_payload(db, channel_id, counts, next_task, ready, blocked)
+    task_by_id = {task.id: task for task in tasks}
+    blocked_by = {task.id: _blocked_chain(task, task_by_id) for task in blocked}
+    return _build_plan_payload(db, channel_id, counts, next_task, ready, blocked, blocked_by)
 
 
-__all__ = ["build_scheduler_plan"]
+def build_scheduler_overview(db: Session) -> dict:
+    """Return one cross-channel queue row per channel, busiest first."""
+    channels = list(db.scalars(select(Channel).order_by(Channel.id.asc())).all())
+    rows = []
+    for channel in channels:
+        plan = build_scheduler_plan(db, channel.id)
+        rows.append({
+            "channel_id": channel.id,
+            "channel_name": channel.name,
+            "channel_type": channel.channel_type,
+            "counts": plan["counts"],
+            "next_task": plan["next_task"],
+            "recommended_agent_id": plan["recommended_agent_id"],
+            "hint": plan["hint"],
+        })
+    rows.sort(
+        key=lambda row: (row["counts"].get("ready", 0), row["counts"].get("blocked", 0), -row["channel_id"]),
+        reverse=True,
+    )
+    return {
+        "total_ready": sum(row["counts"].get("ready", 0) for row in rows),
+        "total_blocked": sum(row["counts"].get("blocked", 0) for row in rows),
+        "channels": rows,
+    }
+
+
+__all__ = ["build_scheduler_plan", "build_scheduler_overview"]

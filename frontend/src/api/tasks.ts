@@ -4,6 +4,7 @@ import type {
   MuseNativeTaskOut,
   PageData,
   SchedulerPlanOut,
+  SchedulerOverviewOut,
   TaskOut,
   TaskReviewInput,
 } from '@/types/muse'
@@ -21,6 +22,12 @@ export const taskApi = {
     apiRequest<DispatchPreviewOut>('/api/tasks/dispatch-preview', { method: 'POST', body: JSON.stringify(body) }),
   schedulerPlan: (channelId: number) =>
     apiRequest<SchedulerPlanOut>(`/api/tasks/scheduler-plan?channel_id=${channelId}`),
+  schedulerOverview: () => apiRequest<SchedulerOverviewOut>('/api/tasks/scheduler-overview'),
+  assign: (taskId: number, assigneeAgentId: number) =>
+    apiRequest<TaskOut>(`/api/tasks/${taskId}/assign`, {
+      method: 'POST',
+      body: JSON.stringify({ assignee_agent_id: assigneeAgentId }),
+    }),
   update: (taskId: number, body: Record<string, unknown>) =>
     apiRequest<TaskOut>(`/api/tasks/${taskId}`, { method: 'PATCH', body: JSON.stringify(body) }),
   requeue: (taskId: number, body: { assignee_agent_id?: number | null } = {}) =>

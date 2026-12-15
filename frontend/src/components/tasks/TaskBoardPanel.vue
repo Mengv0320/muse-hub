@@ -5,6 +5,7 @@ import { taskApi } from '@/api/tasks'
 import TaskContractCard from './TaskContractCard.vue'
 import TaskEventTimeline from './TaskEventTimeline.vue'
 import SchedulerInsightBar from './SchedulerInsightBar.vue'
+import SchedulerOverviewPanel from './SchedulerOverviewPanel.vue'
 import type { AgentOut, TaskOut } from '@/types/muse'
 
 const props = defineProps<{ tasks: TaskOut[]; agents: AgentOut[]; channelId?: number | null }>()
@@ -13,6 +14,7 @@ const emit = defineEmits<{
   (e: 'createTask'): void
   (e: 'cancelTask', taskId: number): void
   (e: 'reassignTask', payload: { taskId: number; agentId: number }): void
+  (e: 'taskChanged'): void
 }>()
 
 type TaskFilter = 'all' | 'active' | 'review' | 'done' | 'ended'
@@ -88,7 +90,8 @@ async function requeueTask(task: TaskOut) {
       <span class="text-[12.5px] font-semibold text-[#111113]">任务单 ({{ filteredTasks.length }})</span>
       <button class="h-10 sm:h-8 px-2.5 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-white text-[11px] font-medium pressable inline-flex items-center gap-1" @click="emit('createTask')"><Plus class="w-3.5 h-3.5" />派任务</button>
     </div>
-    <SchedulerInsightBar v-if="channelId" :channel-id="channelId" />
+    <SchedulerInsightBar v-if="channelId" :channel-id="channelId" @changed="emit('taskChanged')" />
+    <SchedulerOverviewPanel :channel-id="channelId" />
     <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="任务状态筛选">
       <button v-for="opt in filterOptions" :key="opt.key" type="button" role="tab" :aria-selected="statusFilter === opt.key" class="shrink-0 h-10 sm:h-8 px-2.5 rounded-full border text-[11px] whitespace-nowrap pressable" :class="statusFilter === opt.key ? 'border-[#18181B] bg-[#18181B] text-white' : 'border-[#EAEAEF] bg-white text-[#52525B] hover:border-[#C7C7D1]'" @click="statusFilter = opt.key">{{ opt.label }} <span class="tabular-nums opacity-70">{{ filterCount(opt.key) }}</span></button>
     </div>

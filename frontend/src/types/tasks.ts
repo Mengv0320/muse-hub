@@ -86,6 +86,13 @@ export interface SchedulerTaskBriefOut {
   required_tags: string[]
   assignee_agent_id: number | null
   depends_on_task_id: number | null
+  blocked_by: SchedulerBlockerOut[]
+}
+export interface SchedulerBlockerOut {
+  id: number
+  title: string
+  status: string
+  depth: number
 }
 export interface SchedulerPlanOut {
   channel_id: number
@@ -96,6 +103,20 @@ export interface SchedulerPlanOut {
   recommended_agent_id: number | null
   candidates: DispatchCandidateOut[]
   hint: string
+}
+export interface SchedulerChannelSummaryOut {
+  channel_id: number
+  channel_name: string
+  channel_type: string
+  counts: Record<string, number>
+  next_task: SchedulerTaskBriefOut | null
+  recommended_agent_id: number | null
+  hint: string
+}
+export interface SchedulerOverviewOut {
+  total_ready: number
+  total_blocked: number
+  channels: SchedulerChannelSummaryOut[]
 }
 export interface MuseNativeTaskOut {
   job_id: string

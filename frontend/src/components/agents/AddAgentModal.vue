@@ -182,11 +182,11 @@ async function submit() {
       <form v-else class="min-h-0 flex-1 overflow-y-auto p-5 space-y-3 text-xs feishu-scroll" @submit.prevent="submit">
         <div v-if="!editingAgent" class="grid grid-cols-2 gap-3">
           <div class="space-y-1">
-            <div class="flex items-center justify-between gap-1">
-              <label class="min-w-0 truncate text-[#52525B] font-medium">Handle（用于 @提及）</label>
-              <button type="button" class="inline-flex shrink-0 whitespace-nowrap min-h-10 items-center text-[11px] text-[#2563EB] hover:underline sm:min-h-0" @click="genRandomHandle">随机生成</button>
+            <label class="block text-[#52525B] font-medium">Handle（用于 @提及）</label>
+            <div class="relative">
+              <input v-model="handle" placeholder="留空自动生成，如 muse-2（不可含中文）" class="min-h-10 w-full pr-20 px-3 py-2 rounded-md border border-[#EAEAEF] focus:outline-none focus:border-[#2563EB]" />
+              <button type="button" class="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex shrink-0 whitespace-nowrap min-h-10 items-center px-1 text-[11px] text-[#2563EB] hover:underline sm:min-h-0" @click="genRandomHandle">随机生成</button>
             </div>
-            <input v-model="handle" placeholder="留空自动生成，如 muse-2（不可含中文）" class="min-h-10 w-full px-3 py-2 rounded-md border border-[#EAEAEF] focus:outline-none focus:border-[#2563EB]" />
           </div>
           <div class="space-y-1">
             <label class="text-[#52525B] font-medium">机器人备注名</label>

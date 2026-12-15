@@ -99,6 +99,8 @@ def _migrate_task_contract_columns(connection) -> None:
     _ensure_column(connection, "tasks", "review_mode", "VARCHAR(16) NOT NULL DEFAULT 'auto'")
     _ensure_column(connection, "tasks", "review_note", "TEXT")
     _ensure_column(connection, "tasks", "artifacts_json", "TEXT NOT NULL DEFAULT '[]'")
+    _ensure_column(connection, "tasks", "checkpoint_json", "TEXT NOT NULL DEFAULT '{}'")
+    _ensure_column(connection, "tasks", "attempt_count", "INTEGER NOT NULL DEFAULT 0")
     connection.execute(text(
         "CREATE UNIQUE INDEX IF NOT EXISTS ux_tasks_idempotency "
         "ON tasks (channel_id, created_by, idempotency_key) "

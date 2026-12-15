@@ -231,6 +231,8 @@ def get_context(db: Session, channel_id: int, thread_id: int | None = None) -> d
     """Assemble Tier 1 memory, Tier 2 active tasks and Tier 3 messages."""
     channel = channel_service.get_channel(db, channel_id)
     summary = _active_summary(db, channel_id, thread_id)
+    from app.services import personal_memory_service
+
     return {
         "channel_id": channel.id,
         "channel_type": channel.channel_type,
@@ -239,6 +241,7 @@ def get_context(db: Session, channel_id: int, thread_id: int | None = None) -> d
         "tier1": _tier1(db, channel_id),
         "tier2": _tier2(db, channel_id),
         "tier3": _tier3(db, channel_id, thread_id, settings.context_window_messages),
+        "personal_memory": personal_memory_service.list_memories(db),
     }
 
 

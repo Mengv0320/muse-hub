@@ -78,6 +78,14 @@ class TaskRequeue(BaseModel):
     assignee_agent_id: int | None = Field(default=None, gt=0)
 
 
+class TaskCheckpointRequest(BaseModel):
+    """A resumable checkpoint saved by a long-running task."""
+
+    summary: str = Field(min_length=1, max_length=2000)
+    progress: int | None = Field(default=None, ge=0, le=100)
+    current_step: str | None = Field(default=None, max_length=255)
+
+
 class TaskAssignRequest(BaseModel):
     """One-click assignment of a pending task to a concrete agent."""
 
@@ -201,6 +209,8 @@ class TaskOut(BaseModel):
     review_mode: str
     review_note: str | None
     artifacts: list[TaskArtifact]
+    checkpoint: dict = Field(default_factory=dict)
+    attempt_count: int = 0
     created_by: str
     created_at: datetime
     updated_at: datetime

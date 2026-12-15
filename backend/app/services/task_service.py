@@ -106,6 +106,10 @@ def task_to_dict(
         "current_step": task.current_step,
         "result_summary": task.result_summary,
         "error_detail": task.error_detail,
+        "checkpoint": _load_json(task.checkpoint_json or "{}") if isinstance(
+            _load_json(task.checkpoint_json or "{}"), dict
+        ) else {},
+        "attempt_count": task.attempt_count,
         "lease_expires_at": task.lease_expires_at,
         "review_mode": task.review_mode,
         "review_note": task.review_note,
@@ -147,6 +151,25 @@ def get_task_detail(db: Session, task_id: int) -> dict:
     return task_to_dict(task, runs, events) | {
         "agent_runs": [run_to_dict(run, grouped.get(run.id)) for run in runs]
     }
+
+
+def save_checkpoint(db: Session, task_id: int, payload, actor: str = "agent") -> dict:
+    """Persist a resumable checkpoint for a task that is still in flight."""
+    task = get_task(db, task_id)
+    if task.status not in ("pending", "running", "waiting_human"):
+        raise ConflictError("只有进行中的任务可以保存检查点")
+    summary = payload.summary.strip()
+    if not summary:
+        raise ConflictError("检查点内容不能为空")
+    task.checkpoint_json = json.dumps({"summary": summary, "saved_at": utcnow().isoformat()}, ensure_ascii=False)
+    if payload.progress is not None:
+        task.progress = payload.progress
+    if payload.current_step:
+        task.current_step = payload.current_step
+    record_event(db, task.id, "checkpoint_saved", actor, {"progress": task.progress})
+    db.commit()
+    db.refresh(task)
+    return task_to_dict(task)
 
 
 def record_event(
@@ -675,9 +698,10 @@ def requeue_task(
         task = cas_task_transition(
             db, task_id, task.status, "pending", commit=False,
             actor=actor, event_detail={"reason": "requeued"},
-            assignee_agent_id=assignee.id if assignee else None,
-            progress=0, current_step=None, error_detail=None, result_summary=None,
-            lease_token=None, lease_expires_at=None,
+             assignee_agent_id=assignee.id if assignee else None,
+             progress=0, current_step=None, error_detail=None, result_summary=None,
+             lease_token=None, lease_expires_at=None,
+             attempt_count=(task.attempt_count or 0) + 1,
         )
         if previous_assignee != task.assignee_agent_id:
             record_event(db, task.id, "assigned", actor, {

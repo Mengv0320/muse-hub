@@ -17,7 +17,7 @@ from app.schemas.common import Data, Page
 from app.schemas.message import MessageOut
 from app.schemas.task import (
     DispatchPreviewOut, DispatchPreviewRequest, SchedulerOverviewOut, SchedulerPlanOut,
-    TaskAssignRequest, TaskCreate, TaskDetail, TaskOut, TaskRequeue, TaskReviewRequest,
+    TaskAssignRequest, TaskCheckpointRequest, TaskCreate, TaskDetail, TaskOut, TaskRequeue, TaskReviewRequest,
     TaskStatus, TaskUpdate,
 )
 from app.services import dispatch_service, muse_direct_client, task_service, team_scheduler_service
@@ -177,6 +177,17 @@ async def update_task(
     await manager.broadcast(task.channel_id, "task.updated", task_service.task_to_dict(task))
     await _broadcast_woken(woken)
     return {"data": _task_detail(db, task.id)}
+
+
+@router.post("/{task_id}/checkpoint", response_model=Data[TaskDetail])
+async def save_task_checkpoint(
+    task_id: int, payload: TaskCheckpointRequest, db: Session = Depends(get_db),
+    user: User = Depends(require_admin),
+) -> dict:
+    """Save a resumable checkpoint for a long-running task."""
+    task = task_service.save_checkpoint(db, task_id, payload, user.username)
+    await manager.broadcast(task["channel_id"], "task.updated", task)
+    return {"data": _task_detail(db, task_id)}
 
 
 @router.post("/{task_id}/assign", response_model=Data[TaskDetail])

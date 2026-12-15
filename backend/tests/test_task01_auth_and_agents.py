@@ -261,6 +261,7 @@ def test_all_twelve_tables_are_registered():
         "routing_decisions",
         "interaction_requests",
         "task_events",
+        "personal_memories",
     }
     assert set(Base.metadata.tables) == expected
 

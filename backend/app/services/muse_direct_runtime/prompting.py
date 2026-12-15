@@ -1,5 +1,6 @@
 """Prompt assembly and channel context formatting."""
 
+import json
 from types import SimpleNamespace
 
 from sqlalchemy import select
@@ -47,6 +48,15 @@ def _pinned_rules(context: dict) -> list[str]:
         for item in context.get("tier1", [])
         if item.get("kind") in ("decision", "fact") and str(item.get("content") or "").strip()
     ][:5]
+
+def _personal_memory_block(context: dict) -> str:
+    """Render the owner-level memory shared by every agent."""
+    rows = context.get("personal_memory") or []
+    lines = [str(item.get("content") or "").strip() for item in rows if item.get("content")]
+    if not lines:
+        return ""
+    return "【主人长期记忆（所有 Agent 共用）】\n" + "\n".join(f"- {line[:300]}" for line in lines[:20])
+
 
 def _delta_peer_messages(context: dict, agent_id: int | None, trigger_id: int | None) -> list[dict]:
     """Return only unread group messages from other participants since this agent last spoke."""
@@ -144,9 +154,23 @@ def _synced_group_prompt(agent: Agent, trigger: Message | None, context: dict) -
     return f"[{label}·{channel_id}] {sender}：{body}"[:20000]
 
 
+def _checkpoint_text(task) -> str:
+    """Extract the last resumable checkpoint summary from a task row."""
+    raw = getattr(task, "checkpoint_json", "") or ""
+    try:
+        data = json.loads(raw)
+    except (TypeError, ValueError):
+        return ""
+    return str(data.get("summary") or "").strip() if isinstance(data, dict) else ""
+
+
 def _task_prompt(task) -> str:
     """Render an explicitly assigned task without mixing in chat history."""
-    return f"【指派给你的任务 #{task.id}】{task.title}\n要求：{task.instruction}"[:20000]
+    prompt = f"【指派给你的任务 #{task.id}】{task.title}\n要求：{task.instruction}"
+    checkpoint = _checkpoint_text(task)
+    if checkpoint:
+        prompt = f"{prompt}\n\n【上次执行检查点（可续跑）】\n{checkpoint}"
+    return prompt[:20000]
 
 
 def _build_prompt(
@@ -156,13 +180,17 @@ def _build_prompt(
     """Compose a slim delta prompt when persona lives in VM files, or full fallback otherwise."""
     ch_type = channel_type or (context or {}).get("channel_type") or "group"
     synced = agent.transport == "muse_direct" and getattr(agent, "persona_synced_at", None) is not None
+    personal = _personal_memory_block(context or {})
     if synced:
         if task.id is not None:
-            return _task_prompt(task)
+            prompt = _task_prompt(task)
+            return f"{prompt}\n\n{personal}"[:20000] if personal else prompt
         if ch_type == "dm":
-            return str(trigger.content if trigger is not None else "")[:20000]
+            prompt = str(trigger.content if trigger is not None else "")[:20000]
+            return f"{prompt}\n\n{personal}"[:20000] if personal else prompt
         base = _synced_group_prompt(agent, trigger, context or {})
-        return f"{base}\n\n{discussion}"[:20000] if discussion else base
+        prompt = f"{base}\n\n{discussion}"[:20000] if discussion else base
+        return f"{prompt}\n\n{personal}"[:20000] if personal else prompt
     recent_block = _format_recent(context, trigger.id if trigger else None, agent.id) if context else ""
     sender = trigger.sender_name if trigger is not None else "主人"
     body = trigger.content if trigger is not None else ""
@@ -174,6 +202,8 @@ def _build_prompt(
         parts.append(discussion)
     if (agent.system_prompt or "").strip():
         parts.append(f"【你的专属职责】\n{agent.system_prompt.strip()}")
+    if personal:
+        parts.append(personal)
     if roster:
         parts.append(f"【本频道成员】{roster}")
     if recent_block:
@@ -193,6 +223,7 @@ __all__ = [
     "_unread_peer_count",
     "_active_task_count",
     "_format_recent",
+    "_personal_memory_block",
     "DEFAULT_TEAM_RULES",
     "_build_prompt",
 ]

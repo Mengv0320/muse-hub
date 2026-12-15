@@ -56,6 +56,8 @@ class Task(IdMixin, CreatedAtMixin, Base):
     current_step: Mapped[str | None] = mapped_column(String(255), nullable=True)
     result_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
     error_detail: Mapped[str | None] = mapped_column(Text, nullable=True)
+    checkpoint_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
+    attempt_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     lease_token: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
     lease_expires_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True

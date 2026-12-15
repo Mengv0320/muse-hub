@@ -48,6 +48,8 @@ export interface TaskOut {
   review_mode: 'auto' | 'human'
   review_note: string | null
   artifacts: TaskArtifact[]
+  checkpoint?: { summary?: string; saved_at?: string }
+  attempt_count?: number
   created_by: string
   created_at: string
   updated_at: string

@@ -80,3 +80,4 @@ class ContextBundleOut(BaseModel):
     tier1: list[ContextItemOut] = Field(default_factory=list)
     tier2: list[dict] = Field(default_factory=list)
     tier3: list[dict] = Field(default_factory=list)
+    personal_memory: list[dict] = Field(default_factory=list)

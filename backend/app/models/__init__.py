@@ -6,6 +6,7 @@ from app.models.channels import Channel, ChannelMember
 from app.models.context import ContextItem
 from app.models.interactions import InteractionRequest
 from app.models.messages import Message
+from app.models.personal_memory import PersonalMemory
 from app.models.role_preset import RolePreset
 from app.models.routing import RoutingDecision
 from app.models.scheduled_job import ScheduledJob
@@ -26,6 +27,7 @@ __all__ = [
     "ContextItem",
     "InteractionRequest",
     "Message",
+    "PersonalMemory",
     "RolePreset",
     "RoutingDecision",
     "ScheduledJob",

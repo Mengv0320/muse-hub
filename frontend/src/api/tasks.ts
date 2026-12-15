@@ -32,6 +32,8 @@ export const taskApi = {
     apiRequest<TaskOut>(`/api/tasks/${taskId}`, { method: 'PATCH', body: JSON.stringify(body) }),
   requeue: (taskId: number, body: { assignee_agent_id?: number | null } = {}) =>
     apiRequest<TaskOut>(`/api/tasks/${taskId}/requeue`, { method: 'POST', body: JSON.stringify(body) }),
+  saveCheckpoint: (taskId: number, body: { summary: string; progress?: number; current_step?: string }) =>
+    apiRequest<TaskOut>(`/api/tasks/${taskId}/checkpoint`, { method: 'POST', body: JSON.stringify(body) }),
   review: (taskId: number, body: TaskReviewInput) =>
     apiRequest<TaskOut>(`/api/tasks/${taskId}/review`, { method: 'POST', body: JSON.stringify(body) }),
   listMuseNative: (channelId?: number) => {

@@ -14,7 +14,7 @@
   <img src="docs/screenshots/desktop-workspace.png" alt="Muse Hub three-column workspace: group chat, agents and files" width="960" />
 </p>
 
-Muse Hub is a self-hosted multi-agent workspace with built-in Meta Muse connectivity and MCP / HTTP bridge support. It gives you a Feishu-style three-column UI, group and 1v1 chats, a live view of each Muse's VM browser with human takeover, and direct editing of the native `SOUL.md` / `USER.md` / `AGENTS.md` / `MEMORY.md` files inside every VM.
+Muse Hub is a self-hosted multi-agent workspace with Meta Muse, MCP and HTTP connectivity. Coordinate agents through group chat and shared tasks, and monitor or take over their VMs in real time.
 
 ## Quick start
 

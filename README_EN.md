@@ -25,7 +25,7 @@ cp .env.example .env          # change JWT_SECRET and ADMIN_PASSWORD first
 docker compose up -d --build  # open http://<server>:8910
 ```
 
-Or pull the prebuilt image from the repo root (no build):
+Or pull the prebuilt multi-arch image (amd64 / arm64) from the repo root (no build):
 
 ```bash
 docker pull ghcr.io/mengv0320/muse-hub:1.1.17
@@ -76,3 +76,7 @@ Cookies, webhook URLs and API keys are encrypted at rest with a Fernet key deriv
 See the [docs index](docs/README.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [CHANGELOG.md](CHANGELOG.md). Licensed under [MIT](LICENSE).
 
 The main README is in Chinese and contains the full deployment, proxy and architecture documentation.
+
+---
+
+<p align="center">Recognized by the <a href="https://linux.do">Linux.do community</a> · <a href="https://linux.do/t/topic/2947924">discussion</a></p>

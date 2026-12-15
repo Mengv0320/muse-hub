@@ -24,7 +24,7 @@ cp .env.example .env          # 务必修改 JWT_SECRET 与 ADMIN_PASSWORD
 docker compose up -d --build  # 打开 http://<服务器IP>:8910
 ```
 
-**预构建镜像（在仓库根目录，免 build）：**
+**预构建镜像（amd64 / arm64，在仓库根目录，免 build）：**
 
 ```bash
 docker pull ghcr.io/mengv0320/muse-hub:1.1.17
@@ -49,3 +49,7 @@ docker compose -f deploy/docker-compose.yml up -d
 - [架构与协议](docs/01-architecture-and-protocol.md) · [数据表与接口契约](docs/02-schema-and-api-contract.md) · [能力地图](docs/18-muse-capability-map.md)
 - [更新日志](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md) · [安全策略](SECURITY.md)
 - 本项目采用 [MIT License](./LICENSE)。
+
+---
+
+<p align="center">本项目获 <a href="https://linux.do">Linux.do 社区</a> 认可 · <a href="https://linux.do/t/topic/2947924">相关讨论</a></p>

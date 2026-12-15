@@ -189,6 +189,12 @@ async def native_profile(db: Session, agent_id: int) -> dict:
     return {"agent_id": agent.id, **data}
 
 
+async def avatar_thumbnail(db: Session, agent_id: int, path: str) -> tuple[bytes, str]:
+    """Return a thumbnail for one avatar asset path, without exposing signed URLs."""
+    agent = _agent(db, agent_id)
+    return await _run(voice_avatar_diag.fetch_avatar_thumbnail, agent, path)
+
+
 async def save_chat_theme(db: Session, agent_id: int, theme_id: str) -> dict:
     """Switch the Muse account chat theme after validating the id."""
     agent = _agent(db, agent_id)

@@ -215,7 +215,21 @@ def _normalize_asset(item: dict) -> dict:
         "name": _text(item.get("name") or item.get("label") or asset_id),
         "kind": _text(item.get("kind") or item.get("type")),
         "selected": bool(item.get("selected") or item.get("active")),
+        "family": _text(item.get("family")),
+        "preview_path": _asset_preview_path(item),
     }
+
+
+def _asset_preview_path(item: dict) -> str:
+    """Return the first ready still image path of one avatar asset, if any."""
+    still = item.get("still") if isinstance(item.get("still"), dict) else {}
+    appearances = still.get("appearances") if isinstance(still.get("appearances"), dict) else {}
+    for mode in ("light", "dark", "alpha"):
+        appearance = appearances.get(mode) if isinstance(appearances.get(mode), dict) else {}
+        for entry in appearance.get("files") or []:
+            if isinstance(entry, dict) and _text(entry.get("path")):
+                return _text(entry.get("path"))
+    return ""
 
 
 def _normalize_avatar(raw) -> dict:
@@ -223,14 +237,19 @@ def _normalize_avatar(raw) -> dict:
     data = _as_dict(raw)
     avatar = data.get("avatar") if isinstance(data.get("avatar"), dict) else {}
     features = avatar.get("features") if avatar.get("features") is not None else data.get("features")
+    revision = data.get("revision", data.get("rev"))
+    if isinstance(revision, bool) or not isinstance(revision, (int, str)):
+        revision = None
+    assets = [item for item in _as_list(data, "assets") if isinstance(item, dict)]
     return {
-        "revision": _first_int(data, "revision", "rev"),
+        "revision": revision,
         "display_id": _text(avatar.get("display_id") or data.get("display_id")),
         "active_id": _text(avatar.get("active_id") or data.get("active_id")),
+        "source": _text(avatar.get("source") or data.get("source")),
         "features": _label_list(features),
-        "assets": [
-            _normalize_asset(item) for item in _as_list(data, "assets") if isinstance(item, dict)
-        ][:50],
+        "asset_count": len(assets),
+        "ready_asset_count": sum(1 for item in assets if _asset_preview_path(item)),
+        "assets": [_normalize_asset(item) for item in assets][:50],
         "updated_ms": _first_int(data, "updated_ms", "updatedAt"),
     }
 
@@ -337,6 +356,19 @@ def get_native_profile_bundle(agent) -> dict:
                 continue
             bundle[key] = normalizer(raw)
     return bundle
+
+
+def fetch_avatar_thumbnail(agent, path: str) -> tuple[bytes, str]:
+    """Proxy one whitelisted avatar thumbnail from the Muse workspace."""
+    clean = _text(path).replace("\\", "/")
+    if not clean.startswith("workspace/avatars/") or ".." in clean.split("/"):
+        raise AppError("非法的形象资源路径", 400)
+    with _session(agent, slot="fleet") as gateway:
+        data = gateway.request("fs.thumbnail", path_params={"*path": clean}, timeout=30)
+    if not isinstance(data, (bytes, bytearray)) or not data:
+        raise AppError("该形象资源暂无预览", 404)
+    media_type = "image/png" if bytes(data[:8]) == b"\x89PNG\r\n\x1a\n" else "image/jpeg"
+    return bytes(data), media_type
 
 
 def set_chat_theme(agent, theme_id: str) -> dict:

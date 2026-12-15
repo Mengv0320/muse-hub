@@ -12,13 +12,18 @@ export interface AvatarAsset {
   name: string
   kind: string
   selected: boolean
+  family?: string
+  preview_path?: string
 }
 
 export interface AvatarState {
-  revision: number | null
+  revision: number | string | null
   display_id: string
   active_id: string
+  source?: string
   features: string[]
+  asset_count?: number
+  ready_asset_count?: number
   assets: AvatarAsset[]
   updated_ms: number | null
 }
@@ -305,6 +310,15 @@ export function transcribeAudio(
 
 export function nativeProfile(agentId: number): Promise<NativeProfileBundle> {
   return apiRequest<NativeProfileBundle>(`/api/agents/${agentId}/native-profile`)
+}
+
+export async function avatarThumbnail(agentId: number, path: string): Promise<Blob> {
+  const res = await fetch(
+    `/api/agents/${agentId}/avatar-thumbnail?path=${encodeURIComponent(path)}`,
+    { headers: { Authorization: `Bearer ${getStoredToken()}` } },
+  )
+  if (!res.ok) throw new ApiError(await readErrorDetail(res, '形象资源加载失败'), res.status)
+  return res.blob()
 }
 
 export function saveChatTheme(agentId: number, themeId: string): Promise<ThemeSaveResult> {

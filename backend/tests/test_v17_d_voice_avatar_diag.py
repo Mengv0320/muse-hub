@@ -536,3 +536,52 @@ def test_v17_speak_distinguishes_account_voice_disabled_from_auth_expired(
     assert payload["code"] == "forbidden"
     assert "未开通" in payload["detail"]
     assert "voice_calling_not_enabled" not in payload["detail"]
+
+
+def test_v17_avatar_keeps_string_revision_and_exposes_thumbnail(
+    v17_app, v17_agent, admin_headers, monkeypatch
+):
+    """Real avatar payloads use r_ prefixed revisions and path-based still files."""
+    preview = "workspace/avatars/avatar-x-call-light-7x12.png"
+    sample = {
+        "revision": "r_690b01a98f87b2af",
+        "avatar": {"display_id": "avatar-x", "active_id": "avatar-x", "source": "custom"},
+        "assets": [
+            {
+                "id": "call.idle@7:12",
+                "family": "call",
+                "name": "idle",
+                "still": {"appearances": {"light": {"files": [{"path": preview}]}}},
+            }
+        ],
+    }
+    gateway = V17FakeGateway(
+        json_by_method={"avatar.assets": sample}, raw_by_method={"fs.thumbnail": b"\xff\xd8\xff\xe0"}
+    )
+    _patch_gateway(monkeypatch, gateway)
+    response = v17_app.get(f"/api/agents/{v17_agent['id']}/native-profile", headers=admin_headers)
+    assert response.status_code == 200, response.text
+    avatar = response.json()["data"]["avatar"]
+    assert avatar["revision"] == "r_690b01a98f87b2af"
+    assert avatar["source"] == "custom"
+    assert avatar["asset_count"] == 1
+    assert avatar["ready_asset_count"] == 1
+    assert avatar["assets"][0]["family"] == "call"
+    assert avatar["assets"][0]["preview_path"] == preview
+
+    thumb = v17_app.get(
+        f"/api/agents/{v17_agent['id']}/avatar-thumbnail",
+        params={"path": preview},
+        headers=admin_headers,
+    )
+    assert thumb.status_code == 200
+    assert thumb.headers["content-type"] == "image/jpeg"
+    assert gateway.calls[-1]["method"] == "fs.thumbnail"
+    assert gateway.calls[-1]["path_params"] == {"*path": preview}
+
+    blocked = v17_app.get(
+        f"/api/agents/{v17_agent['id']}/avatar-thumbnail",
+        params={"path": "workspace/other/x.png"},
+        headers=admin_headers,
+    )
+    assert blocked.status_code == 400

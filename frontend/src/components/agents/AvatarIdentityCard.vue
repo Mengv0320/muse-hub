@@ -55,6 +55,21 @@
       </div>
     </dl>
 
+    <p class="mt-2 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
+      共 {{ avatar.asset_count ?? avatar.assets.length }} 个形象资源
+      <template v-if="avatar.ready_asset_count !== undefined">· {{ avatar.ready_asset_count }} 个可预览</template>
+    </p>
+
+    <div v-if="previews.size" class="mt-2 flex gap-2 overflow-x-auto">
+      <img
+        v-for="[id, url] in [...previews]"
+        :key="id"
+        :src="url"
+        alt=""
+        class="h-16 w-16 shrink-0 rounded-lg object-cover"
+      />
+    </div>
+
     <div v-if="avatar.features.length" class="mt-3 flex flex-wrap gap-1.5">
       <span
         v-for="feature in avatar.features"
@@ -71,7 +86,10 @@
         :key="asset.id"
         class="flex items-center justify-between gap-2 rounded-lg border border-[#EAEAEF] px-2.5 py-2 text-[12px] dark:border-[#2A2A31]"
       >
-        <span class="truncate text-[#111113] dark:text-[#E5E6EB]">{{ asset.name || asset.id }}</span>
+        <span class="truncate text-[#111113] dark:text-[#E5E6EB]">
+          {{ asset.name || asset.id }}
+          <span v-if="asset.family" class="text-[11px] text-[#8A8A93]">· {{ asset.family }}</span>
+        </span>
         <span class="flex shrink-0 items-center gap-1.5">
           <span class="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">{{ asset.kind || '资源' }}</span>
           <span
@@ -91,6 +109,7 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { Square, Volume2 } from 'lucide-vue-next'
 import {
+  avatarThumbnail,
   isAbortError,
   playAudioBlob,
   speakText,
@@ -109,6 +128,7 @@ const emit = defineEmits<{ (e: 'toast', message: string): void }>()
 
 const speaking = ref(false)
 const initial = computed(() => (props.identity.name || 'M').slice(0, 1).toUpperCase())
+const previews = ref<Map<string, string>>(new Map())
 let playback: SpeechPlayback | null = null
 let abortController: AbortController | null = null
 
@@ -119,6 +139,24 @@ function stopIntro(): void {
   playback?.stop()
   playback = null
   speaking.value = false
+}
+
+function clearPreviews(): void {
+  for (const url of previews.value.values()) URL.revokeObjectURL(url)
+  previews.value = new Map()
+}
+
+async function loadPreviews(): Promise<void> {
+  clearPreviews()
+  for (const asset of props.avatar.assets) {
+    if (!asset.preview_path) continue
+    try {
+      const blob = await avatarThumbnail(props.agentId, asset.preview_path)
+      previews.value.set(asset.id, URL.createObjectURL(blob))
+    } catch {
+      // A missing thumbnail should not hide the rest of the identity card.
+    }
+  }
 }
 
 async function playIntro(): Promise<void> {
@@ -157,5 +195,11 @@ async function playIntro(): Promise<void> {
 }
 
 watch(() => props.agentId, stopIntro)
-onUnmounted(stopIntro)
+watch(() => props.avatar.assets.map((asset) => asset.preview_path || '').join('|'), loadPreviews, {
+  immediate: true,
+})
+onUnmounted(() => {
+  stopIntro()
+  clearPreviews()
+})
 </script>

@@ -40,5 +40,12 @@ export const useAuthStore = defineStore('auth', () => {
     setStoredToken(data.access_token)
   }
 
-  return { token, user, initialized, restore, login, logout }
+  async function passwordlessLogin() {
+    const data = await authApi.passwordlessLogin()
+    token.value = data.access_token
+    user.value = data.user
+    setStoredToken(data.access_token)
+  }
+
+  return { token, user, initialized, restore, login, passwordlessLogin, logout }
 })

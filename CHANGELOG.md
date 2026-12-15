@@ -11,6 +11,9 @@
 
 ### 新增
 - Muse 扩展接口补齐：session / node / library / browser-task 全链路接线，新增 `MuseExtensionsPanel` 与 `BrowserTaskPane`。
+- 免密登录：设置 `ENABLE_PASSWORDLESS_LOGIN=true` 后，登录页通过 `GET /api/auth/login-options` 显示「免密登录」入口（`POST /api/auth/passwordless-login`）。
+- 会话/成员列表与语音音色库分页（`ListPager`），语音目录按 `offset/limit` 真实翻页；移除成员目录右上角工具按钮；切换会话先展示再加载，不再整屏等待。
+- 《角色剧情提示词规范》`docs/26-role-story-prompt-spec.md`：角色卡预设与创建器提示按规范补齐人设、背景剧情、语气、关系、目标、行为准则、拒绝升级与输出规范。
 - 角色卡 × 协作剧本覆盖闭环：`rolePlaybookCoverage` 按 dispatch 规则统一 role + capabilities 匹配，剧本卡片显示就绪/缺口，启动弹窗可跳角色库补角色。
 - Muse 原生能力补齐：防火墙审批改稿与放行、实时推送唤醒、军团素材与空间运行器、语音听写与朗读、诊断包导出。
 - 邮箱设置可编辑并落库，支持重名实时检测；角色卡可覆盖 IDENTITY 语气。

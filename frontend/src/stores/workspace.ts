@@ -156,6 +156,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   async function openDmWithAgent(agentId: number) {
+    const existing = channels.value.find((c) => c.channel_type === 'dm' && c.dm_agent_id === agentId)
+    if (existing) { await selectChannel(existing.id); return }
     const ch = await channelApi.getOrCreateDm(agentId)
     const idx = channels.value.findIndex((c) => c.id === ch.id)
     if (idx === -1) channels.value.unshift(ch)

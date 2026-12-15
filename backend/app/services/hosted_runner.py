@@ -91,7 +91,7 @@ async def _call_wb2api(agent: Agent, task: Task, context: dict) -> str:
     headers = {"Content-Type": "application/json"}
     if settings.wb2api_api_key:
         headers["Authorization"] = f"Bearer {settings.wb2api_api_key}"
-    body = {"model": agent.model_id or "deepseek-chat", "messages": _build_messages(agent, task, context)}
+    body = {"model": agent.model_id or "default", "messages": _build_messages(agent, task, context)}
     async with httpx.AsyncClient(timeout=settings.wb2api_timeout_seconds) as client:
         response = await client.post(url, json=body, headers=headers)
         response.raise_for_status()

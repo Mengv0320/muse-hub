@@ -77,9 +77,9 @@ async function submit() {
             <input v-model="tags" aria-label="能力标签" placeholder="能力标签（逗号分隔）" class="h-11 sm:h-10 px-3 rounded-xl border border-[#E4E4E8] focus:outline-none focus:border-[#C7C7D1] text-[16px] sm:text-xs text-[#111113]" />
           </div>
           <input v-model="tagline" maxlength="255" aria-label="一句话定位简介" placeholder="一句话定位简介" class="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E4E4E8] focus:outline-none focus:border-[#C7C7D1] text-[16px] sm:text-xs text-[#111113]" />
-          <textarea ref="promptEl" v-model="prompt" required rows="6" maxlength="20000" aria-label="角色提示词" :aria-invalid="errorText === '请填写角色提示词'" placeholder="写下该角色的完整人设、输出规范与协作分工提示词..." class="w-full px-3 py-2 rounded-xl border border-[#E4E4E8] focus:outline-none focus:border-[#C7C7D1] resize-none text-[16px] sm:text-xs text-[#111113]" />
+          <textarea ref="promptEl" v-model="prompt" required rows="6" maxlength="20000" aria-label="角色提示词" :aria-invalid="errorText === '请填写角色提示词'" placeholder="按《角色剧情提示词规范》填写：人设身份、背景与剧情、语气与表达、关系与称呼、目标与动机、行为准则、拒绝与升级、输出规范、协作..." class="w-full px-3 py-2 rounded-xl border border-[#E4E4E8] focus:outline-none focus:border-[#C7C7D1] resize-none text-[16px] sm:text-xs text-[#111113]" />
           <p v-if="errorText" class="text-xs text-red-600 dark:text-red-400" role="alert">{{ errorText }}</p>
-          <p class="text-[11px] text-[#8A8A93]">保存后全端同步，可在任意设备继续使用。</p>
+          <p class="text-[11px] text-[#8A8A93]">编写提示词参考《角色剧情提示词规范》（docs/26-role-story-prompt-spec.md）；保存后全端同步，可在任意设备继续使用。</p>
         </div>
         <footer class="shrink-0 px-4 py-3 border-t border-[#EAEAEF] flex justify-end gap-2 safe-bottom">
           <button type="button" class="h-11 sm:h-10 px-4 rounded-xl border border-[#E4E4E8] text-[#52525B]" @click="emit('close')">取消</button>

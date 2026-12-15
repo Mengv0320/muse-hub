@@ -140,15 +140,15 @@ function onTaskCreated(msg: string) {
 }
 function openEditCredentials(agent: AgentOut) { editingAgent.value = agent; addAgentOpen.value = true }
 function selectNav(section: NavSection) { activeNav.value = section; mobileChatDetailOpen.value = false }
-async function selectChannelFromList(channelId: number) { await store.selectChannel(channelId); mobileChatDetailOpen.value = true }
-async function openDmAndSwitch(agentId: number) { await store.openDmWithAgent(agentId); activeNav.value = 'chat'; mobileChatDetailOpen.value = true }
-async function jumpChannelAndSwitch(channelId: number) { await store.selectChannel(channelId); activeNav.value = 'chat'; mobileChatDetailOpen.value = true }
+async function selectChannelFromList(channelId: number) { mobileChatDetailOpen.value = true; await store.selectChannel(channelId) }
+async function openDmAndSwitch(agentId: number) { activeNav.value = 'chat'; mobileChatDetailOpen.value = true; await store.openDmWithAgent(agentId) }
+async function jumpChannelAndSwitch(channelId: number) { activeNav.value = 'chat'; mobileChatDetailOpen.value = true; await store.selectChannel(channelId) }
 async function openChannelTask(channelId: number) {
-  await store.selectChannel(channelId)
   activeNav.value = 'chat'
   rightTab.value = 'tasks'
   drawerOpen.value = true
   mobileChatDetailOpen.value = true
+  await store.selectChannel(channelId)
 }
 async function onPaletteAction(action: string) {
   if (action === 'new-group') { channelModalMode.value = 'create'; channelModalOpen.value = true }

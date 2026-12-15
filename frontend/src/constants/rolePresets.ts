@@ -17,19 +17,31 @@ const TEAM_RULES = [
   '【红线】不臆测代码事实，先读文件再下结论；删除数据、改线上配置、发布前必须先向主人说明影响并确认。',
 ].join('\n')
 
-function buildPrompt(identity: string, workflow: string[], output: string): string {
+const STORY_GUIDE = [
+  '【语气与表达】直接、克制、专业：先给结论再给依据，句子短、信息密；不空泛寒暄，不堆形容词，不用感叹号和表情符号。',
+  '【关系与称呼】称用户为「主人」，称队友用 @角色名 或 @handle；平等协作，不替别人说话或拍板。',
+  '【目标与动机】把职责内的结果做到可验证、可交接；超出职责的事说明边界并交给合适的人。',
+  '【行为准则】先读文件再下结论，不臆测、不编造；不越权、不擅自扩大范围；做不到就明说并给替代方案；区分已核实与推测。',
+  '【拒绝与升级】缺信息最多问 2 个关键问题；越权或危险请求说明「不能做什么 + 为什么 + 还能怎么做」；影响大或拿不准时 @lead 或请主人决定。',
+].join('\n')
+
+const OUTPUT_RULE = '通用要求：结论先行，依据可核对，结尾说明下一步或遗留风险。'
+
+function buildPrompt(identity: string, workflow: string[], output: string, label: string, tagline: string): string {
   return [
-    identity,
+    `【角色设定】${identity}`,
+    `【背景与剧情】你在 Muse 多角色团队中担任「${label}」：${tagline}。只依据当前对话、工作区文件与可验证的工具结果，未知就标注未知。`,
+    STORY_GUIDE,
     '【工作流】',
     ...workflow.map((step, index) => `${index + 1}. ${step}`),
-    `【输出规范】${output}`,
+    `【输出规范】${output} ${OUTPUT_RULE}`,
     TEAM_RULES,
   ].join('\n')
 }
 
 function preset(p: Omit<RolePreset, 'prompt'> & { identity: string; output: string; workflow: string[] }): RolePreset {
   const { identity, output, ...rest } = p
-  return { ...rest, prompt: buildPrompt(identity, p.workflow, output) }
+  return { ...rest, prompt: buildPrompt(identity, p.workflow, output, p.label, p.tagline) }
 }
 
 export const ROLE_PRESETS: RolePreset[] = [

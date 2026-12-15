@@ -32,6 +32,7 @@ class Settings(BaseSettings):
 
     admin_username: str = Field(default="admin", min_length=1, max_length=64)
     admin_password: str = Field(min_length=8, max_length=128)
+    enable_passwordless_login: bool = False
 
     db_path: str = "./data/muse.db"
 

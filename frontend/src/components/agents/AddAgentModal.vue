@@ -148,7 +148,7 @@ async function submit() {
       capabilities: ['chat', 'coding'],
     }
     if (transport.value === 'hosted') {
-      payload.model_id = modelId.value.trim() || 'cn:deepseek-v4-flash'
+      payload.model_id = modelId.value.trim() || 'default'
     } else if (transport.value === 'muse_direct') {
       payload.muse_cookie = cleanCookie(museCookie.value) || null
       payload.muse_proxy_url = museProxyUrl.value.trim() || null
@@ -260,7 +260,7 @@ async function submit() {
 
         <div v-else-if="transport === 'hosted'" class="space-y-1">
           <label class="text-[#52525B] font-medium">wb2api 模型 ID</label>
-          <input v-model="modelId" placeholder="cn:deepseek-v4-flash / cn:hy4std" class="min-h-10 w-full px-3 py-2 rounded-md border border-[#EAEAEF] focus:outline-none focus:border-[#2563EB]" />
+          <input v-model="modelId" placeholder="填写服务商提供的模型 ID（留空使用默认）" class="min-h-10 w-full px-3 py-2 rounded-md border border-[#EAEAEF] focus:outline-none focus:border-[#2563EB]" />
         </div>
 
         <div class="space-y-1.5">

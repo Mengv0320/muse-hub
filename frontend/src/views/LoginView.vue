@@ -1,14 +1,24 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { Lock, User, ArrowRight } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { ApiError } from '@/api/client'
+import { authApi } from '@/api/auth'
 
 const auth = useAuthStore()
 const username = ref('admin')
 const password = ref('')
 const loading = ref(false)
 const errorMsg = ref('')
+const passwordless = ref(false)
+
+onMounted(async () => {
+  try {
+    passwordless.value = (await authApi.loginOptions()).passwordless
+  } catch {
+    passwordless.value = false
+  }
+})
 
 async function onSubmit() {
   if (!username.value.trim() || !password.value) {
@@ -21,6 +31,18 @@ async function onSubmit() {
     await auth.login(username.value.trim(), password.value)
   } catch (err) {
     errorMsg.value = err instanceof ApiError ? err.message : '登录失败，请检查后端服务'
+  } finally {
+    loading.value = false
+  }
+}
+
+async function onPasswordless() {
+  loading.value = true
+  errorMsg.value = ''
+  try {
+    await auth.passwordlessLogin()
+  } catch (err) {
+    errorMsg.value = err instanceof ApiError ? err.message : '免密登录失败，请检查后端服务'
   } finally {
     loading.value = false
   }
@@ -78,6 +100,16 @@ async function onSubmit() {
         >
           <span>{{ loading ? '正在验证...' : '登录指挥台' }}</span>
           <ArrowRight class="w-4 h-4" />
+        </button>
+
+        <button
+          v-if="passwordless"
+          type="button"
+          :disabled="loading"
+          class="w-full h-10 rounded-lg border border-[#DEE0E3] hover:bg-[#F5F6F7] disabled:opacity-60 text-[#18181B] text-sm font-medium"
+          @click="onPasswordless"
+        >
+          免密登录（已启用）
         </button>
       </form>
     </div>

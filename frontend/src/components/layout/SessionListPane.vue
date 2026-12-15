@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { Search, Plus, Users, KeyRound, Settings2, Bot, Command } from 'lucide-vue-next'
 import type { AgentOut, ChannelOut } from '@/types/muse'
 import { useScrollRestore } from '@/composables/useScrollRestore'
+import { useClientPager } from '@/composables/useClientPager'
+import ListPager from '@/components/shared/ListPager.vue'
 
 const props = defineProps<{
   channels: ChannelOut[]
@@ -98,6 +100,8 @@ const filteredAgents = computed(() => {
       return (db ? activityRank.value[db.id] || 0 : 0) - (da ? activityRank.value[da.id] || 0 : 0)
     })
 })
+const groupPager = useClientPager(groupChannels, 12), agentPager = useClientPager(filteredAgents, 12)
+watch([search, filterTab, unreadOnly], () => { groupPager.reset(); agentPager.reset() })
 
 function statusDotClass(status: AgentOut['status']): string {
   if (status === 'working' || status === 'thinking' || status === 'discussing') return 'bg-[#2563EB] breathe'
@@ -210,7 +214,7 @@ function avatarTone(seed: number): string {
     <div ref="listRef" class="flex-1 overflow-y-auto feishu-scroll px-2 py-2 space-y-0.5">
       <template v-if="filterTab === 'all' || filterTab === 'group'">
         <button
-          v-for="ch in groupChannels"
+          v-for="ch in groupPager.items.value"
           :key="`g-${ch.id}`"
           class="relative w-full text-left px-2.5 py-2 rounded-xl flex items-center gap-2.5 pressable transition-[background-color,box-shadow]"
           :class="activeChannelId === ch.id ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05),0_0_0_1px_rgba(0,0,0,0.06)]' : 'hover:bg-black/[0.035] dark:hover:bg-white/[0.04]'"
@@ -237,10 +241,11 @@ function avatarTone(seed: number): string {
           </div>
         </button>
       </template>
+      <ListPager :page="groupPager.page.value" :pages="groupPager.pages.value" @prev="groupPager.prev()" @next="groupPager.next()" />
 
       <template v-if="filterTab === 'all' || filterTab === 'dm'">
         <div
-          v-for="a in filteredAgents"
+          v-for="a in agentPager.items.value"
           :key="`a-${a.id}`"
           class="relative w-full text-left px-2.5 py-2 rounded-xl flex items-center gap-2.5 pressable cursor-pointer group transition-[background-color,box-shadow]"
           :class="dmChannelByAgent.get(a.id)?.id === activeChannelId ? 'bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05),0_0_0_1px_rgba(0,0,0,0.06)]' : 'hover:bg-black/[0.035] dark:hover:bg-white/[0.04]'"
@@ -289,6 +294,7 @@ function avatarTone(seed: number): string {
           </div>
         </div>
       </template>
+      <ListPager :page="agentPager.page.value" :pages="agentPager.pages.value" @prev="agentPager.prev()" @next="agentPager.next()" />
     </div>
   </section>
 </template>

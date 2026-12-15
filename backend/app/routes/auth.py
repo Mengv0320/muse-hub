@@ -10,12 +10,13 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.db import get_db
-from app.core.exceptions import AppError, UnauthorizedError
+from app.core.exceptions import AppError, ForbiddenError, UnauthorizedError
 from app.core.security import create_access_token, hash_password, verify_password
 from app.models import User
 from app.routes.deps import get_current_user
-from app.schemas.auth import ChangePasswordRequest, LoginData, LoginRequest, UserOut
+from app.schemas.auth import ChangePasswordRequest, LoginData, LoginOptionsOut, LoginRequest, UserOut
 from app.schemas.common import Data
 from app.services import ticket_service
 
@@ -72,6 +73,25 @@ def _check_login_rate(ip: str, username: str = "") -> None:
     user_recent = _prune_bucket(_user_failures, user_key, now) if user_key else []
     if len(ip_recent) >= LOGIN_MAX_FAILURES or len(user_recent) >= USER_MAX_FAILURES:
         raise HTTPException(status_code=429, detail="登录失败次数过多，请 1 分钟后再试")
+
+
+@router.get("/login-options", response_model=Data[LoginOptionsOut])
+def login_options() -> dict:
+    """Report whether the operator has enabled passwordless admin login."""
+    return {"data": LoginOptionsOut(passwordless=settings.enable_passwordless_login)}
+
+
+@router.post("/passwordless-login", response_model=Data[LoginData])
+def passwordless_login(db: Session = Depends(get_db)) -> dict:
+    """Issue the configured admin token without a password when explicitly enabled."""
+    if not settings.enable_passwordless_login:
+        raise ForbiddenError("免密登录未开启")
+    user = db.scalar(select(User).where(User.username == settings.admin_username))
+    if user is None:
+        raise UnauthorizedError("管理员账号不存在")
+    token = create_access_token(str(user.id), user.role)
+    data = LoginData(access_token=token, user=UserOut.model_validate(user))
+    return {"data": data}
 
 
 @router.post("/login", response_model=Data[LoginData])

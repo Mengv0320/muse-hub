@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { Loader2, RefreshCw, Search, Volume2 } from 'lucide-vue-next'
 import { ApiError } from '@/api/client'
 import { museExtensionsApi } from '@/api/museExtensions'
+import ListPager from '@/components/shared/ListPager.vue'
 
 type Voice = Record<string, unknown>
 
@@ -18,10 +19,14 @@ const customVoices = ref<Voice[]>([])
 const genderOptions = ref<string[]>([])
 const query = ref('')
 const gender = ref('')
+const pageNo = ref(1)
+const total = ref(0)
+const pageSize = 20
 let loadSeq = 0
 
 const activeVoiceId = computed(() => String(active.value?.voice_id ?? ''))
 const activeVoiceName = computed(() => String(active.value?.voice_name ?? ''))
+const pageCount = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
 function errorText(err: unknown): string {
   if (err instanceof Error && err.message) return err.message
@@ -30,6 +35,7 @@ function errorText(err: unknown): string {
 
 function toggleGender(value: string): void {
   gender.value = gender.value === value ? '' : value
+  pageNo.value = 1
   void loadCatalog()
 }
 
@@ -42,10 +48,12 @@ async function loadCatalog(): Promise<void> {
       source: 'library',
       query: query.value || undefined,
       gender: gender.value ? [gender.value] : undefined,
-      limit: 20,
+      limit: pageSize,
+      offset: (pageNo.value - 1) * pageSize,
     })
     if (seq !== loadSeq) return
     voices.value = Array.isArray(page.voices) ? (page.voices as Voice[]) : []
+    total.value = Number(page.total ?? voices.value.length) || voices.value.length
   } catch (err: unknown) {
     if (seq !== loadSeq) return
     if (err instanceof ApiError && err.status === 403) gate.value = err.message
@@ -60,6 +68,7 @@ async function loadAll(): Promise<void> {
   loading.value = true
   gate.value = ''
   error.value = ''
+  pageNo.value = 1
   try {
     const [page, filters, activePage, custom] = await Promise.all([
       museExtensionsApi.voiceCatalog(props.agentId, { source: 'library', limit: 20 }),
@@ -69,6 +78,7 @@ async function loadAll(): Promise<void> {
     ])
     if (seq !== loadSeq) return
     voices.value = Array.isArray(page.voices) ? (page.voices as Voice[]) : []
+    total.value = Number(page.total ?? voices.value.length) || voices.value.length
     const options = (filters.filter_options ?? {}) as Record<string, unknown>
     genderOptions.value = Array.isArray(options.gender) ? (options.gender as string[]) : []
     active.value = (activePage ?? null) as Voice | null
@@ -82,6 +92,11 @@ async function loadAll(): Promise<void> {
   }
 }
 
+function goPage(delta: number): void {
+  pageNo.value = Math.min(pageCount.value, Math.max(1, pageNo.value + delta))
+  void loadCatalog()
+}
+
 watch(() => props.agentId, () => {
   voices.value = []
   active.value = null
@@ -89,6 +104,8 @@ watch(() => props.agentId, () => {
   genderOptions.value = []
   gate.value = ''
   error.value = ''
+  pageNo.value = 1
+  total.value = 0
   void loadAll()
 }, { immediate: true })
 </script>
@@ -119,8 +136,8 @@ watch(() => props.agentId, () => {
       </div>
 
       <div class="mb-3 flex flex-wrap items-center gap-2">
-        <input v-model="query" type="search" placeholder="搜索音色名称或描述" class="h-10 min-w-0 flex-1 rounded-lg border border-[#EAEAEF] bg-transparent px-3 text-[12px] outline-none placeholder:text-[#8A8A93] focus:border-[#52525B] dark:border-[#34343C]" @keyup.enter="loadCatalog" />
-        <button type="button" class="flex h-10 items-center gap-1 rounded-lg bg-[#18181B] px-3 text-[12px] text-white dark:bg-[#EAEAEF] dark:text-[#111113]" @click="loadCatalog">
+        <input v-model="query" type="search" placeholder="搜索音色名称或描述" class="h-10 min-w-0 flex-1 rounded-lg border border-[#EAEAEF] bg-transparent px-3 text-[12px] outline-none placeholder:text-[#8A8A93] focus:border-[#52525B] dark:border-[#34343C]" @keyup.enter="pageNo = 1; loadCatalog()" />
+        <button type="button" class="flex h-10 items-center gap-1 rounded-lg bg-[#18181B] px-3 text-[12px] text-white dark:bg-[#EAEAEF] dark:text-[#111113]" @click="pageNo = 1; loadCatalog()">
           <Search class="h-3.5 w-3.5" />搜索
         </button>
       </div>
@@ -146,6 +163,7 @@ watch(() => props.agentId, () => {
           <p class="truncate text-[10px] text-[#8A8A93]">{{ [voice.gender, voice.accent, voice.tone].filter(Boolean).join(' · ') }}</p>
         </li>
       </ul>
+      <ListPager :page="pageNo" :pages="pageCount" @prev="goPage(-1)" @next="goPage(1)" />
 
       <p class="mt-3 text-[11px] text-[#8A8A93]">自定义音色：{{ customVoices.length }}</p>
     </template>

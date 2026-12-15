@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { Plus, HeartPulse, Wrench, Gauge, Gift, Users, Sparkles, Settings, Search, BrainCircuit, Image, Mail } from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import { Plus, HeartPulse, Search } from 'lucide-vue-next'
 import { agentApi } from '@/api/agents'
 import { ApiError } from '@/api/client'
 import AgentCard from '@/components/agents/AgentCard.vue'
@@ -12,6 +12,8 @@ import FleetMemoryModal from '@/components/agents/FleetMemoryModal.vue'
 import AgentQuotaCenter from '@/components/agents/AgentQuotaCenter.vue'
 import AgentInviteCenter from '@/components/agents/AgentInviteCenter.vue'
 import type { AgentHealthResultOut, AgentOut } from '@/types/muse'
+import { useClientPager } from '@/composables/useClientPager'
+import ListPager from '@/components/shared/ListPager.vue'
 
 const props = defineProps<{ agents: AgentOut[]; onlineCount: number }>()
 const emit = defineEmits<{
@@ -39,7 +41,6 @@ const emailOpen = ref(false)
 const fleetControlOpen = ref(false)
 const fleetControlAgentId = ref<number | null>(null)
 const healthMap = ref<Record<number, AgentHealthResultOut>>({})
-const toolsOpen = ref(false)
 const search = ref('')
 const statusFilter = ref<'all' | 'online' | 'busy' | 'error'>('all')
 const filters = [
@@ -60,6 +61,8 @@ const filteredAgents = computed(() => {
     return matchesQuery && matchesStatus
   })
 })
+const pager = useClientPager(filteredAgents, 12)
+watch([search, statusFilter], () => pager.reset())
 
 function openFleetControl(agent: AgentOut) {
   fleetControlAgentId.value = agent.id
@@ -70,7 +73,6 @@ function openQuotaCenter(agentId?: number) {
   quotaCenterOpen.value = true
 }
 function openTool(tool: 'quota' | 'invite' | 'fleet' | 'roles' | 'settings' | 'memory' | 'gallery' | 'email') {
-  toolsOpen.value = false
   if (tool === 'quota') openQuotaCenter()
   else if (tool === 'invite') inviteCenterOpen.value = true
   else if (tool === 'fleet') fleetProfileOpen.value = true
@@ -111,24 +113,6 @@ async function runHealthCheck() {
         <button :disabled="checkingHealth" title="批量探测所有直连 Muse 虚拟机连通性并在失效时自动续期" class="h-8 px-2.5 rounded-xl bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[#111113] disabled:opacity-50 text-xs font-medium pressable inline-flex items-center justify-center gap-1.5" @click="runHealthCheck">
           <HeartPulse class="w-3.5 h-3.5 text-[#52525B]" :class="{ 'animate-pulse': checkingHealth }" /><span class="hidden sm:inline">{{ checkingHealth ? '巡检中…' : '一键巡检' }}</span>
         </button>
-        <div class="relative">
-          <button type="button" title="军团工具：额度、邀请码、记忆、作品墙、邮箱、角色与设置" class="h-8 px-2.5 rounded-xl border border-[#E4E4E8] bg-white pressable text-[#52525B] hover:text-[#111113] hover:border-[#C7C7D1] inline-flex items-center justify-center gap-1" @click="toolsOpen = !toolsOpen">
-            <Wrench class="w-3.5 h-3.5" /><span class="text-xs font-medium whitespace-nowrap">工具</span>
-          </button>
-          <div v-if="toolsOpen" class="fixed inset-0 z-30" @click="toolsOpen = false" />
-          <div v-if="toolsOpen" class="absolute right-0 top-10 z-40 w-48 rounded-xl border border-[#E4E4E8] bg-white/95 backdrop-blur shadow-[0_10px_30px_rgba(0,0,0,0.08)] p-1 text-xs animate-popover">
-            <button type="button" class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#F4F4F5] text-[#111113] flex items-center gap-2" @click="openTool('quota')"><Gauge class="w-3.5 h-3.5 text-[#6E6E77]" />额度总览</button>
-            <button type="button" class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#F4F4F5] text-[#111113] flex items-center gap-2" @click="openTool('invite')"><Gift class="w-3.5 h-3.5 text-[#6E6E77]" />邀请码中心</button>
-            <button type="button" class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#F4F4F5] text-[#111113] flex items-center gap-2" @click="openTool('fleet')"><Users class="w-3.5 h-3.5 text-[#6E6E77]" />全军团档案</button>
-            <div class="my-1 border-t border-[#F1F1F3]" />
-            <button type="button" class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#F4F4F5] text-[#111113] flex items-center gap-2" @click="openTool('memory')"><BrainCircuit class="w-3.5 h-3.5 text-[#6E6E77]" />记忆联搜</button>
-            <button type="button" class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#F4F4F5] text-[#111113] flex items-center gap-2" @click="openTool('gallery')"><Image class="w-3.5 h-3.5 text-[#6E6E77]" />全军团作品墙</button>
-            <button type="button" class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#F4F4F5] text-[#111113] flex items-center gap-2" @click="openTool('email')"><Mail class="w-3.5 h-3.5 text-[#6E6E77]" />军团邮箱</button>
-            <div class="my-1 border-t border-[#F1F1F3]" />
-            <button type="button" class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#F4F4F5] text-[#111113] flex items-center gap-2" @click="openTool('roles')"><Sparkles class="w-3.5 h-3.5 text-[#6E6E77]" />角色模板库</button>
-            <button type="button" class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#F4F4F5] text-[#111113] flex items-center gap-2" @click="openTool('settings')"><Settings class="w-3.5 h-3.5 text-[#6E6E77]" />系统设置</button>
-          </div>
-        </div>
         <button type="button" class="h-8 px-3 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium pressable inline-flex items-center justify-center gap-1 whitespace-nowrap" @click="emit('addAgent')">
           <Plus class="w-3.5 h-3.5" /><span class="hidden sm:inline">接入新 Muse</span><span class="sm:hidden">接入</span>
         </button>
@@ -161,7 +145,7 @@ async function runHealthCheck() {
       </div>
       <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 max-w-6xl mx-auto">
         <AgentCard
-          v-for="agent in filteredAgents"
+          v-for="agent in pager.items.value"
           :key="agent.id"
           :agent="agent"
           :health="healthMap[agent.id]"
@@ -175,6 +159,7 @@ async function runHealthCheck() {
           @open-fleet-control="openFleetControl"
         />
       </div>
+      <ListPager class="max-w-6xl mx-auto" :page="pager.page.value" :pages="pager.pages.value" @prev="pager.prev()" @next="pager.next()" />
     </div>
 
     <FleetMemoryModal :open="memoryOpen" :agents="agents" @close="memoryOpen = false" @toast="emit('toast', $event)" />

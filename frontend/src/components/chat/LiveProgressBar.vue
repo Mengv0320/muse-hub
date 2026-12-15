@@ -16,6 +16,7 @@ let pollTimer: number | null = null
 let tickTimer: number | null = null
 let settleTimer: number | null = null
 let reqSeq = 0
+let pollFailures = 0
 
 interface DisplayRow {
   key: string
@@ -128,10 +129,13 @@ async function fetchLive() {
     const res = await channelApi.liveStatus(cid)
     if (seq !== reqSeq || cid !== props.channelId) return
     liveItems.value = res.items || []
+    pollFailures = 0
     tickSec.value = 0
     ensurePolling()
   } catch {
-    // ignore transient poll errors
+    tickSec.value = 0
+    pollFailures += 1
+    if (pollFailures >= 2) liveItems.value = []
   }
 }
 

@@ -30,6 +30,7 @@ describe('LiveProgressBar 临时进度与最终消息', () => {
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     vi.clearAllMocks()
   })
 
@@ -52,6 +53,39 @@ describe('LiveProgressBar 临时进度与最终消息', () => {
     })
     await flushPromises()
     expect(wrapper.text()).toContain('正在思考回复')
+    wrapper.unmount()
+  })
+
+  it('轮询失败后本地秒数清零，不会把陈旧进度累加到上百秒', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(LiveProgressBar, {
+      props: { channelId: 1, thinkingMembers: [agent], messages: [] },
+    })
+    await flushPromises()
+    expect(wrapper.text()).toContain('3s')
+
+    liveStatus.mockRejectedValueOnce(new Error('network'))
+    await vi.advanceTimersByTimeAsync(2200)
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('3s')
+    expect(wrapper.text()).not.toMatch(/\b(?:[1-9]\d|1\d\d+)s\b/)
+    wrapper.unmount()
+  })
+
+  it('连续轮询失败后收起陈旧的实时进度条', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(LiveProgressBar, {
+      props: { channelId: 1, thinkingMembers: [agent], messages: [] },
+    })
+    await flushPromises()
+    expect(wrapper.text()).toContain('正在思考回复')
+
+    liveStatus.mockRejectedValue(new Error('network'))
+    await vi.advanceTimersByTimeAsync(5000)
+    await flushPromises()
+
+    expect(wrapper.text()).not.toContain('3s')
     wrapper.unmount()
   })
 })

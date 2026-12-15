@@ -4,12 +4,14 @@
 
 ## 1.1.17
 
-### 文档与工程
-- README 首屏精简（279 → 51 行），完整正文移到 `docs/guide/features.md`；52 篇内部计划/审计稿归档到 `docs/internal/`。
-- 一键安装路径补齐：README 加入 `docker pull ghcr.io/mengv0320/muse-hub:1.1.17`，`deploy/docker-compose.yml` 增加 `image` 与 `MUSE_HUB_TAG`。
-- 新增 CSP 等安全响应头、后端 80% coverage gate、Dependabot、CODE_OF_CONDUCT；登录 token 改存 `sessionStorage`；构建按 vendor / 组件目录拆 chunk。
+### 团队调度与协作
+- Team Scheduler v1：`GET /api/tasks/scheduler-plan?channel_id=` 给出待派/阻塞分组、下一张任务、推荐成员与候选评分；看板新增 `SchedulerInsightBar`。
+- Team Scheduler v2：`POST /api/tasks/{task_id}/assign` 一键派单，`GET /api/tasks/scheduler-overview` 跨频道总览，`blocked_by` 传递阻塞链（depth）。
+- 验收交接修复：approve / reject / waiting_human 终态转移会释放被占用的 assignee；`scheduler-overview` 新增 `total_waiting_review`。
 
 ### 新增
+- Muse 扩展接口补齐：session / node / library / browser-task 全链路接线，新增 `MuseExtensionsPanel` 与 `BrowserTaskPane`。
+- 角色卡 × 协作剧本覆盖闭环：`rolePlaybookCoverage` 按 dispatch 规则统一 role + capabilities 匹配，剧本卡片显示就绪/缺口，启动弹窗可跳角色库补角色。
 - Muse 原生能力补齐：防火墙审批改稿与放行、实时推送唤醒、军团素材与空间运行器、语音听写与朗读、诊断包导出。
 - 邮箱设置可编辑并落库，支持重名实时检测；角色卡可覆盖 IDENTITY 语气。
 
@@ -17,6 +19,17 @@
 - 对话增量流按消息隔离，连续回复不再拼接，订阅句柄在异常、取消或超时后释放。
 - 审批中心、素材库与军团画廊补充分页、空态与错误回收。
 - 375px 断点下长英文与媒体元素溢出。
+- 等待人工验收改为「等待人工审批」状态，不再显示过期的 live 进度。
+- 停止任务会取消 `waiting_approval` run，不再残留「审核中」。
+- 异常链内的 `GatewayError`（429/5xx）按可重试处理，`MuseDirectError` 文案取真实原因；轮询失败后 live 计时不再继续累加。
+- `AddAgentModal` 的 Handle 行在窄屏不再挤压换行。
+
+### 文档与工程
+- README 首屏精简（279 → 51 行），完整正文移到 `docs/guide/features.md`；52 篇内部计划/审计稿归档到 `docs/internal/`。
+- 一键安装路径补齐：README 加入 `docker pull ghcr.io/mengv0320/muse-hub:1.1.17`，`deploy/docker-compose.yml` 增加 `image` 与 `MUSE_HUB_TAG`。
+- 新增 CSP 等安全响应头、后端 80% coverage gate、Dependabot、CODE_OF_CONDUCT；登录 token 改存 `sessionStorage`；构建按 vendor / 组件目录拆 chunk。
+- Docker 镜像改为 linux/amd64 + linux/arm64 多架构构建；README 加入 Linux.do 社区认可页脚。
+- 新增完整功能地图（README / PROJECT / docs 索引）。
 
 ## 1.1.14
 

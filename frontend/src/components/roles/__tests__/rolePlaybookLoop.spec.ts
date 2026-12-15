@@ -47,4 +47,15 @@ describe('角色卡 × 剧本闭环', () => {
     await wrapper.find('[data-testid="playbook-coverage-warning"] button').trigger('click')
     expect(wrapper.emitted('openRoles')?.[0]).toEqual(['qa'])
   })
+
+  it('缺角色时禁用创建任务链，覆盖齐后才可提交', async () => {
+    const wrapper = mount(PlaybookLaunchModal, {
+      props: { book: null, channels: [channel], agents: [agent(7, 'developer')], submitting: false },
+    })
+    await wrapper.setProps({ book })
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-testid="playbook-launch-submit"]').attributes('disabled')).toBeDefined()
+    await wrapper.setProps({ agents: [agent(7, 'developer', ['qa'])] })
+    expect(wrapper.find('[data-testid="playbook-launch-submit"]').attributes('disabled')).toBeUndefined()
+  })
 })

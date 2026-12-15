@@ -28,6 +28,7 @@ const channelAgents = computed(() => {
 })
 const coverage = computed(() => (props.book ? playbookCoverage(props.book, channelAgents.value) : null))
 const missingLabels = computed(() => (coverage.value?.missing ?? []).map((tag) => roleMeta(tag).label).join('、'))
+const coverageBlocked = computed(() => !!coverage.value && !coverage.value.ready)
 
 watch(() => props.book, (book) => {
   if (!book) return
@@ -38,6 +39,10 @@ watch(() => props.book, (book) => {
 
 async function submit() {
   if (props.submitting) return
+  if (coverageBlocked.value) {
+    errorText.value = `当前频道缺少 ${missingLabels.value || '可派成员'}，请先到角色库补角色`
+    return
+  }
   if (!channelId.value) {
     errorText.value = '请选择目标频道'
     return
@@ -91,7 +96,7 @@ async function submit() {
       </div>
       <footer class="px-4 py-3 border-t border-[#EAEAEF] flex items-center gap-2 shrink-0 safe-bottom">
         <button type="button" class="flex-1 h-11 sm:h-10 rounded-xl border border-[#E4E4E8] text-xs text-[#52525B] hover:bg-[#F4F4F5]" @click="emit('close')">取消</button>
-        <button type="button" :disabled="submitting" class="flex-1 h-11 sm:h-10 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium disabled:opacity-50" @click="submit">{{ submitting ? '创建中...' : '创建任务链' }}</button>
+        <button type="button" data-testid="playbook-launch-submit" :disabled="submitting || coverageBlocked" :title="coverageBlocked ? '当前频道缺少对应角色成员，请先到角色库补角色' : undefined" class="flex-1 h-11 sm:h-10 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium disabled:opacity-50" @click="submit">{{ submitting ? '创建中...' : '创建任务链' }}</button>
       </footer>
     </div>
   </div>

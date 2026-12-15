@@ -457,6 +457,8 @@ def _transition_task(
     """Validate and CAS one status change, honouring the human review mode."""
     if target not in ALLOWED_TRANSITIONS.get(task.status, ()):
         raise ConflictError(f"非法任务状态跃迁：{task.status} -> {target}")
+    was_waiting_review = task.status == "waiting_human"
+    review_assignee_id = task.assignee_agent_id
     extra: dict[str, object] = {"updated_at": utcnow()}
     if assignee_set:
         extra["assignee_agent_id"] = assignee_id
@@ -473,6 +475,9 @@ def _transition_task(
     cas_task_transition(db, task.id, task.status, target, actor=actor, event_detail=event_detail, **extra)
     if target in TERMINAL_STATUSES:
         _cancel_task_runs(db, task.id)
+    if was_waiting_review and target in TERMINAL_STATUSES:
+        _release_review_assignee(db, task.id, review_assignee_id)
+        db.commit()
     return get_task(db, task.id)
 
 
@@ -688,11 +693,25 @@ def _close_review_runs(db: Session, task_id: int, status: str, reason: str) -> N
     )
 
 
+def _release_review_assignee(db: Session, task_id: int, agent_id: int | None) -> None:
+    """Return an assignee parked on a finished review task to the idle pool."""
+    if agent_id is None:
+        return
+    agent = db.get(Agent, agent_id)
+    if agent is None or agent.status != "waiting_human" or agent.current_task_id != task_id:
+        return
+    agent.status = "idle"
+    agent.current_task_id = None
+    agent.current_step = "等待新任务"
+    agent.progress = 0
+
+
 def _reject_review(
     db: Session, task: Task, note: str, assignee_id: int | None, actor: str
 ) -> list[AgentRun]:
     """Return a rejected task to the queue with the reviewer note attached."""
     channel = channel_service.get_channel(db, task.channel_id)
+    previous_assignee_id = task.assignee_agent_id
     if assignee_id is not None:
         _set_assignee(db, task, channel, assignee_id)
     _close_review_runs(db, task.id, "cancelled", "review_rejected")
@@ -703,6 +722,7 @@ def _reject_review(
         review_note=note, progress=0, current_step="已打回，等待重新执行",
         error_detail=None, lease_token=None, lease_expires_at=None,
     )
+    _release_review_assignee(db, task.id, previous_assignee_id)
     if note:
         task.instruction = f"{task.instruction}\n\n[验收打回意见]\n{note}"[:20000]
     assignee = db.get(Agent, task.assignee_agent_id) if task.assignee_agent_id else None
@@ -732,6 +752,7 @@ def review_task(
         result_summary=cleaned or task.result_summary,
     )
     _close_review_runs(db, task_id, "done", "review_approved")
+    _release_review_assignee(db, task_id, task.assignee_agent_id)
     db.commit()
     return approved, [], wake_downstream_tasks(db, approved)
 

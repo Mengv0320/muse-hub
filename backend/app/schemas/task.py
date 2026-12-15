@@ -167,6 +167,7 @@ class SchedulerOverviewOut(BaseModel):
 
     total_ready: int
     total_blocked: int
+    total_waiting_review: int = 0
     channels: list[SchedulerChannelSummaryOut] = Field(default_factory=list)
 
 

@@ -116,6 +116,7 @@ export interface SchedulerChannelSummaryOut {
 export interface SchedulerOverviewOut {
   total_ready: number
   total_blocked: number
+  total_waiting_review: number
   channels: SchedulerChannelSummaryOut[]
 }
 export interface MuseNativeTaskOut {

@@ -147,6 +147,7 @@ def build_scheduler_overview(db: Session) -> dict:
     return {
         "total_ready": sum(row["counts"].get("ready", 0) for row in rows),
         "total_blocked": sum(row["counts"].get("blocked", 0) for row in rows),
+        "total_waiting_review": sum(row["counts"].get("waiting_human", 0) for row in rows),
         "channels": rows,
     }
 

@@ -36,12 +36,12 @@ watch(() => props.channelId, load)
     </div>
     <p v-if="failed" class="text-[10.5px] text-[#8A8A93]">跨频道队列暂时不可用</p>
     <template v-else-if="overview">
-      <p class="text-[10px] text-[#8A8A93]">待派 {{ overview.total_ready }} · 阻塞 {{ overview.total_blocked }}</p>
+      <p class="text-[10px] text-[#8A8A93]">待派 {{ overview.total_ready }} · 阻塞 {{ overview.total_blocked }} · 待验收 {{ overview.total_waiting_review }}</p>
       <div v-if="overview.channels.length === 0" class="text-[10.5px] text-[#8A8A93]">暂无频道队列</div>
       <div v-for="row in overview.channels" :key="row.channel_id" class="flex items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-[10.5px]"
         :class="row.channel_id === channelId ? 'bg-[#F4F4F5] text-[#111113]' : 'text-[#52525B]'">
         <span class="truncate">#{{ row.channel_id }} {{ row.channel_name }}</span>
-        <span class="shrink-0 text-[#8A8A93]">可派 {{ row.counts.ready || 0 }} · 阻塞 {{ row.counts.blocked || 0 }}</span>
+        <span class="shrink-0 text-[#8A8A93]">可派 {{ row.counts.ready || 0 }} · 阻塞 {{ row.counts.blocked || 0 }} · 待验收 {{ row.counts.waiting_human || 0 }}</span>
       </div>
     </template>
   </section>

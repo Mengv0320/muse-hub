@@ -11,6 +11,7 @@ vi.mock('@/api/tasks', () => ({
 const overview = {
   total_ready: 2,
   total_blocked: 1,
+  total_waiting_review: 1,
   channels: [
     { channel_id: 1, channel_name: '发布冲刺', channel_type: 'group', counts: { ready: 2, blocked: 1 }, next_task: null, recommended_agent_id: null, hint: '' },
     { channel_id: 2, channel_name: '设计评审', channel_type: 'group', counts: { ready: 0, blocked: 0 }, next_task: null, recommended_agent_id: null, hint: '' },
@@ -27,6 +28,7 @@ describe('SchedulerOverviewPanel', () => {
     expect(schedulerOverview).toHaveBeenCalled()
     expect(wrapper.text()).toContain('跨频道队列')
     expect(wrapper.text()).toContain('待派 2')
+    expect(wrapper.text()).toContain('待验收 1')
     expect(wrapper.text()).toContain('发布冲刺')
   })
 

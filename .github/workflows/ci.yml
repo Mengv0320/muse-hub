@@ -20,7 +20,7 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run tests
         working-directory: backend
-        run: pytest -q
+        run: pytest -q --cov=app --cov-report=term-missing --cov-fail-under=80
       - name: Function length gate (<= 50 lines)
         run: |
           python - <<'PY'

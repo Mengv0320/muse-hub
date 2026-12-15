@@ -26,4 +26,23 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('lucide-vue-next')) return 'icons'
+            if (id.includes('@vue') || id.includes('vue') || id.includes('pinia')) return 'vue-vendor'
+            return 'vendor'
+          }
+          if (id.includes('/src/views/')) return 'views'
+          if (id.includes('/src/api/')) return 'api'
+          if (id.includes('/src/stores/')) return 'stores'
+          if (id.includes('/src/components/')) {
+            return `components-${id.split('/src/components/')[1].split('/')[0]}`
+          }
+        },
+      },
+    },
+  },
 })

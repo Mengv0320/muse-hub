@@ -11,6 +11,7 @@
 - 反向代理的访问日志不要记录完整 query string；WebSocket 与下载已改用短期票据，但旧的 `?token=` 兼容入口仍存在，生产环境建议在代理层拒绝。
 - Cookie、Webhook 地址与 OpenAI `/v1` Key 使用由 `JWT_SECRET` 派生的 Fernet 密钥加密存储，更换 `JWT_SECRET` 会使既有密文失效。
 - 阅后即焚凭证只在内存中一次性消费，不进入数据库、日志与导出文件。
+- 所有 HTTP 响应默认带 CSP、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy` 等安全头；登录 token 只存 `sessionStorage`，不再写入 `localStorage`。
 
 ## 范围
 

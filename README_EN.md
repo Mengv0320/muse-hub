@@ -25,6 +25,14 @@ cp .env.example .env          # change JWT_SECRET and ADMIN_PASSWORD first
 docker compose up -d --build  # open http://<server>:8910
 ```
 
+Or pull the prebuilt image from the repo root (no build):
+
+```bash
+docker pull ghcr.io/mengv0320/muse-hub:1.1.17
+docker compose -f deploy/docker-compose.yml pull
+docker compose -f deploy/docker-compose.yml up -d
+```
+
 Sign in, open "Agents → Add Muse", and log in to a Meta account through the built-in isolated cloud browser. No manual cookie extraction is needed.
 
 ## Features

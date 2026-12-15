@@ -4,6 +4,11 @@
 
 ## 1.1.17
 
+### 文档与工程
+- README 首屏精简（279 → 51 行），完整正文移到 `docs/guide/features.md`；52 篇内部计划/审计稿归档到 `docs/internal/`。
+- 一键安装路径补齐：README 加入 `docker pull ghcr.io/mengv0320/muse-hub:1.1.17`，`deploy/docker-compose.yml` 增加 `image` 与 `MUSE_HUB_TAG`。
+- 新增 CSP 等安全响应头、后端 80% coverage gate、Dependabot、CODE_OF_CONDUCT；登录 token 改存 `sessionStorage`；构建按 vendor / 组件目录拆 chunk。
+
 ### 新增
 - Muse 原生能力补齐：防火墙审批改稿与放行、实时推送唤醒、军团素材与空间运行器、语音听写与朗读、诊断包导出。
 - 邮箱设置可编辑并落库，支持重名实时检测；角色卡可覆盖 IDENTITY 语气。

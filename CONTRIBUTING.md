@@ -26,7 +26,7 @@ npm run dev
 ## 提交前必须通过
 
 ```bash
-cd backend && pytest -q
+cd backend && pytest -q --cov=app --cov-report=term-missing --cov-fail-under=80
 cd frontend && npm run build
 ```
 

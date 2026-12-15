@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from app.core.config import BACKEND_DIR, settings
 from app.core.db import SessionLocal, init_db
 from app.core.exceptions import register_exception_handlers
+from app.core.security_headers import SecurityHeadersMiddleware
 from app.routes import (
     artifacts_spaces, firewall_native, fleet_control_ext, muse_extensions, native_extras,
     realtime_sessions, spaces_ideas, subagents_browser, voice_avatar_diag, workspace_ext,
@@ -161,6 +162,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    application.add_middleware(SecurityHeadersMiddleware)
     register_exception_handlers(application)
     _register_routers(application)
     _mount_frontend(application)

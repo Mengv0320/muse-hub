@@ -13,15 +13,24 @@ export function setUnauthorizedHandler(fn: UnauthorizedHandler): void {
   onUnauthorized = fn
 }
 
+const TOKEN_KEY = 'muse_access_token'
+
 export function getStoredToken(): string {
-  return localStorage.getItem('muse_access_token') || ''
+  const sessionToken = sessionStorage.getItem(TOKEN_KEY)
+  if (sessionToken) return sessionToken
+  const legacyToken = localStorage.getItem(TOKEN_KEY)
+  if (!legacyToken) return ''
+  sessionStorage.setItem(TOKEN_KEY, legacyToken)
+  localStorage.removeItem(TOKEN_KEY)
+  return legacyToken
 }
 
 export function setStoredToken(token: string): void {
   if (token) {
-    localStorage.setItem('muse_access_token', token)
+    sessionStorage.setItem(TOKEN_KEY, token)
   } else {
-    localStorage.removeItem('muse_access_token')
+    sessionStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(TOKEN_KEY)
   }
 }
 

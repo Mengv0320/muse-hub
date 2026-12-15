@@ -143,9 +143,9 @@ def _last_activity(run: AgentRun, steps: list[AgentRunStep]) -> datetime | None:
 
 def _is_stalled(run: AgentRun, detail: dict, steps: list[AgentRunStep]) -> bool:
     """Mark silent or explicitly stalled runs without alarming queued work."""
-    if run.status == "queued":
+    if run.status in ("queued", "waiting_approval"):
         return False
-    if bool(detail.get("stalled")) or run.status == "waiting_approval":
+    if bool(detail.get("stalled")):
         return True
     last = _last_activity(run, steps)
     if last is None:
@@ -157,13 +157,13 @@ def _current_step(detail: dict, agent: Agent | None, status: str, queue_position
     """Resolve the most useful human-readable step."""
     if status == "queued":
         return f"排队中（第 {queue_position} 位）"
+    if status == "waiting_approval":
+        return "等待人工审批"
     text = detail.get("current_step") or detail.get("text")
     if text:
         return str(text)[:200]
     if agent is not None and agent.current_step:
         return str(agent.current_step)[:200]
-    if status == "waiting_approval":
-        return "等待人工审批"
     return "正在处理中" if status == "running" else "等待处理"
 
 

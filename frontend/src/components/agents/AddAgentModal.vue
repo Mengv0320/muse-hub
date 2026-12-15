@@ -9,7 +9,6 @@ import HandshakePromptCard from '@/components/agents/HandshakePromptCard.vue'
 import MuseDirectSessionSettings from '@/components/agents/MuseDirectSessionSettings.vue'
 import type { AgentCreated, AgentOut, AgentTransport, ChannelOut } from '@/types/muse'
 import { cleanCookie, useAgentCredentialForm } from './agentCredentialForm'
-
 const props = defineProps<{ open: boolean; editingAgent: AgentOut | null; latestHandshakedAgentId: number | null; activeChannelId?: number | null; channels: ChannelOut[] }>()
 
 const emit = defineEmits<{ (e: 'close'): void; (e: 'saved', msg: string): void; (e: 'openCloudLogin', agent: AgentOut): void }>()

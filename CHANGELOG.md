@@ -21,6 +21,7 @@
 - 邮箱设置可编辑并落库，支持重名实时检测；角色卡可覆盖 IDENTITY 语气。
 - 任务看板展开项新增「上次执行检查点」卡片：展示 `checkpoint.summary`、保存时间与 `attempt_count`，续跑进度不再只藏在接口里。
 - 成员列表（AgentCard）与聊天消息头像接入共享 `AgentAvatar`：优先播放 `status.idle` 动画，可静音循环，失败回退静态缩略图与首字；设置新增「界面与动效」tab 的头像动效开关（`localStorage: muse-avatar-motion`）。
+- 消息会话列表的 DM 行头像也接入 `AgentAvatar`，不再只显示 handle 首字；现在列表、聊天消息和身份卡三处头像一致。
 - 虚拟头像场景联动：按 agent `status` / `current_step` / `progress` 选择 `status.working`、`status.making_something`、`status.waking`、`status.milestone_level_up` 动画，生图/视频/截图时不再只播 idle。
 
 ### 修复

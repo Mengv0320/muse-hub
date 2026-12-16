@@ -195,6 +195,12 @@ async def avatar_thumbnail(db: Session, agent_id: int, path: str) -> tuple[bytes
     return await _run(voice_avatar_diag.fetch_avatar_thumbnail, agent, path)
 
 
+async def avatar_video(db: Session, agent_id: int, path: str) -> tuple[bytes, str]:
+    """Return one avatar animation video for the identity card."""
+    agent = _agent(db, agent_id)
+    return await _run(voice_avatar_diag.fetch_avatar_video, agent, path)
+
+
 async def save_chat_theme(db: Session, agent_id: int, theme_id: str) -> dict:
     """Switch the Muse account chat theme after validating the id."""
     agent = _agent(db, agent_id)

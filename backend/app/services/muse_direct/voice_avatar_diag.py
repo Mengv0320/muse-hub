@@ -217,6 +217,8 @@ def _normalize_asset(item: dict) -> dict:
         "selected": bool(item.get("selected") or item.get("active")),
         "family": _text(item.get("family")),
         "preview_path": _asset_preview_path(item),
+        "video_path": _asset_video_path(item),
+        "video_loop": _asset_video_loop(item),
     }
 
 
@@ -230,6 +232,25 @@ def _asset_preview_path(item: dict) -> str:
             if isinstance(entry, dict) and _text(entry.get("path")):
                 return _text(entry.get("path"))
     return ""
+
+
+def _asset_video_path(item: dict) -> str:
+    """Return the first ready animated video path of one avatar asset, if any."""
+    video = item.get("video") if isinstance(item.get("video"), dict) else {}
+    appearances = video.get("appearances") if isinstance(video.get("appearances"), dict) else {}
+    for mode in ("light", "dark", "alpha"):
+        appearance = appearances.get(mode) if isinstance(appearances.get(mode), dict) else {}
+        for entry in appearance.get("files") or []:
+            if isinstance(entry, dict) and _text(entry.get("path")):
+                return _text(entry.get("path"))
+    return ""
+
+
+def _asset_video_loop(item: dict) -> bool:
+    """Return whether the avatar asset's video playback is looping."""
+    video = item.get("video") if isinstance(item.get("video"), dict) else {}
+    playback = video.get("playback") if isinstance(video.get("playback"), dict) else {}
+    return bool(playback.get("loop"))
 
 
 def _normalize_avatar(raw) -> dict:
@@ -369,6 +390,20 @@ def fetch_avatar_thumbnail(agent, path: str) -> tuple[bytes, str]:
     if not isinstance(data, (bytes, bytearray)) or not data:
         raise AppError("该形象资源暂无预览", 404)
     media_type = "image/png" if bytes(data[:8]) == b"\x89PNG\r\n\x1a\n" else "image/jpeg"
+    return bytes(data), media_type
+
+
+def fetch_avatar_video(agent, path: str) -> tuple[bytes, str]:
+    """Proxy one whitelisted avatar animation video from the Muse workspace."""
+    clean = _text(path).replace("\\", "/")
+    allowed = clean.startswith("workspace/avatars/") or clean.startswith("assets/avatar/")
+    if not allowed or ".." in clean.split("/"):
+        raise AppError("非法的形象资源路径", 400)
+    with _session(agent, slot="fleet") as gateway:
+        data = gateway.request("fs.raw", path_params={"*path": clean}, timeout=60)
+    if not isinstance(data, (bytes, bytearray)) or not data:
+        raise AppError("该形象暂无动态资源", 404)
+    media_type = "video/webm" if bytes(data[:4]) == b"\x1aE\xdf\xa3" else "video/mp4"
     return bytes(data), media_type
 
 

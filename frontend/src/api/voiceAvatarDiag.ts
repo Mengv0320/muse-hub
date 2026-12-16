@@ -14,6 +14,8 @@ export interface AvatarAsset {
   selected: boolean
   family?: string
   preview_path?: string
+  video_path?: string
+  video_loop?: boolean
 }
 
 export interface AvatarState {
@@ -318,6 +320,15 @@ export async function avatarThumbnail(agentId: number, path: string): Promise<Bl
     { headers: { Authorization: `Bearer ${getStoredToken()}` } },
   )
   if (!res.ok) throw new ApiError(await readErrorDetail(res, '形象资源加载失败'), res.status)
+  return res.blob()
+}
+
+export async function avatarVideo(agentId: number, path: string): Promise<Blob> {
+  const res = await fetch(
+    `/api/agents/${agentId}/avatar-video?path=${encodeURIComponent(path)}`,
+    { headers: { Authorization: `Bearer ${getStoredToken()}` } },
+  )
+  if (!res.ok) throw new ApiError(await readErrorDetail(res, '动态形象加载失败'), res.status)
   return res.blob()
 }
 

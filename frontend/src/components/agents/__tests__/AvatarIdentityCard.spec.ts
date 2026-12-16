@@ -3,10 +3,15 @@ import { flushPromises, mount } from '@vue/test-utils'
 import AvatarIdentityCard from '@/components/agents/AvatarIdentityCard.vue'
 
 const avatarThumbnail = vi.fn()
+const avatarVideo = vi.fn()
 
 vi.mock('@/api/voiceAvatarDiag', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/api/voiceAvatarDiag')>()
-  return { ...actual, avatarThumbnail: (...args: unknown[]) => avatarThumbnail(...args) }
+  return {
+    ...actual,
+    avatarThumbnail: (...args: unknown[]) => avatarThumbnail(...args),
+    avatarVideo: (...args: unknown[]) => avatarVideo(...args),
+  }
 })
 
 const identity = { name: '小梦', tagline: '助手', description: '', updated_ms: null }
@@ -22,6 +27,7 @@ const avatar = {
 describe('AvatarIdentityCard main avatar', () => {
   beforeEach(() => {
     avatarThumbnail.mockReset()
+    avatarVideo.mockReset()
     URL.createObjectURL = vi.fn(() => 'blob:avatar-preview') as unknown as typeof URL.createObjectURL
     URL.revokeObjectURL = vi.fn() as unknown as typeof URL.revokeObjectURL
   })
@@ -41,5 +47,21 @@ describe('AvatarIdentityCard main avatar', () => {
     await flushPromises()
     expect(wrapper.find('[data-testid="avatar-main-preview"]').exists()).toBe(false)
     expect(wrapper.text()).toContain('小')
+  })
+
+  it('uses the status.idle animation video in the header avatar', async () => {
+    avatarThumbnail.mockResolvedValue(new Blob(['x'], { type: 'image/png' }))
+    avatarVideo.mockResolvedValue(new Blob(['v'], { type: 'video/mp4' }))
+    const videoAvatar = {
+      ...avatar,
+      assets: [
+        { ...avatar.assets[1], id: 'status.idle', video_path: 'assets/avatar/reference/idle.mp4', video_loop: true },
+      ],
+    }
+    const wrapper = mount(AvatarIdentityCard, { props: { agentId: 1, identity, avatar: videoAvatar } })
+    await flushPromises()
+    expect(wrapper.get('[data-testid="avatar-main-video"]').attributes('src')).toBe('blob:avatar-preview')
+    expect(avatarVideo).toHaveBeenCalledWith(1, 'assets/avatar/reference/idle.mp4')
+    expect(wrapper.find('[data-testid="avatar-main-preview"]').exists()).toBe(false)
   })
 })

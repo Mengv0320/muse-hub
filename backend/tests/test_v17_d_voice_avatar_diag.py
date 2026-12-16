@@ -588,3 +588,46 @@ def test_v17_avatar_keeps_string_revision_and_exposes_thumbnail(
 
     stock = v17_app.get(f"/api/agents/{v17_agent['id']}/avatar-thumbnail", params={"path": "assets/avatar/reference/hatch-call-light-reference.png"}, headers=admin_headers)
     assert stock.status_code == 200
+
+
+def test_v17_avatar_video_fields_and_proxy(v17_app, v17_agent, admin_headers, monkeypatch):
+    """Animated avatar videos are exposed as whitelisted paths and streamed via fs.raw."""
+    video = "assets/avatar/reference/hatch_rgba_idle_light.mp4"
+    sample = {
+        "revision": "r_1",
+        "assets": [
+            {
+                "id": "status.idle",
+                "name": "idle",
+                "video": {
+                    "appearances": {"light": {"status": "ready", "files": [{"path": video}]}},
+                    "playback": {"loop": True},
+                },
+            }
+        ],
+    }
+    gateway = V17FakeGateway(
+        json_by_method={"avatar.assets": sample},
+        raw_by_method={"fs.raw": b"\x00\x00\x00\x20ftypisom"},
+    )
+    _patch_gateway(monkeypatch, gateway)
+    profile = v17_app.get(f"/api/agents/{v17_agent['id']}/native-profile", headers=admin_headers)
+    assert profile.status_code == 200, profile.text
+    asset = profile.json()["data"]["avatar"]["assets"][0]
+    assert asset["video_path"] == video
+    assert asset["video_loop"] is True
+    response = v17_app.get(
+        f"/api/agents/{v17_agent['id']}/avatar-video",
+        params={"path": video},
+        headers=admin_headers,
+    )
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "video/mp4"
+    assert gateway.calls[-1]["method"] == "fs.raw"
+    assert gateway.calls[-1]["path_params"] == {"*path": video}
+    blocked = v17_app.get(
+        f"/api/agents/{v17_agent['id']}/avatar-video",
+        params={"path": "workspace/other/x.mp4"},
+        headers=admin_headers,
+    )
+    assert blocked.status_code == 400

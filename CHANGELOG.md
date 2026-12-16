@@ -17,6 +17,7 @@
 - 角色卡 × 协作剧本覆盖闭环：`rolePlaybookCoverage` 按 dispatch 规则统一 role + capabilities 匹配，剧本卡片显示就绪/缺口，启动弹窗可跳角色库补角色。
 - Muse 原生能力补齐：防火墙审批改稿与放行、实时推送唤醒、军团素材与空间运行器、语音听写与朗读、诊断包导出。
 - 虚拟头像补齐：原生形象资产保留 `r_` 版本号、`family` 与可预览路径，身份卡展示缩略图与资源计数，新增管理员头像缩略图代理。
+- 虚拟头像动画：身份卡主头像优先播放 `status.idle` 动画视频（失败回退静态缩略图），形象资产新增 `video_path` / `video_loop`，新增 `GET /api/agents/{agent_id}/avatar-video` 代理。
 - 邮箱设置可编辑并落库，支持重名实时检测；角色卡可覆盖 IDENTITY 语气。
 - 任务看板展开项新增「上次执行检查点」卡片：展示 `checkpoint.summary`、保存时间与 `attempt_count`，续跑进度不再只藏在接口里。
 

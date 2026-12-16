@@ -5,8 +5,20 @@
   >
     <header class="flex items-start justify-between gap-3">
       <div class="flex items-center gap-3">
+        <video
+          v-if="mainVideoUrl"
+          :src="mainVideoUrl"
+          :poster="mainPreviewUrl || undefined"
+          data-testid="avatar-main-video"
+          class="h-11 w-11 shrink-0 rounded-full object-cover"
+          autoplay
+          loop
+          muted
+          playsinline
+          aria-hidden="true"
+        ></video>
         <img
-          v-if="mainPreviewUrl"
+          v-else-if="mainPreviewUrl"
           :src="mainPreviewUrl"
           alt=""
           aria-hidden="true"
@@ -119,6 +131,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { Square, Volume2 } from 'lucide-vue-next'
 import {
   avatarThumbnail,
+  avatarVideo,
   isAbortError,
   playAudioBlob,
   speakText,
@@ -138,6 +151,8 @@ const emit = defineEmits<{ (e: 'toast', message: string): void }>()
 const speaking = ref(false)
 const initial = computed(() => (props.identity.name || 'M').slice(0, 1).toUpperCase())
 const previews = ref<Map<string, string>>(new Map())
+const mainVideoUrl = ref('')
+let videoRequest = 0
 const mainPreviewUrl = computed(() => {
   const preferred = props.avatar.assets.find(
     (asset) => (asset.id === 'portrait.base' || asset.id === 'status.idle') && previews.value.has(asset.id),
@@ -160,6 +175,27 @@ function stopIntro(): void {
 function clearPreviews(): void {
   for (const url of previews.value.values()) URL.revokeObjectURL(url)
   previews.value = new Map()
+}
+
+function clearMainVideo(): void {
+  if (mainVideoUrl.value) URL.revokeObjectURL(mainVideoUrl.value)
+  mainVideoUrl.value = ''
+}
+
+async function loadMainVideo(): Promise<void> {
+  const request = ++videoRequest
+  clearMainVideo()
+  const asset =
+    props.avatar.assets.find((item) => item.id === 'status.idle' && item.video_path) ??
+    props.avatar.assets.find((item) => item.video_path)
+  if (!asset?.video_path) return
+  try {
+    const blob = await avatarVideo(props.agentId, asset.video_path)
+    if (request !== videoRequest) return
+    mainVideoUrl.value = URL.createObjectURL(blob)
+  } catch {
+    // Keep the still preview when the animation cannot be loaded.
+  }
 }
 
 async function loadPreviews(): Promise<void> {
@@ -218,8 +254,14 @@ watch(() => props.agentId, stopIntro)
 watch(() => props.avatar.assets.map((asset) => asset.preview_path || '').join('|'), loadPreviews, {
   immediate: true,
 })
+watch(
+  () => props.avatar.assets.map((asset) => `${asset.id}:${asset.video_path ?? ''}`).join('|'),
+  loadMainVideo,
+  { immediate: true },
+)
 onUnmounted(() => {
   stopIntro()
   clearPreviews()
+  clearMainVideo()
 })
 </script>

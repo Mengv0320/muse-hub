@@ -135,6 +135,21 @@ async def avatar_thumbnail(
     )
 
 
+@router.get("/agents/{agent_id}/avatar-video")
+async def avatar_video(
+    agent_id: int,
+    path: str = Query(min_length=1, max_length=512),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Return one avatar animation video through the authenticated admin proxy."""
+    data, media_type = await voice_avatar_diag_service.avatar_video(db, agent_id, path)
+    return Response(
+        content=data,
+        media_type=media_type,
+        headers={"Cache-Control": "private, max-age=600", "X-Content-Type-Options": "nosniff"},
+    )
+
+
 @router.post("/agents/{agent_id}/chat-theme")
 async def chat_theme(
     agent_id: int,

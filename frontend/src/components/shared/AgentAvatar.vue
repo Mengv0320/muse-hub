@@ -28,10 +28,22 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { avatarThumbnail, avatarVideo, type AvatarState } from '@/api/voiceAvatarDiag'
 import { loadAgentAvatar } from '@/composables/useAgentAvatars'
 import { avatarMotionEnabled } from '@/composables/useAvatarMotion'
+import type { AgentStatus } from '@/types/agents'
+import { avatarSceneAssetId, resolveAvatarScene } from '@/utils/avatarScene'
 
-const props = withDefaults(defineProps<{ agentId: number; name?: string; toneClass?: string }>(), {
+const props = withDefaults(defineProps<{
+  agentId: number
+  name?: string
+  toneClass?: string
+  agentStatus?: AgentStatus | null
+  agentStep?: string | null
+  agentProgress?: number | null
+}>(), {
   name: '',
   toneClass: '',
+  agentStatus: null,
+  agentStep: null,
+  agentProgress: null,
 })
 
 const avatar = ref<AvatarState | null>(null)
@@ -46,8 +58,10 @@ const previewAsset = computed(
     avatar.value?.assets.find((a) => (a.id === 'portrait.base' || a.id === 'status.idle') && a.preview_path) ??
     avatar.value?.assets.find((a) => a.preview_path),
 )
+const scene = computed(() => resolveAvatarScene(props.agentStatus, props.agentStep, props.agentProgress))
 const videoAsset = computed(
   () =>
+    avatar.value?.assets.find((a) => a.id === avatarSceneAssetId(scene.value) && a.video_path) ??
     avatar.value?.assets.find((a) => a.id === 'status.idle' && a.video_path) ??
     avatar.value?.assets.find((a) => a.video_path),
 )
@@ -90,6 +104,7 @@ async function load(): Promise<void> {
 
 watch(() => props.agentId, load, { immediate: true })
 watch(avatarMotionEnabled, refreshMedia)
+watch(scene, () => { if (avatar.value) void refreshMedia() })
 onBeforeUnmount(() => {
   requestSeq += 1
   mediaSeq += 1

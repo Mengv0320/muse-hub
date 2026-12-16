@@ -42,6 +42,9 @@
         :identity="bundle.identity"
         :avatar="bundle.avatar"
         :busy="loading"
+        :agent-status="agentStatus"
+        :agent-step="agentStep"
+        :agent-progress="agentProgress"
         @toast="showToast"
       />
 
@@ -141,11 +144,12 @@ import {
   type NativeProfileBundle,
   type ThemeOption,
 } from '@/api/voiceAvatarDiag'
+import type { AgentStatus } from '@/types/agents'
 import AvatarIdentityCard from '@/components/agents/AvatarIdentityCard.vue'
 import ChannelsStatusMatrix from '@/components/agents/ChannelsStatusMatrix.vue'
 import DiagnosticsBundleButtons from '@/components/agents/DiagnosticsBundleButtons.vue'
 
-const props = defineProps<{ agentId: number }>()
+const props = defineProps<{ agentId: number; agentStatus?: AgentStatus | null; agentStep?: string | null; agentProgress?: number | null }>()
 
 const bundle = ref<NativeProfileBundle | null>(null)
 const loading = ref(false)

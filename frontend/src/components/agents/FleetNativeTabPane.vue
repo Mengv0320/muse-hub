@@ -82,7 +82,7 @@ watch(() => props.agent.id, () => {
 
     <MuseExtensionsPanel :agent="agent" @toast="paneToast" />
 
-    <AgentNativeProfilePane :agent-id="agent.id" />
+    <AgentNativeProfilePane :agent-id="agent.id" :agent-status="agent.status" :agent-step="agent.current_step" :agent-progress="agent.progress" />
 
     <CloudSessionsModal :open="cloudOpen" :agent="agent" @close="cloudOpen = false" @toast="paneToast" />
     <SpaceRunnerModal :open="runnerOpen" :agent="agent" @close="runnerOpen = false" @toast="paneToast" />

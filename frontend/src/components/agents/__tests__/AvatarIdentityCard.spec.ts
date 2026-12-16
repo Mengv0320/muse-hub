@@ -66,4 +66,21 @@ describe('AvatarIdentityCard main avatar', () => {
     expect(wrapper.find('[data-testid="avatar-main-preview"]').exists()).toBe(false)
     expect(play).toHaveBeenCalled()
   })
+
+  it('switches the header video to the making_something scene', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+    avatarThumbnail.mockResolvedValue(new Blob(['x'], { type: 'image/png' }))
+    avatarVideo.mockResolvedValue(new Blob(['v'], { type: 'video/mp4' }))
+    const makingAvatar = {
+      ...avatar,
+      assets: [
+        { ...avatar.assets[1], id: 'status.making_something', video_path: 'assets/avatar/making.mp4' },
+      ],
+    }
+    const wrapper = mount(AvatarIdentityCard, {
+      props: { agentId: 1, identity, avatar: makingAvatar, agentStatus: 'working', agentStep: '正在生成图片/视频中...' },
+    })
+    await flushPromises()
+    expect(avatarVideo).toHaveBeenCalledWith(1, 'assets/avatar/making.mp4')
+  })
 })

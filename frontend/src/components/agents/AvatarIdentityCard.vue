@@ -130,7 +130,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { Square, Volume2 } from 'lucide-vue-next'
+import type { AgentStatus } from '@/types/agents'
 import { avatarMotionEnabled } from '@/composables/useAvatarMotion'
+import { avatarSceneAssetId, resolveAvatarScene } from '@/utils/avatarScene'
 import {
   avatarThumbnail,
   avatarVideo,
@@ -145,8 +147,8 @@ import {
 } from '@/api/voiceAvatarDiag'
 
 const props = withDefaults(
-  defineProps<{ agentId: number; identity: NativeIdentity; avatar: AvatarState; busy?: boolean }>(),
-  { busy: false },
+  defineProps<{ agentId: number; identity: NativeIdentity; avatar: AvatarState; busy?: boolean; agentStatus?: AgentStatus | null; agentStep?: string | null; agentProgress?: number | null }>(),
+  { busy: false, agentStatus: null, agentStep: null, agentProgress: null },
 )
 const emit = defineEmits<{ (e: 'toast', message: string): void }>()
 
@@ -156,6 +158,7 @@ const previews = ref<Map<string, string>>(new Map())
 const mainVideoUrl = ref('')
 const videoEl = ref<HTMLVideoElement | null>(null)
 let videoRequest = 0
+const avatarScene = computed(() => resolveAvatarScene(props.agentStatus, props.agentStep, props.agentProgress))
 const mainPreviewUrl = computed(() => {
   const preferred = props.avatar.assets.find(
     (asset) => (asset.id === 'portrait.base' || asset.id === 'status.idle') && previews.value.has(asset.id),
@@ -190,6 +193,7 @@ async function loadMainVideo(): Promise<void> {
   clearMainVideo()
   if (!avatarMotionEnabled.value) return
   const asset =
+    props.avatar.assets.find((item) => item.id === avatarSceneAssetId(avatarScene.value) && item.video_path) ??
     props.avatar.assets.find((item) => item.id === 'status.idle' && item.video_path) ??
     props.avatar.assets.find((item) => item.video_path)
   if (!asset?.video_path) return
@@ -266,6 +270,7 @@ watch(
   loadMainVideo,
   { immediate: true },
 )
+watch(avatarScene, () => void loadMainVideo())
 watch(avatarMotionEnabled, (enabled) => {
   if (enabled) void loadMainVideo()
   else clearMainVideo()

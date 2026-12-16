@@ -66,4 +66,23 @@ describe('AgentAvatar', () => {
     expect(wrapper.text()).toContain('MU')
     wrapper.unmount()
   })
+
+  it('plays the making_something scene video while generating an image', async () => {
+    nativeProfile.mockResolvedValue({
+      avatar: {
+        ...avatar,
+        assets: [
+          avatar.assets[0],
+          { id: 'status.making_something', name: 'making', kind: '', selected: false, preview_path: '', video_path: 'assets/avatar/making.mp4' },
+        ],
+      },
+    })
+    avatarVideo.mockResolvedValue(new Blob(['v'], { type: 'video/mp4' }))
+    const wrapper = mount(AgentAvatar, {
+      props: { agentId: 1, name: 'Muse', agentStatus: 'working', agentStep: '正在生成图片/视频中...', agentProgress: 30 },
+    })
+    await flushPromises()
+    expect(avatarVideo).toHaveBeenCalledWith(1, 'assets/avatar/making.mp4')
+    wrapper.unmount()
+  })
 })

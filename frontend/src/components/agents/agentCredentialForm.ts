@@ -1,11 +1,12 @@
+import { t as i18nText } from '@/i18n'
 import { computed, type Ref } from 'vue'
 
-/** 去掉 Cookie 粘贴时混入的换行/制表符与首尾空白。 */
+/** Strip newlines/tabs and surrounding whitespace picked up when pasting a Cookie. */
 export function cleanCookie(raw: string): string {
   return raw.replace(/[\r\n\t]+/g, '').replace(/\s{2,}/g, ' ').trim()
 }
 
-/** 只接受 http(s):// 或 socks5:// 的绝对地址；空串视为未填写（合法）。 */
+/** Accept only absolute http(s):// or socks5:// URLs; an empty string means not set (valid). */
 export function isValidProxyUrl(raw: string): boolean {
   const value = raw.trim()
   if (!value) return true
@@ -27,7 +28,7 @@ export function useAgentCredentialForm(cookie: Ref<string>, proxy: Ref<string>) 
   const proxyError = computed(() => {
     const raw = proxy.value.trim()
     if (!raw) return ''
-    return isValidProxyUrl(raw) ? '' : '代理地址格式不正确：需以 http:// 或 https:// 开头（如 http://127.0.0.1:7897）'
+    return isValidProxyUrl(raw) ? '' : i18nText("agents.0868")
   })
   return { onCookiePaste, proxyError }
 }

@@ -1,3 +1,4 @@
+import { t as i18nText } from '@/i18n'
 import { computed, ref } from 'vue'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
@@ -33,7 +34,7 @@ export function cycleTheme(): void {
 }
 
 export function themeLabel(mode: ThemeMode): string {
-  return mode === 'light' ? '浅色' : mode === 'dark' ? '深色' : '跟随系统'
+  return mode === 'light' ? i18nText("common.0036") : mode === 'dark' ? i18nText("common.0037") : i18nText("common.0038")
 }
 
 function watchSystem(): void {

@@ -22,20 +22,20 @@ const missingLabels = computed(() => coverage.value.missing.map((tag) => roleMet
       <div class="min-w-0 flex-1">
         <h3 class="text-[15px] font-semibold text-[#111113] truncate">{{ book.name }}</h3>
         <div class="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#8A8A93]">
-          <span>{{ book.builtin ? '内置' : '自定义' }}</span>
-          <span>· {{ book.steps.length }} 步</span>
-          <span v-if="humanSteps">· {{ humanSteps }} 处人工验收</span>
-          <span v-if="coverage.ready" class="text-emerald-700" data-testid="playbook-ready">· 角色齐备</span>
-          <span v-else class="text-amber-700" data-testid="playbook-missing">· 缺 {{ missingLabels || '可派成员' }}</span>
+          <span>{{ book.builtin ? $t('roles.0128') : $t('roles.0129') }}</span>
+          <span>· {{ book.steps.length }}{{ $t('tasks.0066') }}</span>
+          <span v-if="humanSteps">· {{ humanSteps }}{{ $t('roles.0130') }}</span>
+          <span v-if="coverage.ready" class="text-emerald-700" data-testid="playbook-ready">{{ $t('roles.0131') }}</span>
+          <span v-else class="text-amber-700" data-testid="playbook-missing">{{ $t('roles.0132') }}{{ missingLabels || $t('roles.0133') }}</span>
         </div>
       </div>
-      <button v-if="!book.builtin" type="button" title="删除剧本" aria-label="删除剧本" class="w-10 h-10 sm:w-8 sm:h-8 -mr-1.5 rounded-lg pressable text-[#8A8A93] hover:text-red-600 hover:bg-[#FFF1F0] flex items-center justify-center shrink-0" @click="emit('remove')">
+      <button v-if="!book.builtin" type="button" :title="$t('common.4334')" :aria-label="$t('common.4334')" class="w-10 h-10 sm:w-8 sm:h-8 -mr-1.5 rounded-lg pressable text-[#8A8A93] hover:text-red-600 hover:bg-[#FFF1F0] flex items-center justify-center shrink-0" @click="emit('remove')">
         <Trash2 class="w-3.5 h-3.5" />
       </button>
     </header>
 
     <div class="px-4 pt-2.5 pb-4 space-y-3 text-xs flex-1">
-      <p class="text-[#52525B] leading-relaxed">{{ book.description || '未填写说明' }}</p>
+      <p class="text-[#52525B] leading-relaxed">{{ book.description || $t('roles.0134') }}</p>
       <ol class="space-y-2">
         <li v-for="(step, index) in book.steps" :key="index" class="relative flex gap-2.5">
           <span v-if="index < book.steps.length - 1" class="absolute left-[11px] top-6 bottom-[-10px] w-px bg-[#EAEAEF]" />
@@ -45,9 +45,9 @@ const missingLabels = computed(() => coverage.value.missing.map((tag) => roleMet
           <div class="min-w-0 flex-1 pt-0.5">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="text-[12px] font-medium text-[#111113] truncate">{{ step.title }}</span>
-              <span v-if="step.review_mode === 'human'" class="inline-flex items-center gap-0.5 px-1.5 py-px rounded-md bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300 text-[10px] shrink-0"><UserCheck class="w-3 h-3" />人工验收</span>
+              <span v-if="step.review_mode === 'human'" class="inline-flex items-center gap-0.5 px-1.5 py-px rounded-md bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300 text-[10px] shrink-0"><UserCheck class="w-3 h-3" />{{ $t('roles.0135') }}</span>
             </div>
-            <p class="text-[10px] text-[#8A8A93] truncate">{{ step.required_tags.length ? step.required_tags.map((t) => roleMeta(t).label).join(' / ') : '任意成员可领取' }}</p>
+            <p class="text-[10px] text-[#8A8A93] truncate">{{ step.required_tags.length ? step.required_tags.map((t) => roleMeta(t).label).join(' / ') : $t('roles.0136') }}</p>
           </div>
         </li>
       </ol>
@@ -55,8 +55,7 @@ const missingLabels = computed(() => coverage.value.missing.map((tag) => roleMet
 
     <footer class="px-4 py-3 border-t border-[#EAEAEF] bg-white">
       <button type="button" class="w-full h-11 sm:h-10 rounded-xl bg-[#18181B] pressable hover:bg-[#27272A] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5" @click="emit('launch')">
-        <Play class="w-3.5 h-3.5" />启动剧本
-      </button>
+        <Play class="w-3.5 h-3.5" />{{ $t('roles.0137') }}</button>
     </footer>
   </article>
 </template>

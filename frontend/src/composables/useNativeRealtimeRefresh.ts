@@ -137,7 +137,7 @@ export function useNativeRealtimeRefresh(
   onBeforeUnmount(detach)
 }
 
-/** 测试辅助：清空全局订阅表。 */
+/** Test helper: clear the global subscriber registry. */
 export function __resetRealtimeRegistry(): void {
   for (const [agentId, entry] of [...agents.entries()]) closeEntry(agentId, entry)
 }

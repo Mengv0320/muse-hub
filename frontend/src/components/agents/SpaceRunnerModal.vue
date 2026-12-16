@@ -1,5 +1,6 @@
 <!-- 挂载点：AgentDirectoryView / FleetControlDrawer 内「站内 Space」入口；props: { open: boolean; agent: AgentOut | null; slug?: string }；emits: (close), (toast: { text, tone }) -->
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, ref, watch } from 'vue'
 import { Box, Bug, ClipboardCopy, Loader2, MessageSquare, RefreshCw, Send, X } from 'lucide-vue-next'
 import { ApiError } from '@/api/client'
@@ -60,7 +61,7 @@ async function loadPreview(seq: number, wanted: string): Promise<void> {
     html.value = withSandboxCsp(rendered)
     loadedSlug.value = wanted
   } catch (err) {
-    if (seq === loadSeq) previewError.value = err instanceof ApiError ? err.message : 'Space 预览载入失败'
+    if (seq === loadSeq) previewError.value = err instanceof ApiError ? err.message : i18nText("agents.0800")
   }
 }
 
@@ -74,7 +75,7 @@ async function loadNote(seq: number, wanted: string): Promise<void> {
   } catch (err) {
     if (seq !== loadSeq) return
     noteSlug.value = ''
-    noteError.value = err instanceof ApiError ? err.message : '旁注载入失败，可重试'
+    noteError.value = err instanceof ApiError ? err.message : i18nText("agents.0801")
   }
 }
 
@@ -109,7 +110,7 @@ async function loadDebug(): Promise<void> {
     debug.value = result
   } catch (err) {
     if (seq !== loadSeq) return
-    emit('toast', { text: err instanceof ApiError ? err.message : '调试信息读取失败', tone: 'error' })
+    emit('toast', { text: err instanceof ApiError ? err.message : i18nText("agents.0802"), tone: 'error' })
   }
 }
 
@@ -123,10 +124,10 @@ async function saveChat(): Promise<void> {
   try {
     await spacesIdeasApi.saveSideChat(agentId.value, targetSlug, { note: chatText.value })
     if (seq !== loadSeq || token !== saveToken) return
-    emit('toast', { text: `旁注已保存到 ${targetSlug}`, tone: 'success' })
+    emit('toast', { text: i18nText("agents.0803", { 0: targetSlug }), tone: 'success' })
   } catch (err) {
     if (seq === loadSeq && token === saveToken) {
-      noteError.value = err instanceof ApiError ? err.message : '旁注保存失败'
+      noteError.value = err instanceof ApiError ? err.message : i18nText("agents.0804")
     }
   } finally {
     if (token === saveToken) savingChat.value = false
@@ -139,9 +140,9 @@ function switchTab(next: Tab): void {
 async function copyDebug(): Promise<void> {
   try {
     await navigator.clipboard.writeText(JSON.stringify(debug.value ?? {}, null, 2))
-    emit('toast', { text: '调试日志已复制', tone: 'success' })
+    emit('toast', { text: i18nText("agents.0805"), tone: 'success' })
   } catch {
-    emit('toast', { text: '复制失败，请手动选择日志文本', tone: 'error' })
+    emit('toast', { text: i18nText("agents.0806"), tone: 'error' })
   }
 }
 
@@ -186,7 +187,7 @@ watch(
 <template>
   <div
     v-if="open"
-    ref="dialogRoot" role="dialog" aria-modal="true" aria-label="站内 Space 沙盒"
+    ref="dialogRoot" role="dialog" aria-modal="true" :aria-label="$t('agents.0807')"
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-0 backdrop-blur-[2px] animate-fade sm:p-4"
     @click.self="!savingChat && emit('close')"
   >
@@ -199,17 +200,16 @@ watch(
             <Box class="h-4 w-4" />
           </div>
           <div class="min-w-0">
-            <h2 class="text-[14px] font-semibold text-[#111113] dark:text-[#E4E4E7]">站内 Space 沙盒</h2>
+            <h2 class="text-[14px] font-semibold text-[#111113] dark:text-[#E4E4E7]">{{ $t('agents.0807') }}</h2>
             <p class="truncate text-[11px] text-[#8A8A93] dark:text-[#8A8A93]">
-              {{ agent?.display_name || '未选择 Muse' }} · 脚本沙箱渲染，无同源权限
-            </p>
+              {{ agent?.display_name || $t('agents.0808') }}{{ $t('agents.0809') }}</p>
           </div>
         </div>
         <button
-          title="关闭"
+          :title="$t('vm.0037')"
           class="pressable flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F4F4F5] text-[#52525B] hover:bg-[#E4E4E7] dark:bg-[#2A2A31] dark:text-[#D4D4D8] dark:hover:bg-[#2A2A31]"
           @click="emit('close')"
-         aria-label="关闭">
+         :aria-label="$t('vm.0037')">
           <X class="h-4 w-4" />
         </button>
       </div>
@@ -217,7 +217,7 @@ watch(
       <div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-[#EAEAEF] bg-[#FAFAFB] px-4 py-2.5 dark:border-[#2A2A31] dark:bg-[#1F1F23]">
         <input
           v-model="slug"
-          placeholder="Space slug，例如 notion-weekly"
+          :placeholder="$t('agents.0888')"
           class="min-h-[40px] w-full min-w-0 flex-1 rounded-lg border border-[#EAEAEF] px-3 text-[16px] text-[#111113] outline-none focus:border-[#18181B] sm:w-auto sm:text-xs dark:border-[#2A2A31] dark:bg-[#17171A] dark:text-[#E4E4E7]"
           @keyup.enter="load"
         />
@@ -227,13 +227,11 @@ watch(
           @click="load"
         >
           <Loader2 v-if="loading" class="h-3.5 w-3.5 animate-spin" />
-          <RefreshCw v-else class="h-3.5 w-3.5" />
-          载入
-        </button>
+          <RefreshCw v-else class="h-3.5 w-3.5" />{{ $t('agents.0810') }}</button>
         <div class="ml-auto flex items-center gap-1 text-xs">
-          <button class="pressable flex min-h-[40px] items-center gap-1 rounded-lg px-2.5 font-medium" :class="tab === 'preview' ? 'bg-[#F4F4F6] text-[#18181B] dark:bg-[#2A2A31] dark:text-[#D4D4D8]' : 'text-[#52525B] hover:bg-[#F4F4F5] dark:text-[#8A8A93] dark:hover:bg-[#2A2A31]'" @click="switchTab('preview')"><Box class="h-3.5 w-3.5" />预览</button>
-          <button class="pressable flex min-h-[40px] items-center gap-1 rounded-lg px-2.5 font-medium" :class="tab === 'debug' ? 'bg-[#F4F4F6] text-[#18181B] dark:bg-[#2A2A31] dark:text-[#D4D4D8]' : 'text-[#52525B] hover:bg-[#F4F4F5] dark:text-[#8A8A93] dark:hover:bg-[#2A2A31]'" @click="switchTab('debug')"><Bug class="h-3.5 w-3.5" />调试</button>
-          <button class="pressable flex min-h-[40px] items-center gap-1 rounded-lg px-2.5 font-medium" :class="tab === 'chat' ? 'bg-[#F4F4F6] text-[#18181B] dark:bg-[#2A2A31] dark:text-[#D4D4D8]' : 'text-[#52525B] hover:bg-[#F4F4F5] dark:text-[#8A8A93] dark:hover:bg-[#2A2A31]'" @click="switchTab('chat')"><MessageSquare class="h-3.5 w-3.5" />旁注</button>
+          <button class="pressable flex min-h-[40px] items-center gap-1 rounded-lg px-2.5 font-medium" :class="tab === 'preview' ? 'bg-[#F4F4F6] text-[#18181B] dark:bg-[#2A2A31] dark:text-[#D4D4D8]' : 'text-[#52525B] hover:bg-[#F4F4F5] dark:text-[#8A8A93] dark:hover:bg-[#2A2A31]'" @click="switchTab('preview')"><Box class="h-3.5 w-3.5" />{{ $t('agents.0528') }}</button>
+          <button class="pressable flex min-h-[40px] items-center gap-1 rounded-lg px-2.5 font-medium" :class="tab === 'debug' ? 'bg-[#F4F4F6] text-[#18181B] dark:bg-[#2A2A31] dark:text-[#D4D4D8]' : 'text-[#52525B] hover:bg-[#F4F4F5] dark:text-[#8A8A93] dark:hover:bg-[#2A2A31]'" @click="switchTab('debug')"><Bug class="h-3.5 w-3.5" />{{ $t('agents.0811') }}</button>
+          <button class="pressable flex min-h-[40px] items-center gap-1 rounded-lg px-2.5 font-medium" :class="tab === 'chat' ? 'bg-[#F4F4F6] text-[#18181B] dark:bg-[#2A2A31] dark:text-[#D4D4D8]' : 'text-[#52525B] hover:bg-[#F4F4F5] dark:text-[#8A8A93] dark:hover:bg-[#2A2A31]'" @click="switchTab('chat')"><MessageSquare class="h-3.5 w-3.5" />{{ $t('agents.0812') }}</button>
         </div>
       </div>
 
@@ -245,39 +243,39 @@ watch(
             :srcdoc="html"
             sandbox="allow-scripts allow-forms"
             referrerpolicy="no-referrer"
-            title="Space 预览"
+            :title="$t('agents.0889')"
             class="min-h-0 w-full flex-1 border-0 bg-white dark:bg-[#17171A]"
           />
           <div v-else class="flex flex-1 items-center justify-center px-4 text-center text-xs text-[#8A8A93] dark:text-[#8A8A93]">
-            {{ loading ? '正在渲染 Space…' : '输入 slug 后载入预览' }}
+            {{ loading ? $t('agents.0813') : $t('agents.0814') }}
           </div>
         </div>
         <div v-else-if="tab === 'debug'" class="h-full space-y-3 overflow-y-auto p-3 text-[11px]">
-          <div class="flex justify-end"><button type="button" class="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[#EAEAEF] bg-white px-2.5 text-[11px] text-[#52525B] hover:bg-[#F4F4F6] dark:border-[#2A2A31] dark:bg-[#17171A] dark:text-[#D4D4D8]" @click="copyDebug"><ClipboardCopy class="h-3 w-3" />一键复制调试日志</button></div>
+          <div class="flex justify-end"><button type="button" class="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[#EAEAEF] bg-white px-2.5 text-[11px] text-[#52525B] hover:bg-[#F4F4F6] dark:border-[#2A2A31] dark:bg-[#17171A] dark:text-[#D4D4D8]" @click="copyDebug"><ClipboardCopy class="h-3 w-3" />{{ $t('agents.0815') }}</button></div>
           <section>
-            <h3 class="mb-1 font-semibold text-[#111113] dark:text-[#E4E4E7]">渲染摘要</h3>
+            <h3 class="mb-1 font-semibold text-[#111113] dark:text-[#E4E4E7]">{{ $t('agents.0816') }}</h3>
             <pre class="max-h-40 overflow-auto rounded-lg bg-white p-2 text-[#52525B] dark:bg-[#17171A] dark:text-[#D4D4D8]">{{ JSON.stringify(debug?.summary ?? {}, null, 2) }}</pre>
           </section>
           <section>
-            <h3 class="mb-1 font-semibold text-[#111113] dark:text-[#E4E4E7]">控制台日志</h3>
+            <h3 class="mb-1 font-semibold text-[#111113] dark:text-[#E4E4E7]">{{ $t('agents.0817') }}</h3>
             <pre class="max-h-40 overflow-auto rounded-lg bg-white p-2 text-[#52525B] dark:bg-[#17171A] dark:text-[#D4D4D8]">{{ JSON.stringify(debug?.log ?? {}, null, 2) }}</pre>
           </section>
           <section>
-            <h3 class="mb-1 font-semibold text-[#111113] dark:text-[#E4E4E7]">调用流水</h3>
-            <p v-if="!debug?.invocations?.length" class="text-[#8A8A93] dark:text-[#8A8A93]">暂无调用</p>
+            <h3 class="mb-1 font-semibold text-[#111113] dark:text-[#E4E4E7]">{{ $t('agents.0818') }}</h3>
+            <p v-if="!debug?.invocations?.length" class="text-[#8A8A93] dark:text-[#8A8A93]">{{ $t('agents.0819') }}</p>
             <pre v-else class="max-h-60 overflow-auto rounded-lg bg-white p-2 text-[#52525B] dark:bg-[#17171A] dark:text-[#D4D4D8]">{{ JSON.stringify(debug.invocations, null, 2) }}</pre>
           </section>
         </div>
         <div v-else class="flex h-full flex-col gap-2 p-3">
-          <p v-if="isLoaded" class="truncate text-[11px] text-[#18181B] dark:text-[#D4D4D8]">已载入：{{ loadedSlug }}</p>
-          <p v-else class="text-[11px] text-[#8A8A93] dark:text-[#8A8A93]">先载入 Space 才能读写旁注</p>
-          <p v-if="isLoaded && !noteReady && !noteError" class="text-[11px] text-[#8A8A93] dark:text-[#8A8A93]">旁注尚未载入，可点「载入」重试</p>
+          <p v-if="isLoaded" class="truncate text-[11px] text-[#18181B] dark:text-[#D4D4D8]">{{ $t('agents.0820') }}{{ loadedSlug }}</p>
+          <p v-else class="text-[11px] text-[#8A8A93] dark:text-[#8A8A93]">{{ $t('agents.0821') }}</p>
+          <p v-if="isLoaded && !noteReady && !noteError" class="text-[11px] text-[#8A8A93] dark:text-[#8A8A93]">{{ $t('agents.0822') }}</p>
           <p v-if="noteError" class="text-[11px] text-[#B42318]">{{ noteError }}</p>
           <textarea
             v-model="chatText"
             rows="8"
             :disabled="!isLoaded || !noteReady"
-            placeholder="记录这个 Space 的旁注，仅保存到 Muse 侧聊"
+            :placeholder="$t('agents.0890')"
             class="min-h-[160px] w-full flex-1 resize-none rounded-lg border border-[#EAEAEF] p-3 text-[16px] text-[#111113] outline-none focus:border-[#18181B] disabled:bg-[#F4F4F5] sm:text-xs dark:border-[#2A2A31] dark:bg-[#17171A] dark:text-[#E4E4E7] dark:disabled:bg-[#1F1F23]"
           />
           <button
@@ -286,8 +284,7 @@ watch(
             @click="saveChat"
           >
             <Loader2 v-if="savingChat" class="h-3.5 w-3.5 animate-spin" />
-            <Send v-else class="h-3.5 w-3.5" />保存旁注
-          </button>
+            <Send v-else class="h-3.5 w-3.5" />{{ $t('agents.0823') }}</button>
         </div>
       </div>
     </div>

@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { AlertTriangle, ChevronRight, ShieldAlert } from 'lucide-vue-next'
 import type { OverviewAlertKind, OverviewAlertOut } from '@/types/muse'
 
@@ -9,17 +10,17 @@ const emit = defineEmits<{
 }>()
 
 const actionLabel: Record<OverviewAlertKind, string> = {
-  auth_expired: '云端重登',
-  stalled: '看 VM 接管',
-  job_error: '前往频道',
-  low_quota: '看额度',
+  auth_expired: i18nText("tasks.0015"),
+  stalled: i18nText("chat.0185"),
+  job_error: i18nText("tasks.0016"),
+  low_quota: i18nText("tasks.0017"),
 }
 </script>
 
 <template>
   <section v-if="alerts.length" class="rounded-2xl border border-[#F3DFC1] bg-[#FFFAF3] overflow-hidden">
     <div class="px-4 py-2.5 flex items-center gap-2 text-[12px] font-semibold text-[#92400E] border-b border-[#F7E8D0]">
-      <ShieldAlert class="w-3.5 h-3.5 shrink-0" />需要关注（{{ alerts.length }}）
+      <ShieldAlert class="w-3.5 h-3.5 shrink-0" />{{ $t('tasks.0018') }}{{ alerts.length }}）
     </div>
     <div class="divide-y divide-[#F7E8D0] max-h-[184px] overflow-y-auto feishu-scroll">
       <div v-for="(a, i) in alerts" :key="a.kind + '-' + i" class="px-4 py-2.5 flex items-center gap-2.5">
@@ -29,9 +30,7 @@ const actionLabel: Record<OverviewAlertKind, string> = {
           <div class="text-[11px] text-[#8A8A93] truncate" :title="a.detail">{{ a.detail }}</div>
         </div>
         <div class="shrink-0 flex items-center gap-1.5">
-          <button v-if="a.kind === 'auth_expired'" class="h-7 px-2.5 rounded-lg border border-[#E4E4E8] bg-white text-[11px] text-[#111113] hover:bg-[#F4F4F5] pressable" @click="emit('failover', a)">
-            转移待办
-          </button>
+          <button v-if="a.kind === 'auth_expired'" class="h-7 px-2.5 rounded-lg border border-[#E4E4E8] bg-white text-[11px] text-[#111113] hover:bg-[#F4F4F5] pressable" @click="emit('failover', a)">{{ $t('tasks.0019') }}</button>
           <button class="h-7 px-2.5 rounded-lg bg-[#18181B] text-white text-[11px] font-medium hover:bg-[#27272A] pressable inline-flex items-center gap-0.5" @click="emit('action', { kind: a.kind, alert: a })">
             {{ actionLabel[a.kind] }}<ChevronRight class="w-3 h-3" />
           </button>

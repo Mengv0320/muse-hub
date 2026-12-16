@@ -1,3 +1,4 @@
+import { t as i18nText } from '@/i18n'
 import { ApiError, apiRequest, getStoredToken } from './client'
 
 export type SuggestionDecision = 'accept' | 'dismiss' | 'reject'
@@ -103,7 +104,7 @@ export async function fetchSpaceHtml(agentId: number, slug: string): Promise<str
     headers: { Authorization: `Bearer ${getStoredToken()}` },
     cache: 'no-store',
   })
-  if (!res.ok) throw new ApiError(`Space 渲染失败 (${res.status})`, res.status)
+  if (!res.ok) throw new ApiError(i18nText("settings.0080", { "0": res.status }), res.status)
   return await res.text()
 }
 

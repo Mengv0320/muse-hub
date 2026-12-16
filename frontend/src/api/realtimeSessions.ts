@@ -1,3 +1,4 @@
+import { t as i18nText } from '@/i18n'
 // API 层：Noise 实时推送 / 休眠 VM 唤醒 / 云端会话管理（挂载点：CloudSessionsModal.vue、RealtimeStreamIndicator.vue）
 import { ApiError, apiRequest, getStoredToken } from './client'
 
@@ -86,19 +87,19 @@ export function formatSessionTime(iso: string): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return '—'
   const diff = Date.now() - date.getTime()
-  if (diff < 60_000) return '刚刚'
-  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)} 分钟前`
-  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)} 小时前`
-  if (diff < 7 * 86_400_000) return `${Math.floor(diff / 86_400_000)} 天前`
+  if (diff < 60_000) return i18nText("settings.0067")
+  if (diff < 3_600_000) return i18nText("settings.0068", { "0": Math.floor(diff / 60_000) })
+  if (diff < 86_400_000) return i18nText("settings.0069", { "0": Math.floor(diff / 3_600_000) })
+  if (diff < 7 * 86_400_000) return i18nText("settings.0070", { "0": Math.floor(diff / 86_400_000) })
   return date.toLocaleDateString('zh-CN')
 }
 
 export function channelLabel(session: CloudSession): string {
   const channel = session.channel.toLowerCase()
-  if (session.is_primary || channel === 'primary' || channel === 'main') return '主对话'
+  if (session.is_primary || channel === 'primary' || channel === 'main') return i18nText("settings.0071")
   if (channel.includes('whatsapp')) return 'WhatsApp'
-  if (session.is_thread || channel === 'side_chat' || channel.includes('thread')) return '旁聊线程'
-  return channel ? channel.replace(/_/g, ' ') : '云端会话'
+  if (session.is_thread || channel === 'side_chat' || channel.includes('thread')) return i18nText("settings.0072")
+  return channel ? channel.replace(/_/g, ' ') : i18nText("settings.0073")
 }
 
 export function wakeAgentVm(agentId: number, retryCount = 0): Promise<WakeResult> {
@@ -140,7 +141,7 @@ export function toggleNativeReaction(
   emoji: string,
 ): Promise<NativeReactionResult> {
   if (Array.from(emoji).length > 16) {
-    return Promise.reject(new ApiError('表情不能超过 16 个字符', 400))
+    return Promise.reject(new ApiError(i18nText("settings.0074"), 400))
   }
   return apiRequest<NativeReactionResult>(`/api/agents/${agentId}/native-reactions`, {
     method: 'POST',
@@ -156,7 +157,7 @@ function parseFrames(chunk: string): RealtimeFrame[] {
     try {
       frames.push(JSON.parse(text.slice(5).trim()) as RealtimeFrame)
     } catch {
-      /* 忽略无法解析的心跳/调试帧，保持连接 */
+      /* Ignore unparseable heartbeat/debug frames and keep the connection alive. */
     }
   }
   return frames
@@ -164,8 +165,8 @@ function parseFrames(chunk: string): RealtimeFrame[] {
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message
-  if (error instanceof Error && error.name === 'AbortError') return '实时流已关闭'
-  return '实时流连接中断'
+  if (error instanceof Error && error.name === 'AbortError') return i18nText("settings.0075")
+  return i18nText("settings.0076")
 }
 
 /**
@@ -221,11 +222,11 @@ export function openAgentRealtimeStream(
       cache: 'no-store',
     })
     if (response.status === 429) {
-      throw new ApiError(`实时流并发已满，稍后重试 (${response.status})`, 429)
+      throw new ApiError(i18nText("settings.0077", { "0": response.status }), 429)
     }
-    if (response.status === 401) throw new ApiError('登录状态已过期，请重新登录', 401)
-    if (!response.ok) throw new ApiError(`实时流建立失败 (${response.status})`, response.status)
-    if (!response.body) throw new ApiError('当前浏览器不支持流式响应', 0)
+    if (response.status === 401) throw new ApiError(i18nText("settings.0063"), 401)
+    if (!response.ok) throw new ApiError(i18nText("settings.0078", { "0": response.status }), response.status)
+    if (!response.body) throw new ApiError(i18nText("settings.0079"), 0)
 
     const reader = response.body.getReader()
     const decoder = new TextDecoder()

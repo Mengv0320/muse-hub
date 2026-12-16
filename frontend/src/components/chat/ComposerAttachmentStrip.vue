@@ -24,7 +24,7 @@ function isFailed(index: number): boolean {
   return (props.failedIndexes ?? []).includes(index)
 }
 
-/** 中间截断，保留扩展名，长文件名在 320px 下仍可辨认。 */
+/** Truncate from the middle and keep the extension so long filenames stay readable at 320px. */
 function displayName(name: string): string {
   if (name.length <= 18) return name
   const dot = name.lastIndexOf('.')
@@ -46,22 +46,21 @@ function displayName(name: string): string {
       <img v-if="att.kind === 'image'" :src="mediaSrc(att)" alt="" class="h-8 w-8 rounded object-cover" />
       <Paperclip v-else class="h-3.5 w-3.5 shrink-0 text-[#52525B]" />
       <span class="max-w-[132px] truncate text-[#111113]" :title="att.filename">{{ displayName(att.filename) }}</span>
-      <span v-if="isFailed(idx)" class="shrink-0 text-[11px] font-medium text-[#DC2626]">上传失败</span>
+      <span v-if="isFailed(idx)" class="shrink-0 text-[11px] font-medium text-[#DC2626]">{{ $t('chat.0157') }}</span>
       <button
         v-if="isFailed(idx)"
         type="button"
-        :aria-label="`重试上传 ${att.filename}`"
+        :aria-label="$t('chat.0158', { 0: att.filename })"
         class="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-0.5 text-[11px] text-[#18181B] hover:underline lg:min-h-7 lg:min-w-7"
         @click.stop="emit('retry', idx)"
       >
-        <RotateCcw class="h-3 w-3" />重试
-      </button>
+        <RotateCcw class="h-3 w-3" />{{ $t('agents.0163') }}</button>
       <button
         type="button"
-        :aria-label="`移除 ${att.filename}`"
+        :aria-label="$t('chat.0159', { 0: att.filename })"
         class="grid h-10 w-10 shrink-0 place-items-center text-[#52525B] hover:text-[#DC2626] lg:h-7 lg:w-7"
         @click.stop="emit('remove', idx)"
-       :title="`移除 ${att.filename}`">
+       :title="$t('chat.0159', { 0: att.filename })">
         <X class="h-4 w-4" />
       </button>
     </div>
@@ -69,7 +68,7 @@ function displayName(name: string): string {
       <span class="inline-block h-1.5 w-16 overflow-hidden rounded-full bg-[#EAEAEF]">
         <span class="block h-full rounded-full bg-[#18181B] transition-[width]" :style="{ width: `${Math.min(100, Math.max(0, progress ?? 35))}%` }" />
       </span>
-      <span class="tabular-nums">{{ progress !== undefined ? `上传中 ${progress}%` : '上传中...' }}</span>
+      <span class="tabular-nums">{{ progress !== undefined ? $t('chat.0160', { 0: progress }) : $t('chat.0161') }}</span>
     </span>
   </div>
 </template>

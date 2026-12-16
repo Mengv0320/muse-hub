@@ -18,7 +18,7 @@ const emit = defineEmits<{ (e: 'retry'): void }>()
       :disabled="!!retrying"
       @click="emit('retry')"
     >
-      {{ retrying ? '重试中…' : '单独重试' }}
+      {{ retrying ? $t('agents.0571') : $t('agents.0572') }}
     </button>
   </div>
 </template>

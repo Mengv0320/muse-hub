@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, ref, watch } from 'vue'
 import {
   AlertTriangle, Brain, CheckCircle2, Eye, GitCompare, Loader2, Pencil, RefreshCw, Wrench,
@@ -37,9 +38,9 @@ const diffStats = computed(() => ({
 }))
 
 const modeButtons: Array<{ key: ToolMode; label: string; icon: typeof Pencil }> = [
-  { key: 'edit', label: '编辑', icon: Pencil },
-  { key: 'preview', label: '预览', icon: Eye },
-  { key: 'diff', label: '对比', icon: GitCompare },
+  { key: 'edit', label: i18nText("vm.0066"), icon: Pencil },
+  { key: 'preview', label: i18nText("agents.0528"), icon: Eye },
+  { key: 'diff', label: i18nText("vm.0067"), icon: GitCompare },
 ]
 
 function failText(err: unknown, fallback: string): string {
@@ -89,11 +90,11 @@ async function repairHubctl(): Promise<void> {
     hubctlReady.value = result.health.installed
     hubctlError.value = false
     emit('toast', {
-      text: result.agents_md_updated ? 'hubctl 已重装，AGENTS.md 已补充调用说明' : 'hubctl 已重装完成',
+      text: result.agents_md_updated ? i18nText("vm.0068") : i18nText("vm.0069"),
       tone: 'success',
     })
   } catch (err) {
-    emit('toast', { text: failText(err, 'hubctl 重装失败'), tone: 'error' })
+    emit('toast', { text: failText(err, i18nText("vm.0070")), tone: 'error' })
   } finally {
     repairing.value = false
   }
@@ -107,11 +108,11 @@ async function runMemory(action: 'consolidate' | 'reindex'): Promise<void> {
       ? await fleetMemoryApi.consolidate(props.agent.id)
       : await fleetMemoryApi.reindex(props.agent.id)
     emit('toast', {
-      text: action === 'consolidate' ? `已完成 @${result.handle} 的记忆整理` : `已重建 @${result.handle} 的记忆索引`,
+      text: action === 'consolidate' ? i18nText("vm.0071", { 0: result.handle }) : i18nText("vm.0072", { 0: result.handle }),
       tone: 'success',
     })
   } catch (err) {
-    emit('toast', { text: failText(err, action === 'consolidate' ? '记忆整理失败' : '索引重建失败'), tone: 'error' })
+    emit('toast', { text: failText(err, action === 'consolidate' ? i18nText("vm.0073") : i18nText("vm.0074")), tone: 'error' })
   } finally {
     memoryBusy.value = ''
   }
@@ -146,8 +147,7 @@ watch(() => [props.agent?.id, props.file], () => { void loadBaseline() }, { imme
         @click="runMemory('consolidate')"
       >
         <Loader2 v-if="memoryBusy === 'consolidate'" class="h-3.5 w-3.5 animate-spin" />
-        <Brain v-else class="h-3.5 w-3.5" /> 一键整理记忆
-      </button>
+        <Brain v-else class="h-3.5 w-3.5" />{{ $t('vm.0075') }}</button>
       <button
         type="button"
         class="inline-flex items-center gap-1 rounded-lg border border-[#EAEAEF] px-2 py-1 text-[11px] text-[#111113] hover:border-[#18181B] hover:text-[#18181B] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15 dark:text-[#E4E4E7] dark:hover:border-[#D4D4D8] dark:hover:text-[#D4D4D8]"
@@ -155,8 +155,7 @@ watch(() => [props.agent?.id, props.file], () => { void loadBaseline() }, { imme
         @click="runMemory('reindex')"
       >
         <Loader2 v-if="memoryBusy === 'reindex'" class="h-3.5 w-3.5 animate-spin" />
-        <RefreshCw v-else class="h-3.5 w-3.5" /> 重建索引
-      </button>
+        <RefreshCw v-else class="h-3.5 w-3.5" />{{ $t('vm.0076') }}</button>
       <button
         type="button"
         class="inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] disabled:opacity-50"
@@ -165,7 +164,7 @@ watch(() => [props.agent?.id, props.file], () => { void loadBaseline() }, { imme
           : hubctlError
             ? 'border-[#B42318]/40 bg-[#FEF2F2] text-[#B42318] dark:border-[#B42318]/30 dark:bg-[#B42318]/15 dark:text-[#FCA5A5]'
             : 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309] dark:border-[#B45309]/30 dark:bg-[#B45309]/15 dark:text-[#B45309]'"
-        :title="hubctlReady ? 'hubctl 已就绪，点击可重装' : 'hubctl 不可用，点击一键修复'"
+        :title="hubctlReady ? $t('vm.0081') : $t('vm.0082')"
         :disabled="!agent || repairing"
         @click="repairHubctl"
       >
@@ -173,14 +172,12 @@ watch(() => [props.agent?.id, props.file], () => { void loadBaseline() }, { imme
         <CheckCircle2 v-else-if="hubctlReady" class="h-3.5 w-3.5" />
         <AlertTriangle v-else-if="hubctlError" class="h-3.5 w-3.5" />
         <Wrench v-else class="h-3.5 w-3.5" />
-        {{ hubctlChecking ? '检测中' : repairing ? '修复中' : hubctlReady ? 'hubctl 已就绪' : 'hubctl 未就绪 · 修复' }}
+        {{ hubctlChecking ? $t('vm.0077') : repairing ? $t('vm.0078') : hubctlReady ? $t('vm.0079') : $t('vm.0080') }}
       </button>
     </div>
 
     <div v-if="mode !== 'edit'" class="border-t border-[#EAEAEF] px-3 py-2 dark:border-white/10">
-      <div v-if="!draftText.trim()" class="py-6 text-center text-[12px] text-[#8A8A93] dark:text-[#8A8A93]">
-        暂无可预览内容
-      </div>
+      <div v-if="!draftText.trim()" class="py-6 text-center text-[12px] text-[#8A8A93] dark:text-[#8A8A93]">{{ $t('vm.0083') }}</div>
       <div
         v-else-if="mode === 'preview'"
         class="vm-md max-h-[240px] overflow-y-auto text-[13px] leading-relaxed text-[#111113] dark:text-[#E4E4E7]"
@@ -206,7 +203,7 @@ watch(() => [props.agent?.id, props.file], () => { void loadBaseline() }, { imme
       <div v-if="mode === 'diff'" class="mt-1 flex gap-3 text-[11px] text-[#8A8A93] dark:text-[#8A8A93]">
         <span class="text-[#166534] dark:text-[#86EFAC]">+{{ diffStats.added }}</span>
         <span class="text-[#B42318] dark:text-[#FCA5A5]">-{{ diffStats.removed }}</span>
-        <span>{{ diffLines.length }} 行</span>
+        <span>{{ diffLines.length }}{{ $t('vm.0084') }}</span>
       </div>
     </div>
   </div>

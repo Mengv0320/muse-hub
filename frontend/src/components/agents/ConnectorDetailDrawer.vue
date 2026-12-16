@@ -1,5 +1,6 @@
 <!-- 挂载点：FleetConnectorsTab.vue 连接器详情的侧滑抽屉｜props: agentId, connectorId, connectorName；emits: close -->
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Loader2, RefreshCw, ShieldCheck, Webhook, X } from 'lucide-vue-next'
 import { ApiError } from '@/api/client'
@@ -17,7 +18,7 @@ const supportsMultiple = ref(false)
 const accounts = ref<unknown[]>([])
 let loadSeq = 0
 
-const title = computed(() => props.connectorName || props.connectorId || '连接器详情')
+const title = computed(() => props.connectorName || props.connectorId || i18nText("agents.0330"))
 
 function pretty(value: unknown): string {
   try {
@@ -29,7 +30,7 @@ function pretty(value: unknown): string {
 
 function errorText(err: unknown): string {
   if (err instanceof Error && err.message) return err.message
-  return '加载连接器详情失败'
+  return i18nText("agents.0331")
 }
 
 async function load(): Promise<void> {
@@ -78,51 +79,49 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <p class="truncate text-[11px] text-[#8A8A93]">{{ connectorId }}</p>
       </div>
       <div class="flex shrink-0 items-center gap-1">
-        <button type="button" title="刷新" class="flex h-10 w-10 items-center justify-center rounded-lg text-[#52525B] hover:bg-[#F4F4F5] dark:text-[#A9AEB8] dark:hover:bg-[#1E1F24]" @click="load" aria-label="刷新">
+        <button type="button" :title="$t('agents.0162')" class="flex h-10 w-10 items-center justify-center rounded-lg text-[#52525B] hover:bg-[#F4F4F5] dark:text-[#A9AEB8] dark:hover:bg-[#1E1F24]" @click="load" :aria-label="$t('agents.0162')">
           <RefreshCw class="h-4 w-4" />
         </button>
-        <button type="button" title="关闭" class="flex h-10 w-10 items-center justify-center rounded-lg text-[#52525B] hover:bg-[#F4F4F5] dark:text-[#A9AEB8] dark:hover:bg-[#1E1F24]" @click="emit('close')" aria-label="关闭">
+        <button type="button" :title="$t('vm.0037')" class="flex h-10 w-10 items-center justify-center rounded-lg text-[#52525B] hover:bg-[#F4F4F5] dark:text-[#A9AEB8] dark:hover:bg-[#1E1F24]" @click="emit('close')" :aria-label="$t('vm.0037')">
           <X class="h-4 w-4" />
         </button>
       </div>
     </header>
 
     <div v-if="loading" class="flex items-center gap-2 px-4 py-6 text-[12px] text-[#8A8A93]">
-      <Loader2 class="h-4 w-4 animate-spin" />加载中…
-    </div>
+      <Loader2 class="h-4 w-4 animate-spin" />{{ $t('agents.0332') }}</div>
     <div v-else-if="gate" class="mx-4 mt-4 rounded-lg border border-[#EAEAEF] bg-[#F4F4F5] px-3 py-2 text-[12px] text-[#52525B] dark:border-[#34343C] dark:bg-[#1E1F24]">
-      <p class="font-medium text-[#111113] dark:text-[#EAEAEF]">此连接器需要更高权限</p>
+      <p class="font-medium text-[#111113] dark:text-[#EAEAEF]">{{ $t('agents.0333') }}</p>
       <p class="mt-1">{{ gate }}</p>
     </div>
-    <div v-else-if="error" class="mx-4 mt-4 rounded-lg border border-[#EAEAEF] px-3 py-2 text-[12px] text-[#52525B]">
-      加载失败：{{ error }}
+    <div v-else-if="error" class="mx-4 mt-4 rounded-lg border border-[#EAEAEF] px-3 py-2 text-[12px] text-[#52525B]">{{ $t('agents.0334') }}{{ error }}
     </div>
 
     <div v-else class="flex-1 space-y-5 overflow-y-auto px-4 py-4">
       <section>
         <h3 class="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-[#18181B] dark:text-[#EAEAEF]">
-          <ShieldCheck class="h-3.5 w-3.5" />权限分组（{{ sections.length }}）
+          <ShieldCheck class="h-3.5 w-3.5" />{{ $t('agents.0335') }}{{ sections.length }}）
         </h3>
         <div v-if="sections.length" class="space-y-2">
           <pre v-for="(section, index) in sections" :key="index" class="overflow-x-auto rounded-lg border border-[#EAEAEF] bg-[#FAFAFA] p-2 text-[11px] leading-4 text-[#52525B] dark:border-[#34343C] dark:bg-[#1E1F24]">{{ pretty(section) }}</pre>
         </div>
-        <p v-else class="text-[12px] text-[#8A8A93]">暂无权限分组</p>
+        <p v-else class="text-[12px] text-[#8A8A93]">{{ $t('agents.0336') }}</p>
       </section>
 
       <section>
         <h3 class="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-[#18181B] dark:text-[#EAEAEF]">
-          <Webhook class="h-3.5 w-3.5" />Webhook 来源（{{ sources.length }}）
+          <Webhook class="h-3.5 w-3.5" />{{ $t('agents.0337') }}{{ sources.length }}）
         </h3>
         <ul v-if="sources.length" class="space-y-1 text-[12px] text-[#52525B] dark:text-[#A9AEB8]">
           <li v-for="(source, index) in sources" :key="index" class="truncate rounded border border-[#EAEAEF] px-2 py-1 dark:border-[#34343C]">{{ typeof source === 'string' ? source : pretty(source) }}</li>
         </ul>
-        <p v-else class="text-[12px] text-[#8A8A93]">暂无 Webhook 来源</p>
+        <p v-else class="text-[12px] text-[#8A8A93]">{{ $t('agents.0338') }}</p>
       </section>
 
       <section>
-        <h3 class="mb-2 text-[12px] font-semibold text-[#18181B] dark:text-[#EAEAEF]">账号状态</h3>
-        <p v-if="!supportsMultiple" class="rounded-lg border border-[#EAEAEF] px-3 py-2 text-[12px] text-[#52525B] dark:border-[#34343C] dark:text-[#A9AEB8]">单账号模式</p>
-        <p v-else-if="!accounts.length" class="text-[12px] text-[#8A8A93]">多账号模式，暂无已连接账号</p>
+        <h3 class="mb-2 text-[12px] font-semibold text-[#18181B] dark:text-[#EAEAEF]">{{ $t('agents.0339') }}</h3>
+        <p v-if="!supportsMultiple" class="rounded-lg border border-[#EAEAEF] px-3 py-2 text-[12px] text-[#52525B] dark:border-[#34343C] dark:text-[#A9AEB8]">{{ $t('agents.0340') }}</p>
+        <p v-else-if="!accounts.length" class="text-[12px] text-[#8A8A93]">{{ $t('agents.0341') }}</p>
         <ul v-else class="space-y-1 text-[12px] text-[#52525B] dark:text-[#A9AEB8]">
           <li v-for="(account, index) in accounts" :key="index" class="truncate rounded border border-[#EAEAEF] px-2 py-1 dark:border-[#34343C]">{{ typeof account === 'string' ? account : pretty(account) }}</li>
         </ul>

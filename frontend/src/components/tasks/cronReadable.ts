@@ -1,45 +1,48 @@
+import { t as i18nText } from '@/i18n'
 import type { ScheduledJobOut } from '@/types/tasks'
 
-const WEEKDAY_NAMES = ['日', '一', '二', '三', '四', '五', '六']
+function weekdayNames(): string[] {
+  return [i18nText("tasks.0373"), i18nText("tasks.0374"), i18nText("tasks.0375"), i18nText("tasks.0376"), i18nText("tasks.0377"), i18nText("tasks.0378"), i18nText("tasks.0379")]
+}
 
-/** 常见 5 段 cron → 可读中文；无法识别的表达式保留原样。 */
+/** Convert common five-field cron expressions to readable English; leave unknown expressions unchanged. */
 export function describeCron(expression: string): string {
   const expr = expression.trim()
   const parts = expr.split(/\s+/)
-  if (parts.length !== 5) return expr ? `自定义排期（${expr}）` : '未排期'
+  if (parts.length !== 5) return expr ? i18nText("tasks.0380", { "0": expr }) : i18nText("tasks.0046")
   const [minute, hour, day, month, weekday] = parts
-  if (minute === '*' && hour === '*' && day === '*' && month === '*' && weekday === '*') return '每分钟'
+  if (minute === '*' && hour === '*' && day === '*' && month === '*' && weekday === '*') return i18nText("tasks.0381")
   const step = /^\*\/(\d+)$/.exec(minute)
-  if (step && hour === '*' && day === '*' && month === '*' && weekday === '*') return `每 ${step[1]} 分钟`
+  if (step && hour === '*' && day === '*' && month === '*' && weekday === '*') return i18nText("tasks.0382", { "0": step[1] })
   if (/^\d+$/.test(minute) && hour === '*' && day === '*' && month === '*' && weekday === '*') {
-    return Number(minute) === 0 ? '每小时整点' : `每小时第 ${Number(minute)} 分`
+    return Number(minute) === 0 ? i18nText("tasks.0383") : i18nText("tasks.0384", { "0": Number(minute) })
   }
-  if (!/^\d+$/.test(minute) || !/^\d+$/.test(hour)) return `自定义排期（${expr}）`
+  if (!/^\d+$/.test(minute) || !/^\d+$/.test(hour)) return i18nText("tasks.0380", { "0": expr })
   const time = `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`
-  if (day === '*' && month === '*' && weekday === '*') return `每天 ${time}`
-  if (day === '*' && month === '*' && (weekday === '1-5' || weekday.toUpperCase() === 'MON-FRI')) return `工作日 ${time}`
-  if (day === '*' && month === '*' && /^[0-6]$/.test(weekday)) return `每周${WEEKDAY_NAMES[Number(weekday)]} ${time}`
-  if (/^\d+$/.test(day) && month === '*' && weekday === '*') return `每月 ${Number(day)} 日 ${time}`
-  if (/^\d+$/.test(day) && /^\d+$/.test(month) && weekday === '*') return `每年 ${Number(month)} 月 ${Number(day)} 日 ${time}`
-  return `自定义排期（${expr}）`
+  if (day === '*' && month === '*' && weekday === '*') return i18nText("tasks.0385", { "0": time })
+  if (day === '*' && month === '*' && (weekday === '1-5' || weekday.toUpperCase() === 'MON-FRI')) return i18nText("tasks.0386", { "0": time })
+  if (day === '*' && month === '*' && /^[0-6]$/.test(weekday)) return i18nText("tasks.0387", { "0": weekdayNames()[Number(weekday)], "1": time })
+  if (/^\d+$/.test(day) && month === '*' && weekday === '*') return i18nText("tasks.0388", { "0": Number(day), "1": time })
+  if (/^\d+$/.test(day) && /^\d+$/.test(month) && weekday === '*') return i18nText("tasks.0389", { "0": Number(month), "1": Number(day), "2": time })
+  return i18nText("tasks.0380", { "0": expr })
 }
 
 export function describeInterval(seconds: number | null | undefined): string {
   const value = Math.max(0, Number(seconds) || 0)
-  if (!value) return '自定义间隔'
-  if (value < 60) return `每 ${value} 秒`
-  if (value % 3600 === 0) return `每 ${value / 3600} 小时`
-  if (value % 60 === 0) return `每 ${value / 60} 分钟`
-  return `每 ${value} 秒`
+  if (!value) return i18nText("tasks.0390")
+  if (value < 60) return i18nText("tasks.0391", { "0": value })
+  if (value % 3600 === 0) return i18nText("tasks.0392", { "0": value / 3600 })
+  if (value % 60 === 0) return i18nText("tasks.0382", { "0": value / 60 })
+  return i18nText("tasks.0391", { "0": value })
 }
 
-/** Meta 原生任务的 schedule_key（如 daily@09:00 / runonce@...）→ 可读中文。 */
+/** Convert Meta native task schedule_key (e.g. daily@09:00 / runonce@...) to readable English. */
 export function describeScheduleKey(key: string): string {
   const value = (key || '').trim()
-  if (!value) return '未排期'
+  if (!value) return i18nText("tasks.0046")
   const lower = value.toLowerCase()
-  if (lower.startsWith('runonce')) return '单次'
-  if (lower.startsWith('daily@')) return `每天 ${value.slice(6)}`
+  if (lower.startsWith('runonce')) return i18nText("tasks.0393")
+  if (lower.startsWith('daily@')) return i18nText("tasks.0385", { "0": value.slice(6) })
   if (lower.startsWith('interval@')) return describeInterval(Number(value.slice(9)))
   return value.split(/\s+/).length === 5 ? describeCron(value) : value
 }
@@ -55,7 +58,7 @@ export function formatDateTime(value: string | null | undefined): string {
 export function describeJobSchedule(
   job: Pick<ScheduledJobOut, 'schedule_type' | 'daily_time' | 'interval_seconds' | 'next_run_at'>,
 ): string {
-  if (job.schedule_type === 'daily') return `每天 ${job.daily_time || '--:--'}`
+  if (job.schedule_type === 'daily') return i18nText("tasks.0385", { "0": job.daily_time || '--:--' })
   if (job.schedule_type === 'interval') return describeInterval(job.interval_seconds)
-  return job.next_run_at ? `单次 · 下次 ${formatDateTime(job.next_run_at)}` : '单次'
+  return job.next_run_at ? i18nText("tasks.0394", { "0": formatDateTime(job.next_run_at) }) : i18nText("tasks.0393")
 }

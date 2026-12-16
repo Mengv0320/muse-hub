@@ -22,9 +22,8 @@ const clock = computed(() => {
       <span class="relative inline-flex h-2 w-2 rounded-full bg-[#F54A45]" />
     </span>
     <Mic class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-    <span class="min-w-0 flex-1 truncate">录音中 <span class="tabular-nums">{{ clock }}</span>，停止后自动转写到当前草稿</span>
-    <button type="button" class="flex h-10 shrink-0 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-[#646A73] hover:bg-white/70 dark:text-[#C9CDD4] dark:hover:bg-white/10" aria-label="取消录音" @click="$emit('cancel')">
-      <X class="h-3.5 w-3.5" aria-hidden="true" />取消
-    </button>
+    <span class="min-w-0 flex-1 truncate">{{ $t('chat.0162') }}<span class="tabular-nums">{{ clock }}</span>{{ $t('chat.0163') }}</span>
+    <button type="button" class="flex h-10 shrink-0 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-[#646A73] hover:bg-white/70 dark:text-[#C9CDD4] dark:hover:bg-white/10" :aria-label="$t('common.2039')" @click="$emit('cancel')">
+      <X class="h-3.5 w-3.5" aria-hidden="true" />{{ $t('agents.0048') }}</button>
   </div>
 </template>

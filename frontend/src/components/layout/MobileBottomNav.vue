@@ -25,12 +25,12 @@ const { keyboardOpen } = useVisualViewport()
     class="md:hidden shrink-0 bg-white/95 backdrop-blur-md border-t border-[#EAEAEF] safe-bottom select-none z-20"
     :class="keyboardOpen ? 'hidden' : ''"
     :aria-hidden="keyboardOpen"
-    aria-label="底部主导航"
+    :aria-label="$t('common.3634')"
   >
     <div class="grid grid-cols-5 h-[56px] text-[10px] text-[#8A8A93]">
       <button
         type="button"
-        aria-label="消息"
+        :aria-label="$t('common.0105')"
         :aria-current="activeNav === 'chat' ? 'page' : undefined"
         class="relative flex flex-col items-center justify-center gap-0.5 pressable"
         :class="activeNav === 'chat' ? 'text-[#111113] font-semibold' : ''"
@@ -42,12 +42,12 @@ const { keyboardOpen } = useVisualViewport()
             {{ totalUnread > 99 ? '99+' : totalUnread }}
           </span>
         </div>
-        <span>消息</span>
+        <span>{{ $t('common.10401') }}</span>
       </button>
 
       <button
         type="button"
-        aria-label="总览"
+        :aria-label="$t('layout.0001')"
         :aria-current="activeNav === 'overview' ? 'page' : undefined"
         class="relative flex flex-col items-center justify-center gap-0.5 pressable"
         :class="activeNav === 'overview' ? 'text-[#111113] font-semibold' : ''"
@@ -56,12 +56,12 @@ const { keyboardOpen } = useVisualViewport()
         <div class="relative w-9 h-7 rounded-full flex items-center justify-center transition-colors" :class="activeNav === 'overview' ? 'bg-[#F1F1F3]' : ''">
           <Radar class="w-[18px] h-[18px]" :stroke-width="activeNav === 'overview' ? 2.1 : 1.7" />
         </div>
-        <span>总览</span>
+        <span>{{ $t('layout.0001') }}</span>
       </button>
 
       <button
         type="button"
-        aria-label="军团"
+        :aria-label="$t('layout.0002')"
         :aria-current="activeNav === 'agents' ? 'page' : undefined"
         class="relative flex flex-col items-center justify-center gap-0.5 pressable"
         :class="activeNav === 'agents' ? 'text-[#111113] font-semibold' : ''"
@@ -73,12 +73,12 @@ const { keyboardOpen } = useVisualViewport()
             {{ agentCount }}
           </span>
         </div>
-        <span>军团</span>
+        <span>{{ $t('layout.0002') }}</span>
       </button>
 
       <button
         type="button"
-        aria-label="审批"
+        :aria-label="$t('layout.0003')"
         :aria-current="activeNav === 'approvals' ? 'page' : undefined"
         class="relative flex flex-col items-center justify-center gap-0.5 pressable"
         :class="activeNav === 'approvals' ? 'text-[#111113] font-semibold' : ''"
@@ -90,23 +90,23 @@ const { keyboardOpen } = useVisualViewport()
             {{ pendingCount }}
           </span>
         </div>
-        <span>审批</span>
+        <span>{{ $t('layout.0003') }}</span>
       </button>
 
       <button
         type="button"
         data-more-trigger
-        aria-label="更多"
+        :aria-label="$t('agents.0111')"
         aria-haspopup="dialog"
         class="relative flex flex-col items-center justify-center gap-0.5 text-[#8A8A93] active:bg-[#F1F1F3] pressable"
-        title="更多"
+        :title="$t('agents.0111')"
         @click="$emit('openMore')"
       >
         <div class="relative w-9 h-7 flex items-center justify-center">
           <MoreHorizontal class="w-[18px] h-[18px]" :stroke-width="1.7" />
-          <span v-if="!wsConnected" class="absolute top-1 right-2.5 w-2 h-2 rounded-full bg-[#F59E0B] ring-1 ring-white" title="实时连接已断开" />
+          <span v-if="!wsConnected" class="absolute top-1 right-2.5 w-2 h-2 rounded-full bg-[#F59E0B] ring-1 ring-white" :title="$t('common.3718')" />
         </div>
-        <span>更多</span>
+        <span>{{ $t('agents.0111') }}</span>
       </button>
     </div>
   </nav>

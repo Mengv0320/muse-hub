@@ -26,16 +26,16 @@ const members = computed(() => props.agents.filter((a) => agentRoleTags(a).inclu
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5 min-w-0">
           <h3 class="text-[15px] font-semibold text-[#111113] truncate">{{ preset.label }}</h3>
-          <span v-if="preset.custom" class="px-1.5 py-0.5 rounded-md bg-[#F4F4F5] text-[#52525B] text-[10px] shrink-0">自定义</span>
+          <span v-if="preset.custom" class="px-1.5 py-0.5 rounded-md bg-[#F4F4F5] text-[#52525B] text-[10px] shrink-0">{{ $t('roles.0129') }}</span>
         </div>
         <div class="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#8A8A93]">
           <span class="font-mono">{{ preset.role }}</span>
-          <span v-if="members" class="text-emerald-700 dark:text-emerald-400">· {{ members }} 位成员在用</span>
+          <span v-if="members" class="text-emerald-700 dark:text-emerald-400">· {{ members }}{{ $t('roles.0217') }}</span>
         </div>
       </div>
       <div class="flex items-center shrink-0 -mr-1.5">
-        <button type="button" title="克隆为新模板" aria-label="克隆为新模板" class="w-10 h-10 sm:w-8 sm:h-8 rounded-lg pressable text-[#8A8A93] hover:text-[#111113] hover:bg-[#F4F4F5] flex items-center justify-center" @click="emit('clone')"><Copy class="w-3.5 h-3.5" /></button>
-        <button v-if="preset.custom" type="button" title="删除自定义模板" aria-label="删除自定义模板" class="w-10 h-10 sm:w-8 sm:h-8 rounded-lg pressable text-[#8A8A93] hover:text-red-600 hover:bg-[#FFF1F0] flex items-center justify-center" @click="emit('remove')"><Trash2 class="w-3.5 h-3.5" /></button>
+        <button type="button" :title="$t('common.5713')" :aria-label="$t('common.5713')" class="w-10 h-10 sm:w-8 sm:h-8 rounded-lg pressable text-[#8A8A93] hover:text-[#111113] hover:bg-[#F4F4F5] flex items-center justify-center" @click="emit('clone')"><Copy class="w-3.5 h-3.5" /></button>
+        <button v-if="preset.custom" type="button" :title="$t('common.5819')" :aria-label="$t('common.5819')" class="w-10 h-10 sm:w-8 sm:h-8 rounded-lg pressable text-[#8A8A93] hover:text-red-600 hover:bg-[#FFF1F0] flex items-center justify-center" @click="emit('remove')"><Trash2 class="w-3.5 h-3.5" /></button>
       </div>
     </header>
 
@@ -53,19 +53,19 @@ const members = computed(() => props.agents.filter((a) => agentRoleTags(a).inclu
       </ol>
       <div>
         <button type="button" class="inline-flex items-center gap-1 min-h-10 sm:min-h-0 text-[11px] text-[#52525B] hover:text-[#111113]" @click="expanded = !expanded">
-          <ChevronDown class="w-3.5 h-3.5 transition-transform" :class="{ 'rotate-180': expanded }" />{{ expanded ? '收起完整提示词' : '查看完整提示词' }}
+          <ChevronDown class="w-3.5 h-3.5 transition-transform" :class="{ 'rotate-180': expanded }" />{{ expanded ? $t('roles.0218') : $t('roles.0219') }}
         </button>
         <pre v-if="expanded || !preset.workflow?.length" class="mt-2 max-h-56 overflow-y-auto feishu-scroll whitespace-pre-wrap break-words font-sans text-[11px] text-[#52525B] leading-relaxed bg-[#F7F7F8] p-3 rounded-xl border border-[#EAEAEF]" :class="{ 'line-clamp-4': !expanded }">{{ preset.prompt }}</pre>
       </div>
     </div>
 
     <footer class="px-4 py-3 border-t border-[#EAEAEF] bg-white flex items-center gap-2 text-xs">
-      <select :value="selectedId" aria-label="选择应用到的成员" class="flex-1 min-w-0 h-11 sm:h-10 px-2.5 rounded-xl border border-[#E4E4E8] bg-white text-[#111113] text-[16px] sm:text-xs outline-none focus:border-[#C7C7D1]" @change="emit('select', Number(($event.target as HTMLSelectElement).value))">
-        <option v-if="agents.length === 0" :value="0">暂无成员</option>
+      <select :value="selectedId" :aria-label="$t('common.5926')" class="flex-1 min-w-0 h-11 sm:h-10 px-2.5 rounded-xl border border-[#E4E4E8] bg-white text-[#111113] text-[16px] sm:text-xs outline-none focus:border-[#C7C7D1]" @change="emit('select', Number(($event.target as HTMLSelectElement).value))">
+        <option v-if="agents.length === 0" :value="0">{{ $t('roles.0220') }}</option>
         <option v-for="a in agents" :key="a.id" :value="a.id">{{ a.display_name }} (@{{ a.handle }})</option>
       </select>
       <button type="button" data-testid="apply-preset" :disabled="agents.length === 0 || applying" class="h-11 sm:h-10 px-3 rounded-xl bg-[#18181B] pressable hover:bg-[#27272A] disabled:opacity-50 text-white font-medium shrink-0 inline-flex items-center gap-1 whitespace-nowrap" @click="emit('apply')">
-        <Check class="w-3.5 h-3.5" />{{ applying ? '应用中...' : '应用到成员' }}
+        <Check class="w-3.5 h-3.5" />{{ applying ? $t('roles.0221') : $t('roles.0222') }}
       </button>
     </footer>
   </article>

@@ -1,5 +1,6 @@
 <!-- 挂载点：FleetControlDrawer「原生能力」Tab；props: agent: AgentOut；emits: toast({text,tone}) -->
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { ref, watch } from 'vue'
 import { Box, Cloud, Mic } from 'lucide-vue-next'
 import type { AgentOut } from '@/types/agents'
@@ -25,7 +26,7 @@ function paneToast(payload: { text: string; tone: 'info' | 'success' | 'error' }
 
 function onTranscribed(text: string) {
   transcript.value = text
-  emit('toast', { text: '语音转写完成，可复制到任意输入框', tone: 'success' })
+  emit('toast', { text: i18nText("agents.0580"), tone: 'success' })
 }
 
 watch(() => props.agent.id, () => {
@@ -41,7 +42,7 @@ watch(() => props.agent.id, () => {
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <Mic :size="16" class="text-[#2563EB] dark:text-[#60A5FA]" />
-          <h3 class="text-[13px] font-semibold text-[#111113] dark:text-[#E5E6EB]">语音口述</h3>
+          <h3 class="text-[13px] font-semibold text-[#111113] dark:text-[#E5E6EB]">{{ $t('agents.0581') }}</h3>
         </div>
         <VoiceDictationButton :agent-id="agent.id" @transcribed="onTranscribed" @error="paneToast({ text: $event, tone: 'error' })" />
       </div>
@@ -49,32 +50,28 @@ watch(() => props.agent.id, () => {
         v-model="transcript"
         rows="2"
         readonly
-        placeholder="录音结束后，转写文本会出现在这里"
+        :placeholder="$t('agents.0886')"
         class="mt-2 w-full resize-none rounded-lg border border-[#EAEAEF] bg-[#F7F7F8] px-3 py-2 text-[12px] text-[#111113] outline-none dark:border-[#2A2A31] dark:bg-[#111113] dark:text-[#E5E6EB]"
       />
-      <p class="mt-1 text-[11px] text-[#8A8A93]">录音走 muse 原生 dictation，采样率与体积由后端校验</p>
+      <p class="mt-1 text-[11px] text-[#8A8A93]">{{ $t('agents.0582') }}</p>
     </div>
 
     <div class="rounded-xl border border-[#EAEAEF] bg-white p-4 dark:border-[#2A2A31] dark:bg-[#17181C]">
-      <h3 class="text-[13px] font-semibold text-[#111113] dark:text-[#E5E6EB]">原生入口</h3>
-      <p class="mt-1 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">云端会话支持唤醒与接管；Space 可在站内沙盒里预览并旁聊调试</p>
+      <h3 class="text-[13px] font-semibold text-[#111113] dark:text-[#E5E6EB]">{{ $t('agents.0583') }}</h3>
+      <p class="mt-1 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">{{ $t('agents.0584') }}</p>
       <div class="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
           class="flex min-h-10 items-center gap-1.5 rounded-lg border border-[#EAEAEF] px-3 text-[12px] text-[#111113] hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#2A2A31] dark:text-[#E5E6EB]"
           @click="cloudOpen = true"
         >
-          <Cloud :size="14" />
-          云端会话
-        </button>
+          <Cloud :size="14" />{{ $t('settings.0073') }}</button>
         <button
           type="button"
           class="flex min-h-10 items-center gap-1.5 rounded-lg border border-[#EAEAEF] px-3 text-[12px] text-[#111113] hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#2A2A31] dark:text-[#E5E6EB]"
           @click="runnerOpen = true"
         >
-          <Box :size="14" />
-          运行 Space
-        </button>
+          <Box :size="14" />{{ $t('agents.0585') }}</button>
       </div>
     </div>
 

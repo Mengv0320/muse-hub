@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import type { Component } from 'vue'
 import { AlertTriangle, Bot, Boxes, Cpu, Download, Globe2, Loader2, RefreshCw, ShieldCheck, Sparkles, X } from 'lucide-vue-next'
@@ -28,10 +29,10 @@ const emit = defineEmits<{
 type TabKey = 'model' | 'skills' | 'connectors' | 'security' | 'spaces' | 'device' | 'native' | 'ecosystem'
 type SectionKey = 'model' | 'skills' | 'connectors' | 'egress' | 'spaces'
 const tabs: Array<{ key: TabKey; label: string; icon: Component }> = [
-  { key: 'model', label: '模型', icon: Bot }, { key: 'skills', label: '技能', icon: Sparkles },
-  { key: 'connectors', label: '连接器', icon: Sparkles }, { key: 'security', label: '安全审计', icon: ShieldCheck },
-  { key: 'spaces', label: 'Spaces', icon: Boxes }, { key: 'device', label: '设备与音色', icon: Cpu },
-  { key: 'native', label: '原生能力', icon: ShieldCheck }, { key: 'ecosystem', label: '生态', icon: Globe2 },
+  { key: 'model', label: i18nText("agents.0450"), icon: Bot }, { key: 'skills', label: i18nText("agents.0451"), icon: Sparkles },
+  { key: 'connectors', label: i18nText("agents.0452"), icon: Sparkles }, { key: 'security', label: i18nText("agents.0453"), icon: ShieldCheck },
+  { key: 'spaces', label: 'Spaces', icon: Boxes }, { key: 'device', label: i18nText("agents.0454"), icon: Cpu },
+  { key: 'native', label: i18nText("agents.0455"), icon: ShieldCheck }, { key: 'ecosystem', label: i18nText("agents.0456"), icon: Globe2 },
 ]
 const directAgents = computed(() => props.agents.filter((a) => a.transport === 'muse_direct' && a.has_muse_cookie))
 const selectedId = ref<number | null>(null)
@@ -53,7 +54,7 @@ const failedSections = computed(() => {
   const ov = overview.value
   if (!ov) return []
   const items: Array<[string, { error: string | null; unsupported?: boolean } | undefined]> = [
-    ['模型', ov.model], ['技能', ov.skills], ['连接器', ov.connectors], ['安全审计', ov.egress], ['Spaces', ov.spaces],
+    [i18nText("agents.0450"), ov.model], [i18nText("agents.0451"), ov.skills], [i18nText("agents.0452"), ov.connectors], [i18nText("agents.0453"), ov.egress], ['Spaces', ov.spaces],
   ]
   return items.filter(([, sec]) => sec?.error && !sec.unsupported).map(([label]) => label)
 })
@@ -128,7 +129,7 @@ async function run(key: string, action: () => Promise<unknown>, success: string)
     await loadOverview()
   } catch (err) {
     if (seq !== actionSeq || selectedId.value !== agentId) return
-    toast(errText(err, '操作失败'), 'error')
+    toast(errText(err, i18nText("agents.0008")), 'error')
   } finally {
     if (seq === actionSeq) busy.value = ''
   }
@@ -136,11 +137,11 @@ async function run(key: string, action: () => Promise<unknown>, success: string)
 function saveModel() {
   const model = modelInput.value.trim()
   if (!selectedId.value || !model) return
-  void run('model', () => fleetControlApi.setModel(selectedId.value as number, model), '模型已切换')
+  void run('model', () => fleetControlApi.setModel(selectedId.value as number, model), i18nText("agents.0457"))
 }
 function toggleSkill(skill: FleetSkill) {
   if (!selectedId.value) return
-  void run('skill:' + skill.id, () => fleetControlApi.toggleSkill(selectedId.value as number, skill.id, !skill.disabled), skill.disabled ? '技能已启用' : '技能已禁用')
+  void run('skill:' + skill.id, () => fleetControlApi.toggleSkill(selectedId.value as number, skill.id, !skill.disabled), skill.disabled ? i18nText("agents.0458") : i18nText("agents.0459"))
 }
 function exportSpace(slug: string) {
   if (!selectedId.value) return
@@ -152,7 +153,7 @@ function exportSpace(slug: string) {
     link.download = slug + '.html'
     link.click()
     URL.revokeObjectURL(url)
-  }, '已导出 ' + slug + '.html')
+  }, i18nText("agents.0460") + slug + '.html')
 }
 watch(() => props.open, (isOpen) => {
   if (!isOpen) { loadSeq += 1; actionSeq += 1; loading.value = false; busy.value = ''; feedOpen.value = false; return }
@@ -175,22 +176,22 @@ watch(selectedId, (next, prev) => {
 </script>
 
 <template>
-<div v-if="open" ref="dialogRoot" role="dialog" aria-modal="true" aria-label="全军团统一总控" class="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[2px] animate-fade" @click.self="!busy && emit('close')">
+<div v-if="open" ref="dialogRoot" role="dialog" aria-modal="true" :aria-label="$t('agents.0461')" class="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[2px] animate-fade" @click.self="!busy && emit('close')">
 <aside class="flex h-[100dvh] w-full max-w-[540px] flex-col border-l border-[#EAEAEF] bg-white shadow-2xl dark:border-[#2A2A31] dark:bg-[#111113] animate-popover">
       <header class="shrink-0 border-b border-[#F1F1F3] px-4 py-3 dark:border-[#2A2A31]">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F4F4F5] text-[#2563EB] dark:bg-[#1E2430] dark:text-[#60A5FA]"><Bot class="h-4 w-4" /></div>
             <div>
-              <h2 class="text-[14px] font-semibold text-[#111113] dark:text-[#E5E6EB]">全军团统一总控</h2>
+              <h2 class="text-[14px] font-semibold text-[#111113] dark:text-[#E5E6EB]">{{ $t('agents.0461') }}</h2>
             </div>
           </div>
-          <button aria-label="关闭总控" class="rounded-md bg-[#F4F4F5] p-1.5 text-[#52525B] hover:bg-[#E5E6EB] dark:bg-[#1E1F24] dark:text-[#C9CDD4]" @click="emit('close')" title="关闭总控"><X class="h-4 w-4" /></button>
+          <button :aria-label="$t('common.0319')" class="rounded-md bg-[#F4F4F5] p-1.5 text-[#52525B] hover:bg-[#E5E6EB] dark:bg-[#1E1F24] dark:text-[#C9CDD4]" @click="emit('close')" :title="$t('common.0319')"><X class="h-4 w-4" /></button>
         </div>
         <div class="mt-3 flex items-center gap-2">
-          <span class="shrink-0 text-[11px] text-[#8A8A93]">当前 Agent</span>
+          <span class="shrink-0 text-[11px] text-[#8A8A93]">{{ $t('agents.0462') }}</span>
           <select v-model.number="selectedId" class="min-w-0 flex-1 rounded-md border border-[#EAEAEF] bg-white px-3 py-1.5 text-[12px] outline-none focus:border-[#2563EB] dark:border-[#34343C] dark:bg-[#17181C] dark:text-[#E5E6EB]">
-            <option :value="null" disabled>选择直连 Muse...</option>
+            <option :value="null" disabled>{{ $t('agents.0463') }}</option>
             <option v-for="agent in directAgents" :key="agent.id" :value="agent.id">@{{ agent.handle }} · {{ agent.display_name }}</option>
           </select>
         </div>
@@ -204,11 +205,11 @@ watch(selectedId, (next, prev) => {
 
       <div class="min-h-0 flex-1 overflow-y-auto px-4 py-3 feishu-scroll">
         <div v-if="loading && overview" class="mb-2 h-0.5 w-full overflow-hidden rounded-full bg-[#F1F1F3] dark:bg-[#2A2A31]"><div class="h-full w-1/3 animate-pulse rounded-full bg-[#18181B] dark:bg-[#F4F4F5]" /></div>
-        <div v-if="loading && !overview" class="flex h-full items-center justify-center gap-2 text-[12px] text-[#8A8A93]"><Loader2 class="h-4 w-4 animate-spin" />正在汇总全军团状态...</div>
-        <div v-else-if="!selectedId" class="flex h-full flex-col items-center justify-center gap-2 text-[12px] text-[#8A8A93]"><AlertTriangle class="h-7 w-7 opacity-60" />当前没有已登录的 Muse 直连 Agent</div>
+        <div v-if="loading && !overview" class="flex h-full items-center justify-center gap-2 text-[12px] text-[#8A8A93]"><Loader2 class="h-4 w-4 animate-spin" />{{ $t('agents.0464') }}</div>
+        <div v-else-if="!selectedId" class="flex h-full flex-col items-center justify-center gap-2 text-[12px] text-[#8A8A93]"><AlertTriangle class="h-7 w-7 opacity-60" />{{ $t('agents.0465') }}</div>
         <div v-else-if="loadError" class="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-[12px] text-[#DC2626]">
           <AlertTriangle class="h-7 w-7 opacity-60" /><p class="break-words">{{ loadError }}</p>
-          <button type="button" class="rounded-md border border-[#EAEAEF] px-3 py-1 text-[11px] text-[#52525B]" @click="loadOverview()">重试</button>
+          <button type="button" class="rounded-md border border-[#EAEAEF] px-3 py-1 text-[11px] text-[#52525B]" @click="loadOverview()">{{ $t('agents.0163') }}</button>
         </div>
 
         <section v-else-if="tab === 'model'" class="space-y-3">
@@ -224,10 +225,10 @@ watch(selectedId, (next, prev) => {
                 <p class="truncate text-[13px] font-medium text-[#111113] dark:text-[#E5E6EB]">{{ skill.name }}</p>
                 <p class="line-clamp-2 text-[11px] text-[#8A8A93]">{{ skill.description || skill.id }}</p>
               </div>
-              <button :disabled="!!busy" class="shrink-0 rounded-md border px-2 py-1 text-[11px] disabled:opacity-50" :class="skill.disabled ? 'border-[#EAEAEF] text-[#52525B] dark:border-[#34343C] dark:text-[#C9CDD4]' : 'border-[#2563EB] text-[#2563EB]'" @click="toggleSkill(skill)">{{ skill.disabled ? '已禁用' : '已启用' }}</button>
+              <button :disabled="!!busy" class="shrink-0 rounded-md border px-2 py-1 text-[11px] disabled:opacity-50" :class="skill.disabled ? 'border-[#EAEAEF] text-[#52525B] dark:border-[#34343C] dark:text-[#C9CDD4]' : 'border-[#2563EB] text-[#2563EB]'" @click="toggleSkill(skill)">{{ skill.disabled ? $t('agents.0466') : $t('agents.0299') }}</button>
             </div>
           </div>
-          <p v-if="!overview?.skills.data?.length && !overview?.skills.error" class="py-6 text-center text-[12px] text-[#8A8A93]">没有可用技能</p>
+          <p v-if="!overview?.skills.data?.length && !overview?.skills.error" class="py-6 text-center text-[12px] text-[#8A8A93]">{{ $t('agents.0467') }}</p>
         </section>
 
         <section v-else-if="tab === 'connectors'" class="space-y-2">
@@ -244,10 +245,10 @@ watch(selectedId, (next, prev) => {
           <FleetSectionNotice v-if="overview?.spaces.error" :message="overview.spaces.error" :retrying="retrying === 'spaces'" @retry="retrySection('spaces')" />
           <div class="flex items-center gap-2">
             <select v-model="exportSlug" class="min-w-0 flex-1 rounded-md border border-[#EAEAEF] bg-white px-2 py-1.5 text-[11px] outline-none focus:border-[#2563EB] dark:border-[#34343C] dark:bg-[#111113] dark:text-[#E5E6EB]">
-              <option value="" disabled>选择要导出为 HTML 的 Space</option>
+              <option value="" disabled>{{ $t('agents.0468') }}</option>
               <option v-for="space in overview?.spaces.data ?? []" :key="space.slug" :value="space.slug">{{ space.name }}</option>
             </select>
-            <button :disabled="!exportSlug || !!busy" class="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#EAEAEF] px-2 py-1.5 text-[11px] text-[#52525B] hover:border-[#2563EB] hover:text-[#2563EB] disabled:opacity-40 dark:border-[#34343C] dark:text-[#C9CDD4]" @click="exportSpace(exportSlug)"><Download class="h-3 w-3" />导出</button>
+            <button :disabled="!exportSlug || !!busy" class="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#EAEAEF] px-2 py-1.5 text-[11px] text-[#52525B] hover:border-[#2563EB] hover:text-[#2563EB] disabled:opacity-40 dark:border-[#34343C] dark:text-[#C9CDD4]" @click="exportSpace(exportSlug)"><Download class="h-3 w-3" />{{ $t('agents.0469') }}</button>
           </div>
           <ArtifactsTabPane :key="selectedId" :agent-id="selectedId as number" :agent="selectedAgent" mode="spaces" :spaces="spaceCards" @toast="toast" />
         </section>
@@ -256,9 +257,9 @@ watch(selectedId, (next, prev) => {
           <FleetNativeTabPane v-if="selectedAgent" :key="selectedAgent.id" :agent="selectedAgent" @toast="paneToast" />
           <SubagentsStatusPane v-if="selectedId" :agent-id="selectedId" />
           <BrowserTaskPane v-if="selectedId" :agent-id="selectedId" />
-          <button v-if="selectedId" type="button" class="inline-flex h-10 items-center gap-1 rounded-lg border border-[#EAEAEF] px-3 text-[12px] text-[#52525B] hover:border-[#18181B] dark:border-[#34343C] dark:text-[#C9CDD4]" @click="feedOpen = true">信息流与播客</button>
+          <button v-if="selectedId" type="button" class="inline-flex h-10 items-center gap-1 rounded-lg border border-[#EAEAEF] px-3 text-[12px] text-[#52525B] hover:border-[#18181B] dark:border-[#34343C] dark:text-[#C9CDD4]" @click="feedOpen = true">{{ $t('agents.0384') }}</button>
           <FeedPodcastsModal v-if="selectedId && feedOpen" :agent-id="selectedId" :open="feedOpen" @close="feedOpen = false" />
-          <p v-else class="py-6 text-center text-[12px] text-[#8A8A93]">先选择一个直连 Muse 的 Agent</p>
+          <p v-else class="py-6 text-center text-[12px] text-[#8A8A93]">{{ $t('agents.0470') }}</p>
         </section>
 
         <section v-else-if="tab === 'ecosystem'" class="space-y-3">
@@ -271,8 +272,8 @@ watch(selectedId, (next, prev) => {
       </div>
 
       <footer class="flex shrink-0 items-center justify-between border-t border-[#F1F1F3] bg-[#F7F7F8] px-4 py-2 text-[11px] text-[#8A8A93] dark:border-[#2A2A31] dark:bg-[#17181C] dark:text-[#A9AEB8]">
-        <span>{{ directAgents.length }} 个直连 Muse</span>
-        <span :class="!loadError && !failedSections.length && overview?.ok ? 'text-[#10B981]' : 'text-[#DC2626]'">{{ loading ? '读取中…' : loadError ? '读取失败' : failedSections.length ? `异常：${failedSections.join('、')}` : overview?.ok ? '全部正常' : '存在异常项' }}</span>
+        <span>{{ directAgents.length }}{{ $t('agents.0471') }}</span>
+        <span :class="!loadError && !failedSections.length && overview?.ok ? 'text-[#10B981]' : 'text-[#DC2626]'">{{ loading ? $t('agents.0231') : loadError ? $t('agents.0127') : failedSections.length ? $t('agents.0472', { 0: failedSections.join('、') }) : overview?.ok ? $t('agents.0473') : $t('agents.0474') }}</span>
       </footer>
     </aside>
   </div>

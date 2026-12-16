@@ -1,3 +1,4 @@
+import { t as i18nText } from '@/i18n'
 import { ApiError, apiRequest, getStoredToken } from '@/api/client'
 
 export interface FleetSkill {
@@ -168,7 +169,7 @@ export async function downloadSpaceHtml(agentId: number, slug: string): Promise<
     headers: { Authorization: `Bearer ${getStoredToken()}` },
   })
   if (!res.ok) {
-    let detail = `导出失败 (${res.status})`
+    let detail = i18nText("settings.0065", { "0": res.status })
     try {
       const payload = (await res.json()) as { detail?: string }
       if (payload.detail) detail = payload.detail

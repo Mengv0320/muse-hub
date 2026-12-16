@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { Send, Square, Sparkles, RefreshCw } from 'lucide-vue-next'
 import MessageBubble from '@/components/chat/MessageBubble.vue'
@@ -32,7 +33,7 @@ const loading = ref(false)
 const sending = ref(false)
 const draft = ref('')
 const autoRelease = ref(true)
-const quickChips = ['截当前页面图', '汇报卡在哪一步', '继续下一步']
+const quickChips = [i18nText("vm.0171"), i18nText("vm.0172"), i18nText("vm.0173")]
 const listRef = ref<HTMLElement | null>(null)
 let unsubWs: (() => void) | null = null
 
@@ -58,7 +59,7 @@ async function loadDm(agentId: number) {
     interactions.value = interRes.items
     scrollBottom(false)
   } catch (err) {
-    emit('toast', { text: err instanceof ApiError ? err.message : '加载 1v1 会话失败', tone: 'error' })
+    emit('toast', { text: err instanceof ApiError ? err.message : i18nText("vm.0174"), tone: 'error' })
   } finally {
     loading.value = false
   }
@@ -102,7 +103,7 @@ async function sendCommand() {
     draft.value = ''
     scrollBottom(true)
   } catch (err) {
-    emit('toast', { text: err instanceof ApiError ? err.message : '发送指令失败', tone: 'error' })
+    emit('toast', { text: err instanceof ApiError ? err.message : i18nText("vm.0175"), tone: 'error' })
   } finally {
     sending.value = false
   }
@@ -120,7 +121,7 @@ async function onChoose(payload: { messageId: number; option: string; widgetId?:
     const idx = messages.value.findIndex((m) => m.id === updated.id)
     if (idx !== -1) messages.value[idx] = updated
   } catch (err) {
-    emit('toast', { text: err instanceof ApiError ? err.message : '提交选项失败', tone: 'error' })
+    emit('toast', { text: err instanceof ApiError ? err.message : i18nText("vm.0176"), tone: 'error' })
   }
 }
 
@@ -131,9 +132,9 @@ async function onRespondApproval(payload: { id: number; action: 'approve' | 'rej
     })
     const idx = interactions.value.findIndex((i) => i.id === updated.id)
     if (idx !== -1) interactions.value[idx] = updated
-    emit('toast', { text: '已提交审批决定', tone: 'success' })
+    emit('toast', { text: i18nText("vm.0177"), tone: 'success' })
   } catch (err) {
-    emit('toast', { text: err instanceof ApiError ? err.message : '提交审批失败', tone: 'error' })
+    emit('toast', { text: err instanceof ApiError ? err.message : i18nText("vm.0178"), tone: 'error' })
   }
 }
 
@@ -153,22 +154,22 @@ watch(() => props.agent.id, (id) => { if (id) loadDm(id) }, { immediate: true })
     <div class="px-3.5 py-2.5 bg-white border-b border-[#EAEAEF] flex items-center justify-between gap-2 shrink-0 text-xs">
       <div class="flex items-center gap-1.5 min-w-0">
         <Sparkles class="w-3.5 h-3.5 text-[#18181B] shrink-0" />
-        <span class="font-semibold text-[#111113] truncate">本服 1v1 实时指挥 · @{{ agent.handle }}</span>
+        <span class="font-semibold text-[#111113] truncate">{{ $t('vm.0179') }}{{ agent.handle }}</span>
       </div>
-      <button title="刷新消息" class="p-1 rounded hover:bg-[#F4F4F5] text-[#52525B]" :disabled="loading" @click="loadDm(agent.id)" aria-label="刷新消息">
+      <button :title="$t('common.9878')" class="p-1 rounded hover:bg-[#F4F4F5] text-[#52525B]" :disabled="loading" @click="loadDm(agent.id)" :aria-label="$t('common.9878')">
         <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
       </button>
     </div>
 
     <div ref="listRef" class="flex-1 overflow-y-auto feishu-scroll px-3 py-3 space-y-3.5 min-h-0">
-      <div v-if="loading && messages.length === 0" class="py-10 text-center text-xs text-[#8A8A93]">加载 1v1 对话中...</div>
+      <div v-if="loading && messages.length === 0" class="py-10 text-center text-xs text-[#8A8A93]">{{ $t('vm.0180') }}</div>
       <div v-else-if="messages.length === 0" class="py-10 text-center text-xs text-[#8A8A93] space-y-1">
-        <p class="font-medium text-[#52525B]">可直接向 @{{ agent.handle }} 下达远程指令</p>
-        <p class="text-[11px]">发完指令，左侧虚拟机浏览器会实时执行</p>
+        <p class="font-medium text-[#52525B]">{{ $t('vm.0181') }}{{ agent.handle }}{{ $t('vm.0182') }}</p>
+        <p class="text-[11px]">{{ $t('vm.0183') }}</p>
       </div>
 
       <template v-for="msg in messages" :key="msg.id">
-        <YoloNoticePill v-if="msg.content.startsWith('🛡️ YOLO 自动放行')" :content="msg.content" :time="formatChatTime(msg.created_at)" />
+        <YoloNoticePill v-if="msg.content.startsWith($t('chat.0145'))" :content="msg.content" :time="formatChatTime(msg.created_at)" />
         <div v-else-if="msg.sender_type === 'system' && msg.msg_type !== 'secret_receipt'" class="text-center text-[11px] text-[#8A8A93]">
           <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#F4F4F5]">{{ msg.content }}</span>
         </div>
@@ -192,14 +193,12 @@ watch(() => props.agent.id, (id) => { if (id) loadDm(id) }, { immediate: true })
 
     <div class="p-2.5 bg-white border-t border-[#EAEAEF] space-y-1.5 shrink-0 text-xs">
       <div v-if="agent.status === 'working' || agent.status === 'thinking'" class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-[#F4F4F6] text-[#18181B] text-[11px]">
-        <span class="truncate">{{ agent.current_step || '正在思考与操作 VM...' }}</span>
+        <span class="truncate">{{ agent.current_step || $t('vm.0184') }}</span>
         <button class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white text-[#B42318] shrink-0" @click="stopGen">
-          <Square class="w-2.5 h-2.5 fill-current" />停止
-        </button>
+          <Square class="w-2.5 h-2.5 fill-current" />{{ $t('chat.0187') }}</button>
       </div>
       <label v-if="isUserControl" class="flex items-center gap-1.5 text-[11px] text-[#166534] px-0.5 cursor-pointer">
-        <input v-model="autoRelease" type="checkbox" />发送指令时自动交还控制权给 Muse
-      </label>
+        <input v-model="autoRelease" type="checkbox" />{{ $t('vm.0185') }}</label>
       <div class="flex items-center gap-1 overflow-x-auto pb-0.5">
         <button
           v-for="chip in quickChips"
@@ -216,13 +215,13 @@ watch(() => props.agent.id, (id) => { if (id) loadDm(id) }, { immediate: true })
         <textarea
           v-model="draft"
           rows="2"
-          :placeholder="`指挥 @${agent.handle} 操作左侧浏览器（Enter 发送）...`"
+          :placeholder="$t('vm.0186', { 0: agent.handle })"
           class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-[#EAEAEF] bg-[#F7F7F8] focus:bg-white focus:outline-none focus:border-[#18181B] resize-none text-[16px] sm:text-xs leading-relaxed"
           @keydown.enter.exact.prevent="sendCommand"
         />
         <button
-          title="发送指令"
-          aria-label="发送指令"
+          :title="$t('common.10018')"
+          :aria-label="$t('common.10018')"
           :disabled="sending || !draft.trim() || !dmChannelId"
           class="w-9 h-9 rounded-lg bg-[#18181B] hover:bg-[#2A2A2E] disabled:opacity-45 text-white flex items-center justify-center shrink-0 transition"
           @click="sendCommand"

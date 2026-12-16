@@ -33,17 +33,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           :download="downloadName"
           target="_blank"
           rel="noopener"
-          title="下载原文件"
+          :title="$t('common.0889')"
           class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center pressable"
         >
           <Download class="w-5 h-5" />
         </a>
         <button
           type="button"
-          title="关闭"
+          :title="$t('vm.0037')"
           class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center pressable"
           @click="emit('close')"
-         aria-label="关闭">
+         :aria-label="$t('vm.0037')">
           <X class="w-5 h-5" />
         </button>
       </div>

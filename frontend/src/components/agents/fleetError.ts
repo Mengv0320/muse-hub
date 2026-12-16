@@ -1,16 +1,17 @@
+import { t as i18nText } from '@/i18n'
 import { ApiError } from '@/api/client'
 
 /** Explain a failed fleet overview request without inventing a cause. */
 export function describeFleetLoadFailure(err: unknown): string {
   if (err instanceof ApiError) {
-    if (err.status === 401) return '登录已失效，请重新登录后再试'
-    if (err.status === 403) return '当前账号没有总控权限'
-    if (err.status === 404) return '当前后端未提供总控接口'
-    if (/未配置|未启用|not configured/i.test(err.message)) return `总控未配置：${err.message}`
+    if (err.status === 401) return i18nText("agents.0869")
+    if (err.status === 403) return i18nText("agents.0870")
+    if (err.status === 404) return i18nText("agents.0871")
+    if (/\u672a\u914d\u7f6e|\u672a\u542f\u7528|not configured/i.test(err.message)) return i18nText("agents.0872", { "0": err.message })
     if (err.message) return err.message
-    return `读取失败（${err.status}）`
+    return i18nText("agents.0873", { "0": err.status })
   }
-  if (err instanceof TypeError) return '无法连接 Muse 服务，请检查网络'
+  if (err instanceof TypeError) return i18nText("agents.0874")
   if (err instanceof Error && err.message) return err.message
-  return '读取总控面板失败，请稍后重试'
+  return i18nText("agents.0875")
 }

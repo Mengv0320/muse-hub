@@ -13,9 +13,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div v-if="!auth.initialized" class="h-screen flex items-center justify-center bg-[#F5F6F7] text-sm text-[#646A73]">
-    正在连接 Muse Hub...
-  </div>
+  <div v-if="!auth.initialized" class="h-screen flex items-center justify-center bg-[#F5F6F7] text-sm text-[#646A73]">{{ $t('layout.0075') }}</div>
   <WorkspaceView v-else-if="auth.token && auth.user" />
   <LoginView v-else />
   <ConfirmDialog />

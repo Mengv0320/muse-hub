@@ -7,7 +7,7 @@
       class="fixed inset-0 z-50 flex animate-fade items-end justify-center bg-black/40 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="修改后放行"
+      :aria-label="$t('tasks.0108')"
       @click.self="!saving && emit('close')"
     >
       <div
@@ -15,15 +15,15 @@
       >
         <header class="flex shrink-0 items-center justify-between gap-2 border-b border-[#EAEAEF] px-4 py-3">
           <div class="min-w-0">
-            <h3 class="text-[13px] font-semibold text-[#111113]">修改后放行</h3>
-            <p class="truncate text-[10px] text-[#8A8A93]">审批编号 {{ approvalId }}</p>
+            <h3 class="text-[13px] font-semibold text-[#111113]">{{ $t('tasks.0108') }}</h3>
+            <p class="truncate text-[10px] text-[#8A8A93]">{{ $t('tasks.0109') }}{{ approvalId }}</p>
           </div>
           <button
             type="button"
             class="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-[#52525B] hover:bg-[#F4F4F5]"
-            aria-label="关闭修改面板"
+            :aria-label="$t('common.6934')"
             @click="emit('close')"
-           title="关闭修改面板">
+           :title="$t('common.6934')">
             <X :size="16" />
           </button>
         </header>
@@ -34,63 +34,61 @@
           </p>
           <p v-if="loading" class="flex items-center gap-1.5 text-[11px] text-[#52525B]">
             <Loader2 :size="14" class="animate-spin" />
-            <span>正在读取可编辑内容</span>
+            <span>{{ $t('tasks.0110') }}</span>
           </p>
           <template v-else-if="message">
             <div class="flex items-center justify-between gap-2">
-              <p class="text-[11px] text-[#8A8A93]">逐项对比原文与修改后内容，确认无误再保存或放行</p>
+              <p class="text-[11px] text-[#8A8A93]">{{ $t('tasks.0111') }}</p>
               <button
                 type="button"
                 class="min-h-[40px] shrink-0 rounded-lg px-2 text-[11px] text-[#52525B] hover:bg-[#F4F4F5]"
                 @click="showOriginal = !showOriginal"
               >
-                {{ showOriginal ? '收起原文对照' : '展开原文对照' }}
+                {{ showOriginal ? $t('tasks.0112') : $t('tasks.0113') }}
               </button>
             </div>
             <div v-if="showOriginal && original" class="grid grid-cols-1 gap-2 rounded-xl border border-[#EAEAEF] bg-[#F7F7F8] p-2.5 text-[11px] sm:grid-cols-2">
               <div class="min-w-0">
-                <p class="mb-1 font-medium text-[#52525B]">原文</p>
-                <p class="break-words text-[#8A8A93]">主题：{{ original.subject || '（无主题）' }}</p>
-                <p class="break-words text-[#8A8A93]">收件人：{{ original.recipients.join('、') || '（无）' }}</p>
-                <p class="mt-1 max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-[#8A8A93]">{{ original.body || '（无正文）' }}</p>
+                <p class="mb-1 font-medium text-[#52525B]">{{ $t('tasks.0114') }}</p>
+                <p class="break-words text-[#8A8A93]">{{ $t('tasks.0115') }}{{ original.subject || $t('tasks.0116') }}</p>
+                <p class="break-words text-[#8A8A93]">{{ $t('tasks.0117') }}{{ original.recipients.join('、') || $t('tasks.0118') }}</p>
+                <p class="mt-1 max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-[#8A8A93]">{{ original.body || $t('tasks.0119') }}</p>
               </div>
               <div class="min-w-0">
-                <p class="mb-1 font-medium text-[#52525B]">修改后</p>
-                <p class="break-words text-[#111113]">主题：{{ subject || '（无主题）' }}</p>
-                <p class="break-words text-[#111113]">收件人：{{ recipients.join('、') || '（无）' }}</p>
-                <p class="mt-1 max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-[#111113]">{{ body || '（无正文）' }}</p>
+                <p class="mb-1 font-medium text-[#52525B]">{{ $t('tasks.0120') }}</p>
+                <p class="break-words text-[#111113]">{{ $t('tasks.0115') }}{{ subject || $t('tasks.0116') }}</p>
+                <p class="break-words text-[#111113]">{{ $t('tasks.0117') }}{{ recipients.join('、') || $t('tasks.0118') }}</p>
+                <p class="mt-1 max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-[#111113]">{{ body || $t('tasks.0119') }}</p>
               </div>
             </div>
             <label class="block">
-              <span class="mb-1 block text-[11px] font-medium text-[#111113]">收件人（换行或逗号分隔）</span>
+              <span class="mb-1 block text-[11px] font-medium text-[#111113]">{{ $t('tasks.0121') }}</span>
               <textarea
                 v-model="recipientsText"
                 rows="2"
                 class="min-h-[56px] w-full rounded-lg border border-[#EAEAEF] px-2.5 py-2 text-[16px] text-[#111113] outline-none focus:border-[#C7C7D1] sm:text-[11px]"
-                aria-label="收件人"
+                :aria-label="$t('common.7051')"
               />
             </label>
             <label class="block">
-              <span class="mb-1 block text-[11px] font-medium text-[#111113]">主题</span>
+              <span class="mb-1 block text-[11px] font-medium text-[#111113]">{{ $t('roles.0160') }}</span>
               <input
                 v-model="subject"
                 maxlength="200"
                 class="min-h-[40px] w-full rounded-lg border border-[#EAEAEF] px-2.5 text-[16px] text-[#111113] outline-none focus:border-[#C7C7D1] sm:text-[11px]"
-                aria-label="主题"
+                :aria-label="$t('roles.0160')"
               />
             </label>
             <label class="block">
-              <span class="mb-1 block text-[11px] font-medium text-[#111113]">正文</span>
+              <span class="mb-1 block text-[11px] font-medium text-[#111113]">{{ $t('tasks.0122') }}</span>
               <textarea
                 v-model="body"
                 rows="10"
                 class="min-h-[160px] w-full rounded-lg border border-[#EAEAEF] px-2.5 py-2 text-[16px] leading-relaxed text-[#111113] outline-none focus:border-[#C7C7D1] sm:text-[11px]"
-                aria-label="正文"
+                :aria-label="$t('tasks.0122')"
               />
             </label>
-            <p v-if="!message.editable" class="rounded-lg bg-[#F7F7F8] px-3 py-2 text-[10px] text-[#52525B]">
-              网关标记该审批不可编辑，保存与放行已禁用。
-            </p>
+            <p v-if="!message.editable" class="rounded-lg bg-[#F7F7F8] px-3 py-2 text-[10px] text-[#52525B]">{{ $t('tasks.0123') }}</p>
           </template>
         </div>
 
@@ -103,7 +101,7 @@
           >
             <Loader2 v-if="saving === 'save'" :size="13" class="animate-spin" />
             <Save v-else :size="13" />
-            <span>仅保存修改</span>
+            <span>{{ $t('tasks.0124') }}</span>
           </button>
           <button
             type="button"
@@ -113,7 +111,7 @@
           >
             <Loader2 v-if="saving === 'send'" :size="13" class="animate-spin" />
             <Send v-else :size="13" />
-            <span>保存并放行发送</span>
+            <span>{{ $t('tasks.0125') }}</span>
           </button>
         </footer>
       </div>
@@ -121,7 +119,8 @@
   </Teleport>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, ref, watch } from 'vue'
 import { Loader2, Save, Send, X } from 'lucide-vue-next'
 import { firewallNativeApi, type EditableApprovalMessage } from '@/api/firewallNative'
@@ -190,7 +189,7 @@ async function load(): Promise<void> {
     loadedTarget.value = target
   } catch (reason) {
     if (seq === loadSeq) {
-      errorText.value = reason instanceof Error && reason.message ? reason.message : '可编辑内容读取失败'
+      errorText.value = reason instanceof Error && reason.message ? reason.message : i18nText("tasks.0103")
     }
   } finally {
     if (seq === loadSeq) loading.value = false
@@ -219,22 +218,22 @@ async function save(approve: boolean): Promise<void> {
       approvalId: target.approvalId,
     }
     if (result.already_resolved) {
-      toast(result.detail || '该审批已被处理，列表已刷新', 'info')
+      toast(result.detail || i18nText("tasks.0104"), 'info')
       emit('saved', { ...payload, approved: false, saved: false })
       emit('close')
       return
     }
     if (result.decision_error) {
-      toast(`修改已保存，但放行失败：${result.decision_error}`, 'error')
+      toast(i18nText("tasks.0105", { 0: result.decision_error }), 'error')
       emit('saved', { ...payload, approved: false, saved: true })
       return
     }
-    toast(approve ? '修改已保存并放行发送' : '修改已保存', 'success')
+    toast(approve ? i18nText("tasks.0106") : i18nText("tasks.0107"), 'success')
     emit('saved', payload)
     emit('close')
   } catch (reason) {
     if (seq !== saveSeq) return
-    toast(reason instanceof Error && reason.message ? reason.message : '保存失败', 'error')
+    toast(reason instanceof Error && reason.message ? reason.message : i18nText("settings.0035"), 'error')
   } finally {
     if (seq === saveSeq) {
       saving.value = ''

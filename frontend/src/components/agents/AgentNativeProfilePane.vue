@@ -3,16 +3,16 @@
   <section class="w-full space-y-3">
     <header class="flex items-center justify-between gap-3">
       <div>
-        <h2 class="text-[14px] font-semibold text-[#111113] dark:text-[#E5E6EB]">原生档案与诊断</h2>
+        <h2 class="text-[14px] font-semibold text-[#111113] dark:text-[#E5E6EB]">{{ $t('agents.0170') }}</h2>
         <p class="text-[12px] text-[#52525B] dark:text-[#A1A1AA]">Agent #{{ agentId }}</p>
       </div>
       <button
         type="button"
         class="flex h-10 min-h-10 min-w-10 items-center justify-center rounded-lg border border-[#EAEAEF] text-[#111113] transition hover:border-[#2563EB] hover:text-[#2563EB] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2A2A31] dark:text-[#E5E6EB] dark:hover:border-[#60A5FA] dark:hover:text-[#60A5FA]"
         :disabled="loading"
-        aria-label="刷新原生档案"
+        :aria-label="$t('common.0154')"
         @click="load"
-       title="刷新原生档案">
+       :title="$t('common.0154')">
         <Loader2 v-if="loading" class="h-4 w-4 animate-spin" aria-hidden="true" />
         <RefreshCw v-else class="h-4 w-4" aria-hidden="true" />
       </button>
@@ -59,12 +59,11 @@
         class="rounded-xl border border-[#EAEAEF] bg-white p-4 dark:border-[#2A2A31] dark:bg-[#17181C]"
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-[13px] font-semibold text-[#111113] dark:text-[#E5E6EB]">官方主题色卡</h3>
-          <span class="text-[11px] text-[#8A8A93]">当前生效：{{ selectedThemeName || '未设置' }}</span>
+          <h3 class="text-[13px] font-semibold text-[#111113] dark:text-[#E5E6EB]">{{ $t('agents.0171') }}</h3>
+          <span class="text-[11px] text-[#8A8A93]">{{ $t('agents.0172') }}{{ selectedThemeName || $t('agents.0092') }}</span>
         </div>
         <p class="mt-1 text-[12px] text-[#52525B] dark:text-[#A1A1AA]">
-          {{ themeOptions.length }} 套可选；选择后需保存才会同步到原生端。
-        </p>
+          {{ themeOptions.length }}{{ $t('agents.0173') }}</p>
         <div v-if="themeOptions.length" class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <button
             v-for="theme in themeOptions"
@@ -101,25 +100,23 @@
           v-if="dirtyTheme"
           class="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-[#F4F4F5] px-2.5 py-2 text-[12px] dark:bg-[#1E1F24]"
         >
-          <span class="min-w-0 flex-1 truncate text-[#B45309]">未保存：{{ draftTheme?.name || draftThemeId }}（尚未生效）</span>
+          <span class="min-w-0 flex-1 truncate text-[#B45309]">{{ $t('agents.0174') }}{{ draftTheme?.name || draftThemeId }}{{ $t('agents.0175') }}</span>
           <button
             type="button"
             class="min-h-10 rounded-lg border border-[#EAEAEF] px-2.5 text-[11px] text-[#52525B] disabled:opacity-50 dark:border-[#34343C] dark:text-[#D4D4D8]"
             :disabled="savingTheme !== ''"
             @click="draftThemeId = ''"
-          >
-            还原
-          </button>
+          >{{ $t('agents.0176') }}</button>
           <button
             type="button"
             class="min-h-10 rounded-lg bg-[#18181B] px-2.5 text-[11px] font-medium text-white disabled:opacity-50"
             :disabled="savingTheme !== ''"
             @click="applyTheme"
           >
-            {{ savingTheme ? '保存中…' : '保存' }}
+            {{ savingTheme ? $t('agents.0177') : $t('agents.0178') }}
           </button>
         </div>
-        <p v-if="!themeOptions.length" class="mt-3 text-[12px] text-[#52525B] dark:text-[#A1A1AA]">原生端暂未返回主题。</p>
+        <p v-if="!themeOptions.length" class="mt-3 text-[12px] text-[#52525B] dark:text-[#A1A1AA]">{{ $t('agents.0179') }}</p>
       </section>
 
       <DiagnosticsBundleButtons :agent-id="agentId" :disabled="loading" @toast="showToast" />
@@ -135,7 +132,8 @@
   </section>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Check, Loader2, RefreshCw } from 'lucide-vue-next'
 import {
@@ -179,7 +177,7 @@ const partialError = computed(() => {
   const errors = bundle.value?.errors ?? {}
   const labels = Object.keys(errors)
   if (!labels.length) return ''
-  return `以下分区读取失败：${labels.join('、')}（可点击刷新重试）`
+  return i18nText("agents.0166", { 0: labels.join('、') })
 })
 
 function showToast(message: string): void {
@@ -202,7 +200,7 @@ async function load(): Promise<void> {
     bundle.value = next
   } catch (err) {
     if (seq !== loadSeq || props.agentId !== agentId) return
-    error.value = err instanceof Error ? err.message : '原生档案加载失败'
+    error.value = err instanceof Error ? err.message : i18nText("agents.0167")
   } finally {
     if (seq === loadSeq) loading.value = false
   }
@@ -220,10 +218,10 @@ async function applyTheme(): Promise<void> {
     if (seq !== actionSeq || props.agentId !== agentId) return
     current.themes.selected_theme_id = result.selected_theme_id
     draftThemeId.value = ''
-    showToast(`已切换主题：${theme.name || theme.id}`)
+    showToast(i18nText("agents.0168", { 0: theme.name || theme.id }))
   } catch (err) {
     if (seq !== actionSeq || props.agentId !== agentId) return
-    showToast(err instanceof Error ? err.message : '主题切换失败')
+    showToast(err instanceof Error ? err.message : i18nText("agents.0169"))
   } finally {
     if (seq === actionSeq) savingTheme.value = ''
   }

@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, ref, watch } from 'vue'
 import { confirmDialog } from '@/composables/useConfirm'
 import { useOverlayLayer } from '@/components/layout/overlayLayer'
@@ -76,7 +77,7 @@ async function load(): Promise<void> {
     applyPayload(payload)
   } catch (err) {
     if (seq !== loadSeq) return
-    error.value = failText(err, '读取文件失败')
+    error.value = failText(err, i18nText("vm.0085"))
   } finally {
     if (seq === loadSeq) loading.value = false
   }
@@ -98,11 +99,11 @@ async function save(): Promise<void> {
     setVmFileCache(agentId, path, {
       agent_id: agentId, path, size: result.size, is_binary: false, content, truncated: truncated.value,
     })
-    emit('toast', { text: `已保存 ${props.entry.name}`, tone: 'success' })
+    emit('toast', { text: i18nText("vm.0086", { 0: props.entry.name }), tone: 'success' })
     emit('saved', path)
   } catch (err) {
     if (props.agent?.id !== agentId || props.entry?.path !== path) return
-    error.value = failText(err, '保存文件失败')
+    error.value = failText(err, i18nText("vm.0087"))
   } finally {
     if (props.agent?.id === agentId && props.entry?.path === path) saving.value = false
   }
@@ -110,7 +111,7 @@ async function save(): Promise<void> {
 
 async function close(): Promise<void> {
   if (saving.value) return
-  if (dirty.value && !await confirmDialog('当前修改尚未保存，确定关闭吗？')) return
+  if (dirty.value && !await confirmDialog(i18nText("vm.0088"))) return
   emit('close')
 }
 
@@ -121,7 +122,7 @@ watch([() => props.agent?.id, () => props.entry?.path], () => { void load() }, {
   <Teleport to="body">
     <div
       v-if="entry"
-      ref="dialogRoot" role="dialog" aria-modal="true" aria-label="文件预览"
+      ref="dialogRoot" role="dialog" aria-modal="true" :aria-label="$t('common.8533')"
       class="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-3 backdrop-blur-[2px] animate-fade"
       @click.self="close"
     >
@@ -141,22 +142,20 @@ watch([() => props.agent?.id, () => props.entry?.path], () => { void load() }, {
             class="inline-flex items-center gap-1 rounded-lg bg-[#F4F4F6] px-2.5 py-1.5 text-[11px] font-medium text-[#18181B] hover:bg-[#E4E4E8] dark:bg-[#18181B]/15 dark:text-[#D4D4D8] dark:hover:bg-[#18181B]/25"
             download
           >
-            <Download class="h-3.5 w-3.5" /> 下载
-          </a>
+            <Download class="h-3.5 w-3.5" />{{ $t('agents.0369') }}</a>
           <button
             type="button"
             class="rounded-lg p-1.5 text-[#8A8A93] hover:bg-[#F4F4F5] hover:text-[#111113] dark:text-[#8A8A93] dark:hover:bg-white/10 dark:hover:text-white"
-            title="关闭"
+            :title="$t('vm.0037')"
             @click="close"
-           aria-label="关闭">
+           :aria-label="$t('vm.0037')">
             <X class="h-4 w-4" />
           </button>
         </header>
 
         <div class="relative flex-1 overflow-auto bg-[#FAFAFB] p-4 dark:bg-[#141416]">
           <div v-if="loading" class="flex h-full items-center justify-center gap-2 text-[12px] text-[#52525B] dark:text-[#8A8A93]">
-            <Loader2 class="h-4 w-4 animate-spin" /> 正在读取文件…
-          </div>
+            <Loader2 class="h-4 w-4 animate-spin" />{{ $t('vm.0089') }}</div>
           <div v-else-if="error" class="flex h-full flex-col items-center justify-center gap-2 text-center">
             <AlertTriangle class="h-6 w-6 text-[#B42318]" />
             <p class="text-[12px] text-[#B42318]">{{ error }}</p>
@@ -169,10 +168,9 @@ watch([() => props.agent?.id, () => props.entry?.path], () => { void load() }, {
           </div>
           <div v-else-if="isText && !isBinary" class="flex h-full flex-col gap-2">
             <div v-if="truncated" class="flex flex-wrap items-center gap-2 rounded-lg bg-[#FFFBEB] px-3 py-2 text-[11px] text-[#B45309] dark:bg-[#B45309]/15 dark:text-[#B45309]">
-              <span>文件较大，仅展示前 512 KB，完整内容请直接下载查看。</span>
+              <span>{{ $t('vm.0090') }}</span>
               <a :href="downloadUrl" download class="inline-flex items-center gap-1 font-medium underline underline-offset-2">
-                <Download class="h-3 w-3" /> 直接下载
-              </a>
+                <Download class="h-3 w-3" />{{ $t('vm.0091') }}</a>
             </div>
             <textarea
               v-if="mode === 'edit'"
@@ -183,15 +181,15 @@ watch([() => props.agent?.id, () => props.entry?.path], () => { void load() }, {
             <pre
               v-else
               class="m-0 h-full min-h-[240px] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-[#EAEAEF] bg-white p-3 font-mono text-[13px] leading-relaxed text-[#111113] dark:border-white/10 dark:bg-[#111113] dark:text-[#E4E4E7]"
-            >{{ text || '（空文件，点击“编辑”写入内容）' }}</pre>
+            >{{ text || $t('vm.0092') }}</pre>
           </div>
           <div v-else class="flex h-full flex-col items-center justify-center gap-2 text-center">
             <FileText class="h-7 w-7 text-[#8A8A93]" />
             <p class="text-[12px] text-[#52525B] dark:text-[#8A8A93]">
-              {{ isBinary ? `该文件为二进制内容（${formatBytes(size)}），无法在线预览。` : '该类型暂不支持在线预览，请下载后查看。' }}
+              {{ isBinary ? $t('vm.0093', { 0: formatBytes(size) }) : $t('vm.0094') }}
             </p>
             <a :href="downloadUrl" class="inline-flex items-center gap-1 rounded-lg bg-[#18181B] px-3 py-1.5 text-[12px] font-medium text-white" download>
-              <Download class="h-3.5 w-3.5" /> 直接下载（{{ formatBytes(size) }}）
+              <Download class="h-3.5 w-3.5" />{{ $t('vm.0095') }}{{ formatBytes(size) }}）
             </a>
           </div>
         </div>
@@ -200,8 +198,8 @@ watch([() => props.agent?.id, () => props.entry?.path], () => { void load() }, {
           v-if="isText && !isBinary && !loading && !error"
           class="flex items-center gap-2 border-t border-[#EAEAEF] px-4 py-2.5 dark:border-white/10"
         >
-          <span class="text-[11px] text-[#8A8A93] dark:text-[#8A8A93]">{{ text.length }} 字符</span>
-          <span v-if="dirty" class="text-[11px] text-[#B45309] dark:text-[#B45309]">未保存</span>
+          <span class="text-[11px] text-[#8A8A93] dark:text-[#8A8A93]">{{ text.length }}{{ $t('vm.0096') }}</span>
+          <span v-if="dirty" class="text-[11px] text-[#B45309] dark:text-[#B45309]">{{ $t('agents.0377') }}</span>
           <span class="flex-1" />
           <button
             v-if="mode === 'view'"
@@ -209,16 +207,14 @@ watch([() => props.agent?.id, () => props.entry?.path], () => { void load() }, {
             class="inline-flex items-center gap-1 rounded-lg border border-[#EAEAEF] px-3 py-1.5 text-[12px] text-[#111113] hover:border-[#18181B] hover:text-[#18181B] dark:border-white/15 dark:text-[#E4E4E7]"
             @click="mode = 'edit'"
           >
-            <Pencil class="h-3.5 w-3.5" /> 编辑
-          </button>
+            <Pencil class="h-3.5 w-3.5" />{{ $t('vm.0066') }}</button>
           <button
             v-else
             type="button"
             class="inline-flex items-center gap-1 rounded-lg border border-[#EAEAEF] px-3 py-1.5 text-[12px] text-[#111113] hover:border-[#18181B] hover:text-[#18181B] dark:border-white/15 dark:text-[#E4E4E7]"
             @click="mode = 'view'"
           >
-            <Eye class="h-3.5 w-3.5" /> 只读
-          </button>
+            <Eye class="h-3.5 w-3.5" />{{ $t('vm.0097') }}</button>
           <button
             type="button"
             class="inline-flex items-center gap-1 rounded-lg bg-[#18181B] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-[#2A2A2E] disabled:cursor-not-allowed disabled:opacity-50"
@@ -226,8 +222,7 @@ watch([() => props.agent?.id, () => props.entry?.path], () => { void load() }, {
             @click="save"
           >
             <Loader2 v-if="saving" class="h-3.5 w-3.5 animate-spin" />
-            <Save v-else class="h-3.5 w-3.5" /> 保存
-          </button>
+            <Save v-else class="h-3.5 w-3.5" />{{ $t('agents.0178') }}</button>
         </footer>
       </div>
     </div>

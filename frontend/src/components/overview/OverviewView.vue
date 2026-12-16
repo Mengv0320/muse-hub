@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, onMounted, ref } from 'vue'
 import { Activity, Bot, Clock, Gauge, Image, ListChecks, Mail, MessageSquare, Monitor, Plus, Radar, RefreshCw, Search, ShieldCheck } from 'lucide-vue-next'
 import { agentApi } from '@/api/agents'
@@ -41,17 +42,17 @@ defineExpose({ openQuotaCenter })
 function onPreviewTakeover(item: VmPreviewItem) {
   const agent = props.agents.find((a) => a.id === item.agent_id)
   if (agent) emit('openVm', agent)
-  else emit('toast', { text: '未找到对应 Muse，无法接管', tone: 'error' })
+  else emit('toast', { text: i18nText("tasks.0020"), tone: 'error' })
 }
 
 const kpis = computed(() => {
   const d = data.value
   if (!d) return []
   return [
-    { label: '在线军团', value: `${d.agents_summary.online}/${d.agents_summary.total}`, sub: `${d.agents_summary.working} 个正在执行`, icon: Bot },
-    { label: '平均剩余额度', value: d.quota_summary.average_remaining_percent == null ? '—' : `${d.quota_summary.average_remaining_percent}%`, sub: `已检测 ${d.quota_summary.checked_count} · 加油包 ${d.quota_summary.total_topup_balance}`, icon: Gauge },
-    { label: '活跃任务', value: d.tasks_summary.pending + d.tasks_summary.running + d.tasks_summary.waiting_human, sub: `排队 ${d.tasks_summary.pending} · 进行 ${d.tasks_summary.running}`, icon: ListChecks },
-    { label: '待处理审批', value: d.pending_approvals_count, sub: '点击进入审批中心', icon: ShieldCheck },
+    { label: i18nText("tasks.0021"), value: `${d.agents_summary.online}/${d.agents_summary.total}`, sub: i18nText("tasks.0022", { 0: d.agents_summary.working }), icon: Bot },
+    { label: i18nText("tasks.0023"), value: d.quota_summary.average_remaining_percent == null ? '—' : `${d.quota_summary.average_remaining_percent}%`, sub: i18nText("tasks.0024", { 0: d.quota_summary.checked_count, "1": d.quota_summary.total_topup_balance }), icon: Gauge },
+    { label: i18nText("tasks.0025"), value: d.tasks_summary.pending + d.tasks_summary.running + d.tasks_summary.waiting_human, sub: i18nText("tasks.0026", { 0: d.tasks_summary.pending, "1": d.tasks_summary.running }), icon: ListChecks },
+    { label: i18nText("tasks.0027"), value: d.pending_approvals_count, sub: i18nText("tasks.0028"), icon: ShieldCheck },
   ]
 })
 
@@ -63,7 +64,7 @@ const activeTaskCount = computed(() => {
 async function load() {
   loading.value = true
   try { data.value = await overviewApi.get() }
-  catch (err) { emit('toast', { text: err instanceof ApiError ? err.message : '加载总览失败', tone: 'error' }) }
+  catch (err) { emit('toast', { text: err instanceof ApiError ? err.message : i18nText("tasks.0029"), tone: 'error' }) }
   finally { loading.value = false }
 }
 
@@ -74,9 +75,9 @@ async function inspect() {
     await load()
     emit('refreshed')
     const bad = res.results.filter((r) => !r.ok).length
-    emit('toast', { text: bad ? `巡检完成：${res.checked} 个 Muse，${bad} 个异常` : `巡检完成：${res.checked} 个 Muse 全部在线`, tone: bad ? 'error' : 'success' })
+    emit('toast', { text: bad ? i18nText("tasks.0030", { 0: res.checked, "1": bad }) : i18nText("tasks.0031", { 0: res.checked }), tone: bad ? 'error' : 'success' })
   } catch (err) {
-    emit('toast', { text: err instanceof ApiError ? err.message : '一键巡检失败', tone: 'error' })
+    emit('toast', { text: err instanceof ApiError ? err.message : i18nText("tasks.0032"), tone: 'error' })
   } finally { inspecting.value = false }
 }
 
@@ -92,7 +93,7 @@ function handleAlert(kind: string, alert: OverviewAlertOut) {
 async function handleFailover(alert: OverviewAlertOut) {
   if (failoverBusy.value !== null) return
   if (!alert.agent_id) {
-    emit('toast', { text: '该告警缺少成员信息，无法转移待办', tone: 'error' })
+    emit('toast', { text: i18nText("tasks.0033"), tone: 'error' })
     return
   }
   failoverBusy.value = alert.agent_id
@@ -101,18 +102,18 @@ async function handleFailover(alert: OverviewAlertOut) {
     await load()
     emit('refreshed')
     const text = res.reassigned_count
-      ? `已转移 ${res.reassigned_count} 条待办${res.skipped_count ? `，跳过 ${res.skipped_count} 条` : ''}`
+      ? i18nText("tasks.0034", { 0: res.reassigned_count, "1": res.skipped_count ? i18nText("tasks.0395", { 0: res.skipped_count }) : '' })
       : res.skipped_count
-        ? `没有可转移的待办，已跳过 ${res.skipped_count} 条`
-        : '当前没有待转移的待办'
+        ? i18nText("tasks.0035", { 0: res.skipped_count })
+        : i18nText("tasks.0036")
     emit('toast', { text, tone: res.reassigned_count ? 'success' : 'info' })
   } catch (err) {
-    emit('toast', { text: err instanceof ApiError ? err.message : '转移待办失败，请稍后重试', tone: 'error' })
+    emit('toast', { text: err instanceof ApiError ? err.message : i18nText("tasks.0037"), tone: 'error' })
   } finally { failoverBusy.value = null }
 }
 
 function statusLabel(a: AgentOut): string {
-  const map: Record<string, string> = { idle: '空闲', thinking: '思考中', working: '工作中', discussing: '讨论中', waiting_human: '待审批', auth_expired: '登录失效', offline: '离线', pending_handshake: '待交手' }
+  const map: Record<string, string> = { idle: i18nText("agents.0785"), thinking: i18nText("tasks.0038"), working: i18nText("tasks.0039"), discussing: i18nText("tasks.0040"), waiting_human: i18nText("agents.0054"), auth_expired: i18nText("layout.0042"), offline: i18nText("agents.0056"), pending_handshake: i18nText("agents.0055") }
   return map[a.status] || a.status
 }
 function statusTone(a: AgentOut): string {
@@ -125,20 +126,20 @@ function remaining(a: AgentOut): number | null {
   return a.quota_percent_used == null ? null : Math.max(0, Math.min(100, Math.round(100 - a.quota_percent_used)))
 }
 function channelName(id: number): string {
-  return props.channels.find((c) => c.id === id)?.name || `频道 #${id}`
+  return props.channels.find((c) => c.id === id)?.name || i18nText("tasks.0041", { 0: id })
 }
 function agentHandle(id: number | null, handle: string | null): string {
-  return handle ? '@' + handle : id ? '@' + id : '待领取'
+  return handle ? '@' + handle : id ? '@' + id : i18nText("tasks.0042")
 }
 function timeAgo(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime()
-  if (diff < 60000) return '刚刚'
-  if (diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前'
-  if (diff < 86400000) return Math.floor(diff / 3600000) + ' 小时前'
-  return Math.floor(diff / 86400000) + ' 天前'
+  if (diff < 60000) return i18nText("settings.0067")
+  if (diff < 3600000) return Math.floor(diff / 60000) + i18nText("tasks.0043")
+  if (diff < 86400000) return Math.floor(diff / 3600000) + i18nText("tasks.0044")
+  return Math.floor(diff / 86400000) + i18nText("tasks.0045")
 }
 function nextRun(iso: string | null): string {
-  if (!iso) return '未排期'
+  if (!iso) return i18nText("tasks.0046")
   return new Date(iso).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
 }
 onMounted(load)
@@ -148,29 +149,29 @@ onMounted(load)
   <main class="flex-1 min-w-0 flex flex-col bg-[#F7F7F8] overflow-hidden">
     <header class="h-[56px] px-3.5 sm:px-6 bg-white/90 backdrop-blur-md border-b border-[#ECECEF] flex items-center justify-between gap-2 shrink-0">
       <div class="min-w-0">
-        <h1 class="text-[15px] font-semibold text-[#111113] tracking-[-0.01em] flex items-center gap-2 truncate"><Radar class="w-4 h-4 text-[#52525B] shrink-0" />全局总览</h1>
+        <h1 class="text-[15px] font-semibold text-[#111113] tracking-[-0.01em] flex items-center gap-2 truncate"><Radar class="w-4 h-4 text-[#52525B] shrink-0" />{{ $t('tasks.0047') }}</h1>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button title="刷新总览" class="w-8 h-8 rounded-xl border border-[#E4E4E8] bg-white text-[#6E6E77] hover:text-[#111113] hover:border-[#C7C7D1] pressable flex items-center justify-center shrink-0" :disabled="loading" @click="load" aria-label="刷新总览"><RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" /></button>
-        <button class="h-8 px-2.5 rounded-xl bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[#111113] text-xs font-medium pressable inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" :disabled="inspecting" @click="inspect"><Activity class="w-3.5 h-3.5 text-[#52525B]" /><span class="sm:hidden">巡检</span><span class="hidden sm:inline">{{ inspecting ? '巡检中…' : '一键巡检' }}</span></button>
-        <button class="h-8 px-3 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium pressable inline-flex items-center gap-1 whitespace-nowrap shrink-0" @click="emit('openAddAgent')"><Plus class="w-3.5 h-3.5" /><span class="sm:hidden">接入</span><span class="hidden sm:inline">接入 Muse</span></button>
+        <button :title="$t('common.4153')" class="w-8 h-8 rounded-xl border border-[#E4E4E8] bg-white text-[#6E6E77] hover:text-[#111113] hover:border-[#C7C7D1] pressable flex items-center justify-center shrink-0" :disabled="loading" @click="load" :aria-label="$t('common.4153')"><RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" /></button>
+        <button class="h-8 px-2.5 rounded-xl bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[#111113] text-xs font-medium pressable inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" :disabled="inspecting" @click="inspect"><Activity class="w-3.5 h-3.5 text-[#52525B]" /><span class="sm:hidden">{{ $t('tasks.0048') }}</span><span class="hidden sm:inline">{{ inspecting ? $t('agents.0109') : $t('agents.0110') }}</span></button>
+        <button class="h-8 px-3 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium pressable inline-flex items-center gap-1 whitespace-nowrap shrink-0" @click="emit('openAddAgent')"><Plus class="w-3.5 h-3.5" /><span class="sm:hidden">{{ $t('agents.0121') }}</span><span class="hidden sm:inline">{{ $t('chat.0216') }}</span></button>
       </div>
     </header>
 
     <div class="flex-1 overflow-y-auto feishu-scroll px-3.5 py-4 sm:px-6 sm:py-5">
       <div class="max-w-[1080px] mx-auto space-y-4">
-        <div v-if="!data && loading" class="py-16 text-center text-xs text-[#8A8A93]">正在汇总全局态势…</div>
+        <div v-if="!data && loading" class="py-16 text-center text-xs text-[#8A8A93]">{{ $t('tasks.0049') }}</div>
         <template v-else-if="data">
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-            <button class="h-8 px-3 rounded-xl border border-[#EAEAEF] bg-white hover:border-[#C7C7D1] text-[#111113] text-xs font-medium pressable inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" @click="memoryOpen = true"><Search class="w-3.5 h-3.5 text-[#6E6E77]" />记忆联搜</button>
-            <button class="h-8 px-3 rounded-xl border border-[#EAEAEF] bg-white hover:border-[#C7C7D1] text-[#111113] text-xs font-medium pressable inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" @click="galleryOpen = true"><Image class="w-3.5 h-3.5 text-[#6E6E77]" />作品墙</button>
-            <button class="h-8 px-3 rounded-xl border border-[#EAEAEF] bg-white hover:border-[#C7C7D1] text-[#111113] text-xs font-medium pressable inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" @click="emailOpen = true"><Mail class="w-3.5 h-3.5 text-[#6E6E77]" />军团邮箱</button>
+            <button class="h-8 px-3 rounded-xl border border-[#EAEAEF] bg-white hover:border-[#C7C7D1] text-[#111113] text-xs font-medium pressable inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" @click="memoryOpen = true"><Search class="w-3.5 h-3.5 text-[#6E6E77]" />{{ $t('agents.0115') }}</button>
+            <button class="h-8 px-3 rounded-xl border border-[#EAEAEF] bg-white hover:border-[#C7C7D1] text-[#111113] text-xs font-medium pressable inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" @click="galleryOpen = true"><Image class="w-3.5 h-3.5 text-[#6E6E77]" />{{ $t('layout.0031') }}</button>
+            <button class="h-8 px-3 rounded-xl border border-[#EAEAEF] bg-white hover:border-[#C7C7D1] text-[#111113] text-xs font-medium pressable inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" @click="emailOpen = true"><Mail class="w-3.5 h-3.5 text-[#6E6E77]" />{{ $t('agents.0117') }}</button>
           </div>
 
           <OverviewAlertsBanner :alerts="data.alerts" @action="handleAlert($event.kind, $event.alert)" @failover="handleFailover" />
 
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <button v-for="k in kpis" :key="k.label" class="text-left p-4 rounded-2xl bg-white border border-[#EAEAEF] pressable hover:border-[#D0D0D8] hover:shadow-[0_4px_16px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow]" @click="k.label === '待处理审批' ? emit('openApprovals') : k.label === '平均剩余额度' ? openQuotaCenter() : load()">
+            <button v-for="k in kpis" :key="k.label" class="text-left p-4 rounded-2xl bg-white border border-[#EAEAEF] pressable hover:border-[#D0D0D8] hover:shadow-[0_4px_16px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow]" @click="k.label === $t('tasks.0027') ? emit('openApprovals') : k.label === $t('tasks.0023') ? openQuotaCenter() : load()">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[12px] font-medium text-[#6E6E77] truncate">{{ k.label }}</span>
                 <component :is="k.icon" class="w-4 h-4 text-[#A1A1AA] shrink-0" />
@@ -183,26 +184,26 @@ onMounted(load)
           <VmPreviewWall :agents="agents" @takeover="onPreviewTakeover" />
 
           <div class="lg:hidden flex items-center gap-1 p-1 rounded-xl bg-[#ECECEF] text-xs">
-            <button class="flex-1 min-h-[34px] rounded-lg pressable" :class="mobileTab === 'fleet' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-[#6E6E77]'" @click="mobileTab = 'fleet'">军团矩阵</button>
-            <button class="flex-1 min-h-[34px] rounded-lg pressable" :class="mobileTab === 'tasks' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-[#6E6E77]'" @click="mobileTab = 'tasks'">活跃任务</button>
-            <button class="flex-1 min-h-[34px] rounded-lg pressable" :class="mobileTab === 'jobs' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-[#6E6E77]'" @click="mobileTab = 'jobs'">近期定时</button>
+            <button class="flex-1 min-h-[34px] rounded-lg pressable" :class="mobileTab === 'fleet' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-[#6E6E77]'" @click="mobileTab = 'fleet'">{{ $t('tasks.0050') }}</button>
+            <button class="flex-1 min-h-[34px] rounded-lg pressable" :class="mobileTab === 'tasks' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-[#6E6E77]'" @click="mobileTab = 'tasks'">{{ $t('tasks.0025') }}</button>
+            <button class="flex-1 min-h-[34px] rounded-lg pressable" :class="mobileTab === 'jobs' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-[#6E6E77]'" @click="mobileTab = 'jobs'">{{ $t('tasks.0051') }}</button>
           </div>
 
           <div class="lg:grid lg:grid-cols-[1.15fr_1fr] lg:gap-4 space-y-4 lg:space-y-0 items-start">
             <section class="rounded-2xl bg-white border border-[#EAEAEF] overflow-hidden" :class="mobileTab === 'fleet' ? '' : 'hidden lg:block'">
-              <div class="px-4 py-3 border-b border-[#F1F1F3] flex items-center justify-between"><span class="text-[13px] font-semibold text-[#111113]">军团矩阵</span><span class="text-[11px] text-[#8A8A93] tabular-nums">{{ data.agents_summary.online }} 在线 · {{ data.agents_summary.low_quota }} 低额度</span></div>
-              <div v-if="!agents.length" class="py-10 text-center text-xs text-[#8A8A93]">还没有接入 Muse</div>
+              <div class="px-4 py-3 border-b border-[#F1F1F3] flex items-center justify-between"><span class="text-[13px] font-semibold text-[#111113]">{{ $t('tasks.0050') }}</span><span class="text-[11px] text-[#8A8A93] tabular-nums">{{ data.agents_summary.online }}{{ $t('tasks.0052') }}{{ data.agents_summary.low_quota }}{{ $t('tasks.0053') }}</span></div>
+              <div v-if="!agents.length" class="py-10 text-center text-xs text-[#8A8A93]">{{ $t('tasks.0054') }}</div>
               <div v-else class="divide-y divide-[#F1F1F3] max-h-[420px] overflow-y-auto feishu-scroll">
                 <div v-for="a in agents" :key="a.id" class="px-4 py-3 flex items-center gap-3 hover:bg-[#FAFAFB] transition-colors">
                   <div class="relative w-9 h-9 rounded-xl bg-[#ECEEF2] text-[#27272A] text-xs font-semibold flex items-center justify-center shrink-0 ring-1 ring-black/[0.05]">{{ a.handle.slice(0, 2).toUpperCase() }}<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white" :class="statusTone(a)" /></div>
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2"><span class="text-[13px] font-medium text-[#111113] truncate">{{ a.display_name }}</span><span class="text-[11px] text-[#8A8A93] shrink-0">{{ statusLabel(a) }}</span></div>
-                    <div class="text-[11px] text-[#8A8A93] truncate mt-0.5">{{ a.current_step || (a.status === 'idle' ? '空闲在线' : '等待下一步') }}</div>
+                    <div class="text-[11px] text-[#8A8A93] truncate mt-0.5">{{ a.current_step || (a.status === 'idle' ? $t('agents.0057') : $t('tasks.0055')) }}</div>
                     <div class="mt-1.5 flex items-center gap-2"><div class="h-1 rounded-full bg-[#ECECEF] flex-1 overflow-hidden"><div class="h-full rounded-full transition-all" :class="(remaining(a) ?? 100) < 20 ? 'bg-[#EF4444]' : 'bg-[#18181B]'" :style="{ width: (remaining(a) ?? 0) + '%' }" /></div><span class="text-[10px] font-mono tabular-nums text-[#6E6E77] shrink-0">{{ remaining(a) == null ? '—' : remaining(a) + '%' }}</span></div>
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
-                    <button title="1v1 单聊" class="w-8 h-8 rounded-xl bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[#52525B] hover:text-[#111113] pressable flex items-center justify-center" @click="emit('openDm', a.id)" aria-label="1v1 单聊"><MessageSquare class="w-3.5 h-3.5" /></button>
-                    <button v-if="a.transport === 'muse_direct'" title="看 VM 接管" class="w-8 h-8 rounded-xl bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[#52525B] hover:text-[#111113] pressable flex items-center justify-center" @click="emit('openVm', a)" aria-label="看 VM 接管"><Monitor class="w-3.5 h-3.5" /></button>
+                    <button :title="$t('agents.0068')" class="w-8 h-8 rounded-xl bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[#52525B] hover:text-[#111113] pressable flex items-center justify-center" @click="emit('openDm', a.id)" :aria-label="$t('agents.0068')"><MessageSquare class="w-3.5 h-3.5" /></button>
+                    <button v-if="a.transport === 'muse_direct'" :title="$t('chat.0185')" class="w-8 h-8 rounded-xl bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[#52525B] hover:text-[#111113] pressable flex items-center justify-center" @click="emit('openVm', a)" :aria-label="$t('chat.0185')"><Monitor class="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
               </div>
@@ -210,17 +211,17 @@ onMounted(load)
 
             <div class="space-y-4">
               <section class="rounded-2xl bg-white border border-[#EAEAEF] overflow-hidden" :class="mobileTab === 'tasks' ? '' : 'hidden lg:block'">
-                <div class="px-4 py-3 border-b border-[#F1F1F3] flex items-center justify-between"><span class="text-[13px] font-semibold text-[#111113]">活跃任务</span><span class="text-[11px] text-[#8A8A93] tabular-nums">{{ activeTaskCount }} 项</span></div>
-                <div v-if="!data.active_tasks.length" class="py-8 text-center text-xs text-[#8A8A93]">暂无跨频道活跃任务</div>
+                <div class="px-4 py-3 border-b border-[#F1F1F3] flex items-center justify-between"><span class="text-[13px] font-semibold text-[#111113]">{{ $t('tasks.0025') }}</span><span class="text-[11px] text-[#8A8A93] tabular-nums">{{ activeTaskCount }}{{ $t('agents.0402') }}</span></div>
+                <div v-if="!data.active_tasks.length" class="py-8 text-center text-xs text-[#8A8A93]">{{ $t('tasks.0056') }}</div>
                 <button v-for="t in data.active_tasks" :key="t.id" class="w-full text-left px-4 py-3 border-b border-[#F1F1F3] last:border-0 pressable hover:bg-[#FAFAFB] transition-colors" @click="emit('openChannelTask', t.channel_id)">
-                  <div class="flex items-start justify-between gap-2"><span class="text-[12.5px] font-medium text-[#111113] truncate">#{{ t.id }} {{ t.title }}</span><span class="text-[10.5px] px-1.5 py-0.5 rounded-md font-medium shrink-0" :class="t.status === 'running' ? 'bg-[#F1F1F3] text-[#111113]' : 'bg-[#FEF3C7] text-[#92400E]'">{{ t.status === 'running' ? '进行中 ' + t.progress + '%' : t.status === 'waiting_human' ? '待审批' : '排队中' }}</span></div>
+                  <div class="flex items-start justify-between gap-2"><span class="text-[12.5px] font-medium text-[#111113] truncate">#{{ t.id }} {{ t.title }}</span><span class="text-[10.5px] px-1.5 py-0.5 rounded-md font-medium shrink-0" :class="t.status === 'running' ? 'bg-[#F1F1F3] text-[#111113]' : 'bg-[#FEF3C7] text-[#92400E]'">{{ t.status === 'running' ? $t('tasks.0057') + t.progress + '%' : t.status === 'waiting_human' ? $t('agents.0054') : $t('tasks.0058') }}</span></div>
                   <div class="mt-1 flex items-center justify-between gap-2 text-[11px] text-[#8A8A93]"><span class="truncate">{{ channelName(t.channel_id) }} · {{ agentHandle(t.assignee_agent_id, t.assignee_handle) }}</span><span class="shrink-0 tabular-nums">{{ timeAgo(t.updated_at) }}</span></div>
                 </button>
               </section>
 
               <section class="rounded-2xl bg-white border border-[#EAEAEF] overflow-hidden" :class="mobileTab === 'jobs' ? '' : 'hidden lg:block'">
-                <div class="px-4 py-3 border-b border-[#F1F1F3] flex items-center justify-between"><span class="text-[13px] font-semibold text-[#111113]">近期定时</span><span class="text-[11px] text-[#8A8A93]">未来 8 项</span></div>
-                <div v-if="!data.upcoming_jobs.length" class="py-8 text-center text-xs text-[#8A8A93]">暂无启用的定时任务</div>
+                <div class="px-4 py-3 border-b border-[#F1F1F3] flex items-center justify-between"><span class="text-[13px] font-semibold text-[#111113]">{{ $t('tasks.0051') }}</span><span class="text-[11px] text-[#8A8A93]">{{ $t('tasks.0059') }}</span></div>
+                <div v-if="!data.upcoming_jobs.length" class="py-8 text-center text-xs text-[#8A8A93]">{{ $t('tasks.0060') }}</div>
                 <button v-for="j in data.upcoming_jobs" :key="j.id" class="w-full text-left px-4 py-2.5 border-b border-[#F1F1F3] last:border-0 pressable hover:bg-[#FAFAFB] transition-colors" @click="emit('openChat', j.channel_id)">
                   <div class="flex items-center justify-between gap-2"><span class="text-[12.5px] font-medium text-[#111113] truncate">{{ j.title }}</span><span class="text-[11px] font-mono tabular-nums shrink-0" :class="j.last_status === 'error' ? 'text-[#EF4444]' : 'text-[#8A8A93]'">{{ nextRun(j.next_run_at) }}</span></div>
                   <div class="mt-0.5 text-[11px] text-[#8A8A93] truncate">{{ channelName(j.channel_id) }}<span v-if="j.last_error" class="text-[#EF4444]"> · {{ j.last_error }}</span></div>

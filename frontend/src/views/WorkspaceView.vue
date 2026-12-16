@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { confirmDialog } from '@/composables/useConfirm'
 import { useAuthStore } from '@/stores/auth'
@@ -117,7 +118,7 @@ onMounted(async () => {
   if (auth.token) {
     store.bindRealtime(auth.token)
     try { await store.refreshAll() }
-    catch (err) { store.pushToast(err instanceof ApiError ? err.message : '加载工作台失败', 'error') }
+    catch (err) { store.pushToast(err instanceof ApiError ? err.message : i18nText("layout.0065"), 'error') }
   }
 })
 onUnmounted(() => store.teardownRealtime())
@@ -126,7 +127,7 @@ function openCreateAgent() { editingAgent.value = null; addAgentOpen.value = tru
 function openTaskFromMessage(msg: MessageOut) {
   const firstLine = msg.content.trim().split('\n')[0].trim().slice(0, 40)
   taskDraft.value = {
-    title: firstLine || `来自消息 #${msg.id} 的任务`,
+    title: firstLine || i18nText("layout.0066", { 0: msg.id }),
     instruction: msg.content,
     assigneeId: msg.sender_type === 'agent' ? msg.sender_id : null,
   }
@@ -156,7 +157,7 @@ async function onPaletteAction(action: string) {
   else if (action === 'dispatch-task') {
     if (!store.activeChannel) {
       const first = store.channels[0]
-      if (!first) { store.pushToast('请先创建一个频道后再派发任务', 'info'); return }
+      if (!first) { store.pushToast(i18nText("layout.0067"), 'info'); return }
       await store.selectChannel(first.id)
     }
     taskDraft.value = null
@@ -167,9 +168,9 @@ async function onPaletteAction(action: string) {
     try {
       const res = await agentApi.healthCheck(true)
       const bad = res.results.filter((r) => !r.ok).length
-      store.pushToast(bad ? `巡检完成：${res.checked} 个 Muse，${bad} 个异常` : `巡检完成：${res.checked} 个 Muse 全部在线`, bad ? 'error' : 'success')
+      store.pushToast(bad ? i18nText("tasks.0030", { 0: res.checked, "1": bad }) : i18nText("tasks.0031", { 0: res.checked }), bad ? 'error' : 'success')
       await store.refreshAll()
-    } catch (err) { store.pushToast(err instanceof ApiError ? err.message : '军团巡检失败', 'error') }
+    } catch (err) { store.pushToast(err instanceof ApiError ? err.message : i18nText("layout.0068"), 'error') }
   } else if (action === 'quota-center') {
     activeNav.value = 'overview'
     await nextTick()
@@ -186,7 +187,7 @@ async function onChannelModalUpdated(msg: string, selectId?: number) {
   if (selectId) { await store.selectChannel(selectId); activeNav.value = 'chat'; mobileChatDetailOpen.value = true }
 }
 function onLogoutConfirmed() { store.teardownRealtime(); auth.logout() }
-async function onLogout() { if (await confirmDialog('确认退出当前登录？退出后需要重新输入密码。')) onLogoutConfirmed() }
+async function onLogout() { if (await confirmDialog(i18nText("layout.0027"))) onLogoutConfirmed() }
 </script>
 
 <template>

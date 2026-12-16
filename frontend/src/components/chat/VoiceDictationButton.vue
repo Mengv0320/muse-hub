@@ -17,12 +17,13 @@
       <Square v-else-if="state === 'recording'" class="h-4 w-4" aria-hidden="true" />
       <MicOff v-else-if="disabled" class="h-4 w-4" aria-hidden="true" />
       <Mic v-else class="h-4 w-4" aria-hidden="true" />
-      <span class="hidden sm:inline">{{ state === 'idle' ? '听写' : label }}</span>
+      <span class="hidden sm:inline">{{ state === 'idle' ? $t('chat.0239') : label }}</span>
     </button>
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Loader2, Mic, MicOff, Square } from 'lucide-vue-next'
 import { MAX_AUDIO_BYTES, pickSampleRate, transcribeAudio } from '@/api/voiceAvatarDiag'
@@ -57,10 +58,10 @@ const clock = computed(() => {
 })
 
 const label = computed(() => {
-  if (state.value === 'recording') return '停止录音'
-  if (state.value === 'requesting') return '等待授权'
-  if (state.value === 'uploading') return '转写中'
-  return '语音输入'
+  if (state.value === 'recording') return i18nText("chat.0225")
+  if (state.value === 'requesting') return i18nText("chat.0226")
+  if (state.value === 'uploading') return i18nText("chat.0227")
+  return i18nText("chat.0228")
 })
 
 const buttonClass = computed(() =>
@@ -95,15 +96,15 @@ function release(): void {
 function describeMicError(error: unknown): string {
   const name = error instanceof DOMException ? error.name : ''
   if (name === 'NotAllowedError' || name === 'SecurityError') {
-    return '麦克风权限被拒绝，请在浏览器地址栏放行后重试'
+    return i18nText("chat.0229")
   }
   if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-    return '未检测到可用麦克风，请检查设备连接'
+    return i18nText("chat.0230")
   }
   if (name === 'NotReadableError' || name === 'AbortError') {
-    return '麦克风被其他程序占用，请关闭后重试'
+    return i18nText("chat.0231")
   }
-  return '无法启动录音，请检查系统麦克风设置'
+  return i18nText("chat.0232")
 }
 
 async function finish(blob: Blob): Promise<void> {
@@ -116,13 +117,13 @@ async function finish(blob: Blob): Promise<void> {
   if (!blob.size) {
     state.value = 'idle'
     session.value = null
-    emit('error', '没有录到声音，请重试')
+    emit('error', i18nText("chat.0233"))
     return
   }
   if (blob.size > MAX_AUDIO_BYTES) {
     state.value = 'idle'
     session.value = null
-    emit('error', '录音超过 8MB，请缩短后重试')
+    emit('error', i18nText("chat.0234"))
     return
   }
   state.value = 'uploading'
@@ -137,10 +138,10 @@ async function finish(blob: Blob): Promise<void> {
         requestId: origin.seq,
       })
     }
-    else emit('error', '没有识别到文字，请靠近麦克风重试')
+    else emit('error', i18nText("chat.0235"))
   } catch (error) {
     if (session.value?.seq !== origin.seq) return
-    emit('error', error instanceof Error ? error.message : '语音转写失败，请重试')
+    emit('error', error instanceof Error ? error.message : i18nText("chat.0236"))
   } finally {
     if (session.value?.seq === origin.seq) {
       state.value = 'idle'
@@ -182,7 +183,7 @@ function openAudioContext(): void {
   }
 }
 
-/** 绑定数据回调后再 start()，确保停止时能拿到唯一一次 dataavailable。 */
+/** Bind the data callback before calling start() so stop() receives dataavailable exactly once. */
 function beginRecording(origin: DictationSession): boolean {
   const mime = pickMime()
   try {
@@ -208,7 +209,7 @@ function beginRecording(origin: DictationSession): boolean {
 
 async function start(): Promise<void> {
   if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-    emit('error', '当前浏览器不支持录音，请使用最新版 Chrome 或 Edge')
+    emit('error', i18nText("chat.0237"))
     return
   }
   const origin: DictationSession = {
@@ -238,7 +239,7 @@ async function start(): Promise<void> {
     release()
     state.value = 'idle'
     session.value = null
-    emit('error', '无法启动录音，请检查浏览器版本')
+    emit('error', i18nText("chat.0238"))
     return
   }
   state.value = 'recording'

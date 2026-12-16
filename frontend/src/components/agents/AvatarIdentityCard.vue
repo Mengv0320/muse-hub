@@ -35,11 +35,9 @@
           {{ initial }}
         </div>
         <div>
-          <h3 class="text-[13px] font-semibold text-[#111113] dark:text-[#E5E6EB]">
-            身份与形象
-          </h3>
+          <h3 class="text-[13px] font-semibold text-[#111113] dark:text-[#E5E6EB]">{{ $t('agents.0279') }}</h3>
           <p class="text-[12px] text-[#52525B] dark:text-[#A1A1AA]">
-            {{ identity.name || '未命名 Agent' }}
+            {{ identity.name || $t('agents.0280') }}
             <span v-if="identity.tagline">· {{ identity.tagline }}</span>
           </p>
         </div>
@@ -52,7 +50,7 @@
       >
         <Square v-if="speaking" class="h-4 w-4" aria-hidden="true" />
         <Volume2 v-else class="h-4 w-4" aria-hidden="true" />
-        <span>{{ speaking ? '停止朗读' : '朗读简介' }}</span>
+        <span>{{ speaking ? $t('agents.0281') : $t('agents.0282') }}</span>
       </button>
     </header>
 
@@ -65,22 +63,20 @@
 
     <dl class="mt-3 grid grid-cols-2 gap-2 text-[12px]">
       <div class="rounded-lg bg-[#F4F4F5] px-2.5 py-2 dark:bg-[#111113]">
-        <dt class="text-[#52525B] dark:text-[#A1A1AA]">形象版本</dt>
+        <dt class="text-[#52525B] dark:text-[#A1A1AA]">{{ $t('agents.0283') }}</dt>
         <dd class="mt-0.5 font-medium text-[#111113] dark:text-[#E5E6EB]">
-          {{ avatar.revision === null ? '未同步' : `第 ${avatar.revision} 版` }}
+          {{ avatar.revision === null ? $t('agents.0284') : $t('agents.0285', { 0: avatar.revision }) }}
         </dd>
       </div>
       <div class="rounded-lg bg-[#F4F4F5] px-2.5 py-2 dark:bg-[#111113]">
-        <dt class="text-[#52525B] dark:text-[#A1A1AA]">当前展示</dt>
+        <dt class="text-[#52525B] dark:text-[#A1A1AA]">{{ $t('agents.0286') }}</dt>
         <dd class="mt-0.5 truncate font-medium text-[#111113] dark:text-[#E5E6EB]">
-          {{ avatar.display_id || avatar.active_id || '未设置' }}
+          {{ avatar.display_id || avatar.active_id || $t('agents.0092') }}
         </dd>
       </div>
     </dl>
 
-    <p class="mt-2 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
-      共 {{ avatar.asset_count ?? avatar.assets.length }} 个形象资源
-      <template v-if="avatar.ready_asset_count !== undefined">· {{ avatar.ready_asset_count }} 个可预览</template>
+    <p class="mt-2 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">{{ $t('agents.0258') }}{{ avatar.asset_count ?? avatar.assets.length }}{{ $t('agents.0287') }}<template v-if="avatar.ready_asset_count !== undefined">· {{ avatar.ready_asset_count }}{{ $t('agents.0288') }}</template>
     </p>
 
     <div v-if="previews.size" class="mt-2 flex gap-2 overflow-x-auto">
@@ -114,21 +110,20 @@
           <span v-if="asset.family" class="text-[11px] text-[#8A8A93]">· {{ asset.family }}</span>
         </span>
         <span class="flex shrink-0 items-center gap-1.5">
-          <span class="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">{{ asset.kind || '资源' }}</span>
+          <span class="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">{{ asset.kind || $t('agents.0289') }}</span>
           <span
             v-if="asset.selected"
             class="rounded-[4px] bg-[#10B981]/10 px-1.5 py-0.5 text-[11px] text-[#059669] dark:bg-[#10B981]/15 dark:text-[#34D399]"
-          >
-            使用中
-          </span>
+          >{{ $t('agents.0290') }}</span>
         </span>
       </li>
     </ul>
-    <p v-else class="mt-3 text-[12px] text-[#52525B] dark:text-[#A1A1AA]">暂无形象资源。</p>
+    <p v-else class="mt-3 text-[12px] text-[#52525B] dark:text-[#A1A1AA]">{{ $t('agents.0291') }}</p>
   </section>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { Square, Volume2 } from 'lucide-vue-next'
 import type { AgentStatus } from '@/types/agents'
@@ -242,7 +237,7 @@ async function playIntro(): Promise<void> {
     .filter(Boolean)
     .join('，')
   if (!intro) {
-    emit('toast', '该 Agent 还没有身份介绍')
+    emit('toast', i18nText("agents.0277"))
     return
   }
   const controller = new AbortController()
@@ -253,7 +248,7 @@ async function playIntro(): Promise<void> {
     if (controller.signal.aborted) return
     const current = playAudioBlob(blob, controller.signal)
     playback = current
-    emit('toast', '正在播放身份介绍')
+    emit('toast', i18nText("agents.0278"))
     await current.finished
   } catch (error) {
     if (isAbortError(error) || (error instanceof SpeakError && error.code === 'cancelled')) return

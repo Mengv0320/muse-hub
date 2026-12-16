@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, onMounted, ref } from 'vue'
 import { RefreshCw, Zap } from 'lucide-vue-next'
 import { agentApi } from '@/api/agents'
@@ -36,7 +37,7 @@ async function load() {
   try {
     quota.value = await agentApi.getMuseQuota(props.agentId)
   } catch (e) {
-    error.value = e instanceof ApiError ? e.message : '额度读取失败'
+    error.value = e instanceof ApiError ? e.message : i18nText("agents.0200")
   } finally {
     loading.value = false
   }
@@ -51,20 +52,19 @@ onMounted(() => {
   <div class="pt-2.5 border-t border-[#F1F1F3] text-[11px]">
     <div class="flex items-center justify-between gap-2">
       <span class="inline-flex items-center gap-1 text-[#6E6E77] font-medium">
-        <Zap class="w-3 h-3 text-[#8A8A93]" />额度
-      </span>
+        <Zap class="w-3 h-3 text-[#8A8A93]" />{{ $t('agents.0229') }}</span>
       <div class="flex items-center gap-2">
-        <span v-if="quota && remainingPercent !== null" class="font-mono tabular-nums font-medium" :class="usageTone">剩余 {{ remainingPercent }}%</span>
-        <button title="刷新额度" :disabled="loading" class="text-[#8A8A93] hover:text-[#111113] disabled:opacity-50" @click="load" aria-label="刷新额度">
+        <span v-if="quota && remainingPercent !== null" class="font-mono tabular-nums font-medium" :class="usageTone">{{ $t('agents.0159') }}{{ remainingPercent }}%</span>
+        <button :title="$t('common.0158')" :disabled="loading" class="text-[#8A8A93] hover:text-[#111113] disabled:opacity-50" @click="load" :aria-label="$t('common.0158')">
           <RefreshCw class="w-3 h-3" :class="{ 'animate-spin': loading }" />
         </button>
-        <button class="text-[#6E6E77] hover:text-[#111113] font-medium" @click="emit('open-detail', agentId)">详情</button>
+        <button class="text-[#6E6E77] hover:text-[#111113] font-medium" @click="emit('open-detail', agentId)">{{ $t('agents.0230') }}</button>
       </div>
     </div>
-    <div v-if="loading" class="mt-1.5 text-[#8A8A93]">读取中…</div>
+    <div v-if="loading" class="mt-1.5 text-[#8A8A93]">{{ $t('agents.0231') }}</div>
     <div v-else-if="error" class="mt-1.5 flex items-center justify-between gap-2 text-[#D97706]">
       <span class="truncate">{{ error }}</span>
-      <button class="shrink-0 underline" @click="load">重试</button>
+      <button class="shrink-0 underline" @click="load">{{ $t('agents.0163') }}</button>
     </div>
     <template v-else-if="quota">
       <div v-if="remainingPercent !== null" class="mt-1.5 h-1 rounded-full bg-[#ECECEF] overflow-hidden">

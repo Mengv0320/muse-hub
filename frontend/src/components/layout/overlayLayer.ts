@@ -107,7 +107,7 @@ function listen() {
   window.addEventListener('popstate', onPopState)
 }
 
-/** 供 WorkspaceView 等外层接线使用：手动压入一层（例如“聊天详情”返回层级）。 */
+/** Used by outer callers such as WorkspaceView: manually push a layer (e.g. the Chat Details back layer). */
 export function pushOverlayLayer(options: {
   root: () => HTMLElement | null
   dismiss: () => void
@@ -132,7 +132,7 @@ export function pushOverlayLayer(options: {
   return id
 }
 
-/** 释放指定层；fromHistory=true 表示浏览器已经回退，无需再 back()。 */
+/** Release the given layer; fromHistory=true means the browser already navigated back, so do not call back() again. */
 export function releaseOverlayLayer(id: number, fromHistory = false) {
   const index = layers.findIndex((layer) => layer.id === id)
   if (index === -1) return
@@ -177,7 +177,7 @@ export function useOverlayLayer(options: {
   })
 }
 
-/** 移动端断点响应式判断（弹层只在窄屏接管 history / Escape）。 */
+/** Reactive mobile breakpoint check (only narrow screens take over history/Escape for overlays). */
 export function useMobileLayer(): () => boolean {
   if (typeof window.matchMedia !== 'function') return () => true
   const query = window.matchMedia('(max-width: 1023px)')

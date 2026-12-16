@@ -44,7 +44,7 @@ function openFullscreen() {
 <template>
   <header class="h-12 px-2 sm:px-4 border-b border-[#EAEAEF] bg-white flex items-center justify-between gap-2 shrink-0">
     <div class="flex items-center gap-1.5 min-w-0">
-      <button type="button" title="关闭 VM 画面" class="w-10 h-10 -ml-1 rounded-lg hover:bg-[#F4F4F5] text-[#52525B] inline-flex items-center justify-center shrink-0" @click="emit('close')" aria-label="关闭 VM 画面">
+      <button type="button" :title="$t('vm.0227')" class="w-10 h-10 -ml-1 rounded-lg hover:bg-[#F4F4F5] text-[#52525B] inline-flex items-center justify-center shrink-0" @click="emit('close')" :aria-label="$t('vm.0227')">
         <ArrowLeft class="w-4 h-4" />
       </button>
       <div class="w-7 h-7 rounded-lg bg-[#141416] text-[#D4D4D8] hidden sm:flex items-center justify-center shrink-0">
@@ -66,7 +66,7 @@ function openFullscreen() {
         :class="isUserControl ? 'bg-[#F0FDF4] text-[#166534]' : 'bg-[#F4F4F6] text-[#18181B]'"
       >
         <span class="w-1.5 h-1.5 rounded-full" :class="isUserControl ? 'bg-[#10B981]' : 'bg-[#A1A1AA]'" aria-hidden="true" />
-        {{ isUserControl ? '已接管' : '观战' }}
+        {{ isUserControl ? $t('vm.0114') : $t('vm.0115') }}
       </span>
     </div>
 
@@ -78,7 +78,7 @@ function openFullscreen() {
         class="h-10 lg:h-9 px-2.5 rounded-lg sm:rounded-md bg-[#18181B] hover:bg-[#2A2A2E] disabled:opacity-50 text-white text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0"
         @click="emit('takeover')"
       >
-        <Hand class="w-3.5 h-3.5 shrink-0" /><span class="sm:hidden">接管</span><span class="hidden sm:inline">接管控制</span>
+        <Hand class="w-3.5 h-3.5 shrink-0" /><span class="sm:hidden">{{ $t('vm.0021') }}</span><span class="hidden sm:inline">{{ $t('vm.0116') }}</span>
       </button>
       <button
         v-if="session?.active && isUserControl"
@@ -87,32 +87,29 @@ function openFullscreen() {
         class="h-10 lg:h-9 px-2.5 rounded-lg sm:rounded-md border border-[#EAEAEF] bg-[#F4F4F5] hover:bg-[#EAEAEF] disabled:opacity-50 text-[#111113] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0"
         @click="emit('release')"
       >
-        <Bot class="w-3.5 h-3.5 shrink-0" /><span class="sm:hidden">交还</span><span class="hidden sm:inline">交还给 Muse</span>
+        <Bot class="w-3.5 h-3.5 shrink-0" /><span class="sm:hidden">{{ $t('vm.0117') }}</span><span class="hidden sm:inline">{{ $t('vm.0118') }}</span>
       </button>
       <button
         type="button"
-        title="展开/收起右侧 1v1 实时对话栏"
+        :title="$t('vm.0228')"
         class="hidden lg:inline-flex h-9 px-2.5 rounded-md border text-xs items-center gap-1 transition"
         :class="showChatDesktop ? 'bg-[#F4F4F6] border-[#EAEAEF] text-[#18181B] font-medium' : 'border-[#EAEAEF] text-[#52525B] hover:bg-[#F4F4F5]'"
         @click="emit('toggleChat')"
       >
-        <MessageSquare class="w-3.5 h-3.5" />{{ showChatDesktop ? '隐藏对话' : '实时对话' }}
+        <MessageSquare class="w-3.5 h-3.5" />{{ showChatDesktop ? $t('vm.0119') : $t('vm.0120') }}
       </button>
       <div class="relative">
-        <button type="button" title="更多操作" aria-label="更多操作" aria-haspopup="menu" class="w-10 h-10 lg:h-9 rounded-md border border-[#EAEAEF] hover:bg-[#F4F4F5] text-[#52525B] inline-flex items-center justify-center" @click="menuOpen = !menuOpen">
+        <button type="button" :title="$t('common.9328')" :aria-label="$t('common.9328')" aria-haspopup="menu" class="w-10 h-10 lg:h-9 rounded-md border border-[#EAEAEF] hover:bg-[#F4F4F5] text-[#52525B] inline-flex items-center justify-center" @click="menuOpen = !menuOpen">
           <MoreHorizontal class="w-4 h-4" />
         </button>
         <div v-if="menuOpen" class="fixed inset-0 z-20" @click="menuOpen = false" />
         <div v-if="menuOpen" class="absolute right-0 top-11 z-30 w-44 bg-white border border-[#EAEAEF] rounded-lg shadow-xl py-1 text-xs">
           <button type="button" class="w-full min-h-[40px] px-3 py-2 text-left text-[#111113] hover:bg-[#F4F4F5] inline-flex items-center gap-2" @click="act(() => emit('reconnect'))">
-            <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />重连画面
-          </button>
+            <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />{{ $t('vm.0121') }}</button>
           <button type="button" class="w-full min-h-[40px] px-3 py-2 text-left text-[#111113] hover:bg-[#F4F4F5] inline-flex items-center gap-2" @click="act(openFullscreen)">
-            <ExternalLink class="w-3.5 h-3.5" />新标签全屏
-          </button>
+            <ExternalLink class="w-3.5 h-3.5" />{{ $t('vm.0036') }}</button>
           <button v-if="session?.active" type="button" class="w-full min-h-[40px] px-3 py-2 text-left text-[#B42318] hover:bg-[#FEF2F2] inline-flex items-center gap-2" @click="act(() => emit('closeBrowser'))">
-            <Power class="w-3.5 h-3.5" />关闭 VM 浏览器
-          </button>
+            <Power class="w-3.5 h-3.5" />{{ $t('vm.0122') }}</button>
         </div>
       </div>
     </div>

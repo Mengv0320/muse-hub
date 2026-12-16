@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, nextTick, ref, watch } from 'vue'
 import ChatComposer from '@/components/chat/ChatComposer.vue'
 import ChatHeader from '@/components/chat/ChatHeader.vue'
@@ -129,7 +130,7 @@ async function onFileDrop(evt: DragEvent) {
   const files = Array.from(evt.dataTransfer?.files ?? [])
   dragDepth.value = 0; isFileDragOver.value = false
   if (!files.length) return
-  if (!props.channel) { emit('toast', { text: '请先选择频道再上传文件', tone: 'info' }); return }
+  if (!props.channel) { emit('toast', { text: i18nText("chat.0155"), tone: 'info' }); return }
   await composerRef.value?.uploadFiles(files)
 }
 </script>
@@ -137,7 +138,7 @@ async function onFileDrop(evt: DragEvent) {
 <template>
   <main ref="stageRef" class="relative flex-1 min-w-0 flex flex-col bg-white" @dragenter="onDragEnter" @dragover="onDragOver" @dragleave="onDragLeave" @drop="onFileDrop">
     <div v-if="isFileDragOver" class="pointer-events-none absolute inset-0 z-40 m-2 sm:m-3 rounded-2xl border-2 border-dashed border-[#18181B] bg-[#18181B]/5 backdrop-blur-[1px] flex items-center justify-center">
-      <div class="px-4 py-3 rounded-xl bg-white/95 border border-[#EAEAEF] shadow-lg text-sm font-medium text-[#111113] text-center">松手上传图片或文件到当前频道</div>
+      <div class="px-4 py-3 rounded-xl bg-white/95 border border-[#EAEAEF] shadow-lg text-sm font-medium text-[#111113] text-center">{{ $t('chat.0156') }}</div>
     </div>
     <ChatHeader
       :channel="channel"

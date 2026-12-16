@@ -1,5 +1,6 @@
 <!-- 挂载点：OverviewView 主面板「灵感卡片」区（建议放在动态/目标卡片下方）；props: { agents?: AgentOut[] }；emits: (toast: { text, tone }) -->
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, onMounted, ref, watch } from 'vue'
 import { AlertCircle, ChevronRight, Loader2, Play, RefreshCw, Sparkles } from 'lucide-vue-next'
 import { ApiError } from '@/api/client'
@@ -54,7 +55,7 @@ async function load(): Promise<void> {
     items.value = payload.items
     failed.value = payload.failed
   } catch (err) {
-    fail(err instanceof ApiError ? err.message : '灵感卡片加载失败')
+    fail(err instanceof ApiError ? err.message : i18nText("tasks.0001"))
   } finally {
     loading.value = false
   }
@@ -68,7 +69,7 @@ async function openCard(card: IdeaCard): Promise<void> {
   try {
     detail.value = await spacesIdeasApi.ideaCard(card.agent_id, card.id)
   } catch (err) {
-    fail(err instanceof ApiError ? err.message : '卡片详情读取失败')
+    fail(err instanceof ApiError ? err.message : i18nText("tasks.0002"))
   } finally {
     detailLoading.value = false
   }
@@ -79,9 +80,9 @@ async function execute(card: IdeaCard): Promise<void> {
   executing.value = card.id
   try {
     await spacesIdeasApi.executeIdeaCard(card.agent_id, card.id)
-    emit('toast', { text: `已触发「${card.title}」`, tone: 'success' })
+    emit('toast', { text: i18nText("tasks.0003", { 0: card.title }), tone: 'success' })
   } catch (err) {
-    fail(err instanceof ApiError ? err.message : '卡片执行失败')
+    fail(err instanceof ApiError ? err.message : i18nText("tasks.0004"))
   } finally {
     executing.value = ''
   }
@@ -102,25 +103,25 @@ onMounted(() => {
   <section class="rounded-2xl border border-[#EAEAEF] bg-white p-4">
     <header class="mb-3 flex flex-wrap items-center gap-2">
       <Sparkles class="h-4 w-4 text-[#6E6E77]" />
-      <h3 class="text-[13px] font-semibold text-[#111113]">灵感卡片</h3>
+      <h3 class="text-[13px] font-semibold text-[#111113]">{{ $t('tasks.0005') }}</h3>
       <span class="text-[11px] text-[#8A8A93]">
-        {{ loading ? '同步中' : `${items.length} 张` }}
-        <template v-if="failed.length"> · {{ failed.length }} 台离线</template>
+        {{ loading ? $t('tasks.0006') : $t('tasks.0007', { 0: items.length }) }}
+        <template v-if="failed.length"> · {{ failed.length }}{{ $t('tasks.0008') }}</template>
       </span>
       <div class="ml-auto flex items-center gap-1.5">
         <select
           v-model.number="agentFilter"
           class="h-8 rounded-xl border border-[#E4E4E8] bg-white px-2.5 text-xs text-[#111113] outline-none"
         >
-          <option :value="0">全部 Muse</option>
+          <option :value="0">{{ $t('tasks.0009') }}</option>
           <option v-for="agent in agentOptions" :key="agent.id" :value="agent.id">{{ agent.label }}</option>
         </select>
         <button
-          title="刷新"
+          :title="$t('agents.0162')"
           class="pressable flex h-8 w-8 items-center justify-center rounded-xl bg-[#F4F4F5] text-[#6E6E77] hover:bg-[#EAEAEF] hover:text-[#111113]"
           :disabled="loading"
           @click="load"
-         aria-label="刷新">
+         :aria-label="$t('agents.0162')">
           <Loader2 v-if="loading" class="h-3.5 w-3.5 animate-spin" />
           <RefreshCw v-else class="h-3.5 w-3.5" />
         </button>
@@ -131,9 +132,7 @@ onMounted(() => {
       <AlertCircle class="h-3.5 w-3.5" />{{ error }}
     </p>
 
-    <div v-if="!items.length && !loading" class="rounded-xl bg-[#F7F7F8] p-4 text-center text-[11.5px] text-[#8A8A93]">
-      暂无灵感卡片，先在 Muse 侧生成后再刷新
-    </div>
+    <div v-if="!items.length && !loading" class="rounded-xl bg-[#F7F7F8] p-4 text-center text-[11.5px] text-[#8A8A93]">{{ $t('tasks.0010') }}</div>
 
     <div v-else class="feishu-scroll flex gap-2.5 overflow-x-auto pb-1">
       <button
@@ -146,7 +145,7 @@ onMounted(() => {
         @click="openCard(card)"
       >
         <span class="mb-1 inline-block text-[10px] font-medium text-[#8A8A93]">
-          {{ card.section_title || '灵感' }}
+          {{ card.section_title || $t('tasks.0011') }}
         </span>
         <p class="line-clamp-2 text-[12.5px] font-medium text-[#111113]">{{ card.title }}</p>
         <p class="mt-1 line-clamp-2 text-[11px] text-[#6E6E77]">{{ card.summary || card.prompt }}</p>
@@ -166,12 +165,11 @@ onMounted(() => {
           @click="execute(selected)"
         >
           <Loader2 v-if="executing === selected.id" class="h-3.5 w-3.5 animate-spin" />
-          <Play v-else class="h-3.5 w-3.5" />立即执行
-        </button>
+          <Play v-else class="h-3.5 w-3.5" />{{ $t('tasks.0012') }}</button>
       </div>
-      <p v-if="detailLoading" class="mt-2 text-[11px] text-[#8A8A93]">读取详情…</p>
+      <p v-if="detailLoading" class="mt-2 text-[11px] text-[#8A8A93]">{{ $t('tasks.0013') }}</p>
       <p v-else class="mt-2 whitespace-pre-wrap break-words text-[11.5px] leading-relaxed text-[#52525B]">
-        {{ selectedPrompt || selected.summary || '这张卡片没有附加提示词' }}
+        {{ selectedPrompt || selected.summary || $t('tasks.0014') }}
       </p>
     </div>
   </section>

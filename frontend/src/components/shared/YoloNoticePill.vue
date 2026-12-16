@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, ref } from 'vue'
 import { ShieldCheck, ChevronDown, ChevronUp } from 'lucide-vue-next'
 
@@ -9,12 +10,12 @@ const props = defineProps<{
 
 const expanded = ref(false)
 
-const body = computed(() => props.content.replace(/^🛡️\s*YOLO\s*自动放行[：:]\s*/i, '').trim())
+const body = computed(() => props.content.replace(/^🛡️\s*YOLO\s*\u81ea\u52a8\u653e\u884c[：:]\s*/i, '').trim())
 
 const summary = computed(() => {
   const siteMatch = body.value.match(/Website:\s*([^\s\n]+)/i) || body.value.match(/https?:\/\/([^/\s\n]+)/i)
-  if (siteMatch) return `访问 ${siteMatch[1]}`
-  const firstLine = body.value.split('\n')[0]?.trim() || '操作已放行'
+  if (siteMatch) return i18nText("common.0029", { 0: siteMatch[1] })
+  const firstLine = body.value.split('\n')[0]?.trim() || i18nText("common.0030")
   return firstLine.length > 36 ? `${firstLine.slice(0, 36)}…` : firstLine
 })
 </script>
@@ -28,7 +29,7 @@ const summary = computed(() => {
       @click="expanded = !expanded"
     >
       <ShieldCheck class="w-3.5 h-3.5 text-[#52525B] shrink-0" />
-      <span class="font-medium shrink-0">YOLO 自动放行</span>
+      <span class="font-medium shrink-0">{{ $t('agents.0038') }}</span>
       <span class="text-[#52525B] truncate max-w-[200px] sm:max-w-[300px]">· {{ summary }}</span>
       <span v-if="time" class="text-[#8A8A93] text-[10px] shrink-0">{{ time }}</span>
       <ChevronUp v-if="expanded" class="w-3 h-3 text-[#8A8A93] shrink-0" />

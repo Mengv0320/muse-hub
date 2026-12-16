@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   ChevronLeft, ChevronRight, Download, FileText, Film, Image as ImageIcon,
@@ -68,14 +69,14 @@ function zoomBy(delta: number): void {
 
 function download(): void {
   if (!current.value) return
-  if (!current.value.download_url) return emit('toast', '暂无可下载的文件')
+  if (!current.value.download_url) return emit('toast', i18nText("agents.0678"))
   const link = document.createElement('a')
   link.href = appendDownloadFlag(current.value.download_url)
   link.download = current.value.title
   document.body.appendChild(link)
   link.click()
   link.remove()
-  emit('toast', '已开始下载原件')
+  emit('toast', i18nText("agents.0679"))
 }
 
 async function loadChannels(): Promise<void> {
@@ -91,8 +92,8 @@ async function loadChannels(): Promise<void> {
 
 async function forward(): Promise<void> {
   const item = current.value
-  if (!item?.path || !item.agent_id) return emit('toast', '当前预览不支持转发')
-  if (!channelId.value) return emit('toast', '请先选择目标频道')
+  if (!item?.path || !item.agent_id) return emit('toast', i18nText("agents.0680"))
+  if (!channelId.value) return emit('toast', i18nText("agents.0681"))
   const seq = ++opSeq
   forwarding.value = true
   try {
@@ -101,10 +102,10 @@ async function forward(): Promise<void> {
     })
     if (seq !== opSeq || current.value !== item) return
     caption.value = ''
-    emit('toast', '已转发到频道')
+    emit('toast', i18nText("agents.0682"))
   } catch (error) {
     if (seq !== opSeq || current.value !== item) return
-    emit('toast', error instanceof ApiError ? error.message : '转发失败，请稍后重试')
+    emit('toast', error instanceof ApiError ? error.message : i18nText("agents.0683"))
   } finally {
     if (seq === opSeq) forwarding.value = false
   }
@@ -112,7 +113,7 @@ async function forward(): Promise<void> {
 
 async function removeFromVm(): Promise<void> {
   const item = current.value
-  if (!item?.path || !item.agent_id) return emit('toast', '当前预览不支持删除')
+  if (!item?.path || !item.agent_id) return emit('toast', i18nText("agents.0684"))
   if (!confirmDelete.value) {
     confirmDelete.value = true
     return
@@ -124,11 +125,11 @@ async function removeFromVm(): Promise<void> {
     if (seq !== opSeq) return
     const stillViewing = current.value === item
     emit('removed', item)
-    emit('toast', '已从虚拟机删除')
+    emit('toast', i18nText("agents.0685"))
     if (stillViewing) emit('close')
   } catch (error) {
     if (seq !== opSeq || current.value !== item) return
-    emit('toast', error instanceof ApiError ? error.message : '删除失败，请稍后重试')
+    emit('toast', error instanceof ApiError ? error.message : i18nText("agents.0241"))
   } finally {
     if (seq === opSeq) {
       deleting.value = false
@@ -186,7 +187,7 @@ onBeforeUnmount(() => {
         </div>
         <div class="flex items-center gap-3 text-xs text-slate-400">
           <span>{{ index + 1 }} / {{ items.length }}</span>
-          <button type="button" class="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-white/10 dark:hover:bg-white/15" title="关闭" aria-label="关闭预览" @click="emit('close')">
+          <button type="button" class="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-white/10 dark:hover:bg-white/15" :title="$t('vm.0037')" :aria-label="$t('common.0473')" @click="emit('close')">
             <X class="h-4 w-4" />
           </button>
         </div>
@@ -194,9 +195,9 @@ onBeforeUnmount(() => {
 
       <div class="relative flex min-h-0 flex-1 items-center justify-center px-4">
         <button
-          type="button" title="上一张" :disabled="index <= 0" @click="step(-1)"
+          type="button" :title="$t('common.0499')" :disabled="index <= 0" @click="step(-1)"
           class="absolute left-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-30 dark:bg-white/10 dark:hover:bg-white/25"
-         aria-label="上一张">
+         :aria-label="$t('common.0499')">
           <ChevronLeft class="h-5 w-5" />
         </button>
 
@@ -207,22 +208,19 @@ onBeforeUnmount(() => {
           @error="imageFailed = true"
         />
         <div v-else-if="kind === 'image'" class="max-w-md rounded-xl border border-white/10 bg-white/5 px-6 py-8 text-center text-sm text-slate-300">
-          <ImageIcon class="mx-auto mb-2 h-8 w-8 text-slate-400" />图片加载失败，可下载原件查看
-        </div>
+          <ImageIcon class="mx-auto mb-2 h-8 w-8 text-slate-400" />{{ $t('agents.0686') }}</div>
         <video v-else-if="kind === 'video'" :src="current.download_url" class="max-h-[72vh] max-w-full rounded-lg bg-black" controls />
         <iframe
-          v-else-if="kind === 'pdf'" :src="previewUrl" title="PDF 预览"
+          v-else-if="kind === 'pdf'" :src="previewUrl" :title="$t('agents.0902')"
           class="h-[72vh] w-full max-w-5xl rounded-lg border border-white/10 bg-white"
         />
         <div v-else class="rounded-xl border border-white/10 bg-white/5 px-6 py-8 text-center text-sm text-slate-300">
-          <FileText class="mx-auto mb-2 h-8 w-8 text-slate-400" />
-          该文件类型暂不支持在线预览，请下载后查看
-        </div>
+          <FileText class="mx-auto mb-2 h-8 w-8 text-slate-400" />{{ $t('agents.0687') }}</div>
 
         <button
-          type="button" title="下一张" :disabled="index >= items.length - 1" @click="step(1)"
+          type="button" :title="$t('common.0526')" :disabled="index >= items.length - 1" @click="step(1)"
           class="absolute right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-30 dark:bg-white/10 dark:hover:bg-white/25"
-         aria-label="下一张">
+         :aria-label="$t('common.0526')">
           <ChevronRight class="h-5 w-5" />
         </button>
       </div>
@@ -230,10 +228,10 @@ onBeforeUnmount(() => {
       <footer class="shrink-0 border-t border-white/10 bg-[#111113] px-4 py-3 dark:border-white/15 dark:bg-[#0A0A0B]">
         <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-2 text-xs">
           <template v-if="kind === 'image'">
-            <button type="button" title="缩小" class="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 hover:bg-white/10 dark:border-white/20 dark:hover:bg-white/15" @click="zoomBy(-0.25)" aria-label="缩小">
+            <button type="button" :title="$t('common.0554')" class="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 hover:bg-white/10 dark:border-white/20 dark:hover:bg-white/15" @click="zoomBy(-0.25)" :aria-label="$t('common.0554')">
               <ZoomOut class="h-3.5 w-3.5" />
             </button>
-            <button type="button" title="放大" class="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 hover:bg-white/10 dark:border-white/20 dark:hover:bg-white/15" @click="zoomBy(0.25)" aria-label="放大">
+            <button type="button" :title="$t('common.0583')" class="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 hover:bg-white/10 dark:border-white/20 dark:hover:bg-white/15" @click="zoomBy(0.25)" :aria-label="$t('common.0583')">
               <ZoomIn class="h-3.5 w-3.5" />
             </button>
           </template>
@@ -241,40 +239,37 @@ onBeforeUnmount(() => {
             type="button" @click="download"
             class="inline-flex min-h-[40px] items-center gap-1 rounded-lg bg-[#18181B] px-2.5 py-1.5 font-medium text-white hover:bg-[#2A2A2E] dark:bg-[#18181B] dark:hover:bg-[#2A2A2E]"
           >
-            <Download class="h-3.5 w-3.5" />下载原件
-          </button>
+            <Download class="h-3.5 w-3.5" />{{ $t('agents.0688') }}</button>
           <a
             v-if="kind === 'pdf'" :href="previewUrl" target="_blank" rel="noopener"
             class="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 hover:bg-white/10 dark:border-white/20 dark:hover:bg-white/15"
           >
-            <FileText class="h-3.5 w-3.5" />新标签打开
-          </a>
+            <FileText class="h-3.5 w-3.5" />{{ $t('agents.0689') }}</a>
           <div class="ml-auto flex flex-wrap items-center gap-2">
             <input
-              v-model="caption" type="text" maxlength="200" placeholder="转发说明（可选）"
+              v-model="caption" type="text" maxlength="200" :placeholder="$t('agents.0903')"
               class="min-h-[40px] w-36 rounded-lg border border-white/15 bg-white/5 px-2 py-1.5 text-slate-100 placeholder:text-slate-500 dark:border-white/20 dark:bg-white/10"
             />
             <select v-model="channelId" class="min-h-[40px] rounded-lg border border-white/15 bg-white/5 px-2 py-1.5 text-slate-100 dark:border-white/20 dark:bg-white/10">
-              <option :value="null" class="text-slate-900">选择频道</option>
+              <option :value="null" class="text-slate-900">{{ $t('agents.0690') }}</option>
               <option v-for="channel in channels" :key="channel.id" :value="channel.id" class="text-slate-900">{{ channel.name }}</option>
             </select>
             <button
-              type="button" title="转发到频道" :disabled="!canForward || forwarding" @click="forward"
+              type="button" :title="$t('common.0613')" :disabled="!canForward || forwarding" @click="forward"
               class="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 hover:bg-white/10 disabled:opacity-40 dark:border-white/20 dark:hover:bg-white/15"
             >
               <Loader2 v-if="forwarding" class="h-3.5 w-3.5 animate-spin" />
-              <Send v-else class="h-3.5 w-3.5" />转发
-            </button>
+              <Send v-else class="h-3.5 w-3.5" />{{ $t('agents.0691') }}</button>
             <span class="mx-1 h-5 w-px bg-white/15" aria-hidden="true"></span>
             <button
               type="button" :disabled="!canForward || deleting" @click="removeFromVm"
-              :title="confirmDelete ? '再次点击确认删除' : '从虚拟机删除'"
+              :title="confirmDelete ? $t('agents.0692') : $t('agents.0693')"
               class="inline-flex min-h-[40px] items-center gap-1 rounded-lg border px-2.5 py-1.5 disabled:opacity-40"
               :class="confirmDelete ? 'border-red-400 bg-red-500/20 text-red-200' : 'border-white/15 hover:bg-white/10 dark:border-white/20 dark:hover:bg-white/15'"
             >
               <Loader2 v-if="deleting" class="h-3.5 w-3.5 animate-spin" />
               <Trash2 v-else class="h-3.5 w-3.5" />
-              {{ confirmDelete ? '确认删除' : '删除' }}
+              {{ confirmDelete ? $t('agents.0269') : $t('agents.0270') }}
             </button>
           </div>
         </div>

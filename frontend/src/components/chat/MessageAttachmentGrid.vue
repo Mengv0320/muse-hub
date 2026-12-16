@@ -67,14 +67,14 @@ function failVideo(att: MessageAttachment): void {
       <div v-if="att.kind === 'image'" class="relative group max-w-full">
         <button
           type="button"
-          :aria-label="`预览图片 ${att.filename}`"
+          :aria-label="$t('chat.0191', { 0: att.filename })"
           class="rounded-xl overflow-hidden outline outline-1 -outline-offset-1 outline-black/[0.08] pressable hover:opacity-95 bg-[#F4F4F5] block max-w-full max-sm:min-h-10"
           @click="imgFailed[att.file_id] ? retryImage(att) : emit('previewImage', mediaSrc(att))"
         >
           <span v-if="imgFailed[att.file_id]" class="flex h-28 w-[148px] max-w-full flex-col items-center justify-center gap-1.5 text-[11px] text-[#8A8A93]">
             <ImageOff class="w-5 h-5" />
-            <span>图片加载失败</span>
-            <span class="inline-flex items-center gap-1 font-medium text-[#18181B]"><RotateCcw class="w-3 h-3" />点击重试</span>
+            <span>{{ $t('agents.0526') }}</span>
+            <span class="inline-flex items-center gap-1 font-medium text-[#18181B]"><RotateCcw class="w-3 h-3" />{{ $t('chat.0190') }}</span>
           </span>
           <img
             v-else
@@ -91,7 +91,7 @@ function failVideo(att: MessageAttachment): void {
           :download="att.filename"
           target="_blank"
           rel="noopener"
-          title="下载原图"
+          :title="$t('common.3074')"
           class="absolute top-2 right-2 w-10 h-10 lg:w-7 lg:h-7 rounded-lg bg-black/55 text-white flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity pressable"
           @click.stop
         >
@@ -102,8 +102,8 @@ function failVideo(att: MessageAttachment): void {
       <div v-else-if="att.kind === 'video'" class="rounded-xl border border-[#EAEAEF] bg-[#0F1420] overflow-hidden max-w-full sm:max-w-[360px] w-full card-shadow">
         <video v-if="!videoFailed[att.file_id]" :src="imgSrc(att)" controls preload="metadata" playsinline class="w-full max-h-[260px] bg-black block" @error="failVideo(att)" />
         <div v-else class="min-h-[180px] flex flex-col items-center justify-center gap-1.5 text-[11px] text-[#A1A1AA] bg-black/40">
-          <Film class="w-5 h-5" /><span>视频加载失败</span>
-          <button type="button" class="inline-flex items-center gap-1 font-medium text-white pressable" @click="retryImage(att)"><RotateCcw class="w-3 h-3" />重新加载</button>
+          <Film class="w-5 h-5" /><span>{{ $t('chat.0192') }}</span>
+          <button type="button" class="inline-flex items-center gap-1 font-medium text-white pressable" @click="retryImage(att)"><RotateCcw class="w-3 h-3" />{{ $t('chat.0010') }}</button>
         </div>
         <div class="px-2.5 py-1.5 bg-[#F7F7F8] text-[#111113] flex items-center justify-between gap-2 text-[11px]">
           <span class="inline-flex items-center gap-1 min-w-0 truncate">
@@ -113,11 +113,9 @@ function failVideo(att: MessageAttachment): void {
           </span>
           <span class="flex items-center gap-2 shrink-0">
             <button type="button" class="pressable text-[#18181B] hover:underline inline-flex items-center gap-0.5 font-medium max-sm:min-h-10" @click="openVideo(att)">
-              <Maximize2 class="w-3 h-3" />放大播放
-            </button>
+              <Maximize2 class="w-3 h-3" />{{ $t('chat.0193') }}</button>
             <a :href="mediaSrc(att)" :download="att.filename" target="_blank" rel="noopener" class="pressable text-[#18181B] hover:underline inline-flex items-center gap-0.5 font-medium max-sm:min-h-10">
-              <Download class="w-3 h-3" />下载
-            </a>
+              <Download class="w-3 h-3" />{{ $t('agents.0369') }}</a>
           </span>
         </div>
       </div>
@@ -128,7 +126,7 @@ function failVideo(att: MessageAttachment): void {
             <Music class="w-3.5 h-3.5 text-[#52525B] shrink-0" />
             <span class="truncate">{{ att.filename }}</span>
           </span>
-          <a :href="mediaSrc(att)" :download="att.filename" target="_blank" rel="noopener" class="pressable text-[#18181B] hover:underline shrink-0 max-sm:min-h-10 max-sm:inline-flex max-sm:items-center">下载</a>
+          <a :href="mediaSrc(att)" :download="att.filename" target="_blank" rel="noopener" class="pressable text-[#18181B] hover:underline shrink-0 max-sm:min-h-10 max-sm:inline-flex max-sm:items-center">{{ $t('agents.0369') }}</a>
         </div>
         <audio :src="mediaSrc(att)" controls preload="metadata" class="w-full h-8" />
       </div>
@@ -141,7 +139,7 @@ function failVideo(att: MessageAttachment): void {
           :href="mediaSrc(att)"
           target="_blank"
           rel="noopener"
-          title="点击新标签预览"
+          :title="$t('common.3151')"
           class="flex items-center gap-2.5 min-w-0 flex-1 max-sm:min-h-10"
         >
           <span
@@ -152,8 +150,8 @@ function failVideo(att: MessageAttachment): void {
             <span class="block truncate font-medium text-[#111113]">{{ att.filename }}</span>
             <span class="flex items-center gap-1.5 text-[10px] text-[#8A8A93]">
               <span v-if="att.size" class="tabular-nums">{{ formatSize(att.size) }}</span>
-              <span v-if="att.source === 'vm_direct'" class="text-[#52525B]">VM 直连</span>
-              <span v-else-if="extLabel(att.filename) === 'PDF'" class="text-[#52525B]">点击预览</span>
+              <span v-if="att.source === 'vm_direct'" class="text-[#52525B]">{{ $t('chat.0194') }}</span>
+              <span v-else-if="extLabel(att.filename) === 'PDF'" class="text-[#52525B]">{{ $t('chat.0195') }}</span>
             </span>
           </span>
         </a>
@@ -162,7 +160,7 @@ function failVideo(att: MessageAttachment): void {
           :download="att.filename"
           target="_blank"
           rel="noopener"
-          title="下载文件"
+          :title="$t('common.3229')"
           class="w-10 h-10 lg:w-7 lg:h-7 rounded-lg hover:bg-white text-[#52525B] flex items-center justify-center shrink-0 pressable"
           @click.stop
         >

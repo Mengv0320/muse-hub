@@ -10,17 +10,13 @@ defineEmits<{ (e: 'prev'): void; (e: 'next'): void }>()
       class="min-h-8 px-2 rounded-md border border-[#EAEAEF] bg-white disabled:opacity-40 hover:bg-[#F5F6F7]"
       :disabled="page <= 1"
       @click="$emit('prev')"
-    >
-      上一页
-    </button>
+    >{{ $t('agents.0505') }}</button>
     <span class="tabular-nums">{{ page }} / {{ pages }}</span>
     <button
       type="button"
       class="min-h-8 px-2 rounded-md border border-[#EAEAEF] bg-white disabled:opacity-40 hover:bg-[#F5F6F7]"
       :disabled="page >= pages"
       @click="$emit('next')"
-    >
-      下一页
-    </button>
+    >{{ $t('agents.0508') }}</button>
   </div>
 </template>

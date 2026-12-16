@@ -23,16 +23,12 @@ function onPrimary() {
         >
           <Bot v-if="isUserControl" class="w-4 h-4" />
           <Hand v-else class="w-4 h-4" />
-          {{ isUserControl ? '交还给 Muse' : '接管控制' }}
+          {{ isUserControl ? $t('vm.0118') : $t('vm.0116') }}
         </button>
         <button class="h-11 px-3 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] transition" :class="chatOpen ? 'bg-white/10 text-[#8AB4FF]' : 'text-white/70 active:bg-white/10'" @click="emit('toggleChat')">
-          <MessageSquare class="w-[18px] h-[18px]" />
-          对话
-        </button>
+          <MessageSquare class="w-[18px] h-[18px]" />{{ $t('vm.0125') }}</button>
         <button class="h-11 px-3 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] text-white/70 active:bg-white/10 transition" @click="emit('openTools')">
-          <SlidersHorizontal class="w-[18px] h-[18px]" />
-          工具
-        </button>
+          <SlidersHorizontal class="w-[18px] h-[18px]" />{{ $t('vm.0126') }}</button>
       </div>
     </div>
   </div>

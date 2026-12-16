@@ -3,10 +3,8 @@
   <section
     class="rounded-xl border border-[#EAEAEF] bg-white p-4 dark:border-[#2A2A31] dark:bg-[#17181C]"
   >
-    <h3 class="text-[13px] font-semibold text-[#111113] dark:text-[#E5E6EB]">归档与诊断</h3>
-    <p class="mt-1 text-[12px] text-[#52525B] dark:text-[#A1A1AA]">
-      导出会打包该 Agent 的个人数据；诊断日志包需在 VM 内生成，耗时较长。
-    </p>
+    <h3 class="text-[13px] font-semibold text-[#111113] dark:text-[#E5E6EB]">{{ $t('agents.0346') }}</h3>
+    <p class="mt-1 text-[12px] text-[#52525B] dark:text-[#A1A1AA]">{{ $t('agents.0347') }}</p>
     <div class="mt-3 grid gap-2 sm:grid-cols-2">
       <button
         type="button"
@@ -16,7 +14,7 @@
       >
         <Loader2 v-if="busy === 'dyi'" class="h-4 w-4 animate-spin" aria-hidden="true" />
         <Archive v-else class="h-4 w-4" aria-hidden="true" />
-        <span>导出个人数据归档</span>
+        <span>{{ $t('agents.0348') }}</span>
       </button>
       <button
         type="button"
@@ -26,13 +24,14 @@
       >
         <Loader2 v-if="busy === 'report'" class="h-4 w-4 animate-spin" aria-hidden="true" />
         <Bug v-else class="h-4 w-4" aria-hidden="true" />
-        <span>生成 VM 诊断日志包</span>
+        <span>{{ $t('agents.0349') }}</span>
       </button>
     </div>
   </section>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { ref } from 'vue'
 import { confirmDialog } from '@/composables/useConfirm'
 import { Archive, Bug, Loader2 } from 'lucide-vue-next'
@@ -45,26 +44,26 @@ const emit = defineEmits<{ (e: 'toast', message: string): void }>()
 const busy = ref<'' | 'dyi' | 'report'>('')
 
 async function exportDyi(): Promise<void> {
-  if (!await confirmDialog('确认导出该 Agent 的个人数据归档（DYI）？')) return
+  if (!await confirmDialog(i18nText("agents.0342"))) return
   busy.value = 'dyi'
   try {
     const name = await downloadDyiExport(props.agentId)
-    emit('toast', `已开始下载 ${name}`)
+    emit('toast', i18nText("agents.0343", { 0: name }))
   } catch (error) {
-    emit('toast', error instanceof Error ? error.message : 'DYI 导出失败')
+    emit('toast', error instanceof Error ? error.message : i18nText("settings.0104"))
   } finally {
     busy.value = ''
   }
 }
 
 async function buildBugReport(): Promise<void> {
-  if (!await confirmDialog('确认在 VM 内生成诊断日志包？可能需要数分钟。')) return
+  if (!await confirmDialog(i18nText("agents.0344"))) return
   busy.value = 'report'
   try {
     const name = await downloadBugReport(props.agentId)
-    emit('toast', `已开始下载 ${name}`)
+    emit('toast', i18nText("agents.0343", { 0: name }))
   } catch (error) {
-    emit('toast', error instanceof Error ? error.message : '诊断日志包生成失败')
+    emit('toast', error instanceof Error ? error.message : i18nText("agents.0345"))
   } finally {
     busy.value = ''
   }

@@ -63,20 +63,20 @@ const scheduleCount = computed(() => {
     ref="rootRef"
     role="dialog"
     aria-modal="true"
-    aria-label="右侧任务与上下文"
+    :aria-label="$t('common.3803')"
     tabindex="-1"
     class="fixed inset-x-0 bottom-0 top-[8dvh] rounded-t-2xl sm:inset-y-0 sm:left-auto sm:top-0 sm:right-0 sm:rounded-none z-40 w-full sm:w-[88vw] sm:max-w-[360px] shadow-2xl lg:static lg:z-auto lg:w-[316px] lg:shadow-none shrink-0 border-t sm:border-t-0 sm:border-l border-[#E8E8EC] bg-[#F7F7F8] flex flex-col safe-bottom overflow-hidden animate-sheet sm:animate-drawer focus:outline-none"
   >
     <div class="sm:hidden flex justify-center pt-2 pb-0.5 shrink-0"><span class="w-9 h-1 rounded-full bg-[#D4D4D8]" /></div>
     <div class="h-[52px] sm:h-[56px] px-3 sm:px-4 border-b border-[#ECECEF] flex items-center justify-between shrink-0 gap-2">
       <div class="flex items-center gap-1 sm:gap-3 text-[12px] text-[#6E6E77] h-full overflow-x-auto no-scrollbar whitespace-nowrap">
-        <button class="h-full px-1.5 sm:px-0 shrink-0" :class="activeTab === 'tasks' ? 'tab-active' : 'hover:text-[#111113]'" @click="emit('changeTab', 'tasks')">任务 ({{ activeTaskCount }})</button>
-        <button class="h-full px-1.5 sm:px-0 shrink-0" :class="activeTab === 'native' ? 'tab-active' : 'hover:text-[#111113]'" @click="emit('changeTab', 'native')">动态</button>
-        <button class="h-full px-1.5 sm:px-0 shrink-0" :class="activeTab === 'schedules' ? 'tab-active' : 'hover:text-[#111113]'" @click="emit('changeTab', 'schedules')">定时<template v-if="scheduleCount > 0"> ({{ scheduleCount }})</template></button>
-        <button class="h-full px-1.5 sm:px-0 shrink-0" :class="activeTab === 'files' ? 'tab-active' : 'hover:text-[#111113]'" @click="emit('changeTab', 'files')">文件 ({{ mediaCount }})</button>
-        <button class="h-full px-1.5 sm:px-0 shrink-0" :class="activeTab === 'ctx' ? 'tab-active' : 'hover:text-[#111113]'" @click="emit('changeTab', 'ctx')">记忆 ({{ memoryCount }})</button>
+        <button class="h-full px-1.5 sm:px-0 shrink-0" :class="activeTab === 'tasks' ? 'tab-active' : 'hover:text-[#111113]'" @click="emit('changeTab', 'tasks')">{{ $t('layout.0038') }}{{ activeTaskCount }})</button>
+        <button class="h-full px-1.5 sm:px-0 shrink-0" :class="activeTab === 'native' ? 'tab-active' : 'hover:text-[#111113]'" @click="emit('changeTab', 'native')">{{ $t('layout.0039') }}</button>
+        <button class="h-full px-1.5 sm:px-0 shrink-0" :class="activeTab === 'schedules' ? 'tab-active' : 'hover:text-[#111113]'" @click="emit('changeTab', 'schedules')">{{ $t('layout.0040') }}<template v-if="scheduleCount > 0"> ({{ scheduleCount }})</template></button>
+        <button class="h-full px-1.5 sm:px-0 shrink-0" :class="activeTab === 'files' ? 'tab-active' : 'hover:text-[#111113]'" @click="emit('changeTab', 'files')">{{ $t('chat.0004') }}{{ mediaCount }})</button>
+        <button class="h-full px-1.5 sm:px-0 shrink-0" :class="activeTab === 'ctx' ? 'tab-active' : 'hover:text-[#111113]'" @click="emit('changeTab', 'ctx')">{{ $t('layout.0041') }}{{ memoryCount }})</button>
       </div>
-      <button type="button" title="关闭侧栏" class="w-9 h-9 sm:w-7 sm:h-7 -mr-1 sm:mr-0 rounded-lg pressable text-[#8A8A93] hover:text-[#111113] hover:bg-black/[0.05] shrink-0 flex items-center justify-center" @click="emit('close')" aria-label="关闭侧栏"><X class="w-4 h-4" /></button>
+      <button type="button" :title="$t('common.3889')" class="w-9 h-9 sm:w-7 sm:h-7 -mr-1 sm:mr-0 rounded-lg pressable text-[#8A8A93] hover:text-[#111113] hover:bg-black/[0.05] shrink-0 flex items-center justify-center" @click="emit('close')" :aria-label="$t('common.3889')"><X class="w-4 h-4" /></button>
     </div>
 
     <TaskBoardPanel

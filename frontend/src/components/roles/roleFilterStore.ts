@@ -1,3 +1,4 @@
+import { t as i18nText } from '@/i18n'
 export interface RoleFilterState {
   query: string
   role: string
@@ -7,12 +8,12 @@ export interface RoleFilterState {
 const STORAGE_KEY = 'muse:role-gallery-filters'
 
 const ROLE_CATEGORY_LABELS: Record<string, string> = {
-  coordinator: '统筹', pm: '产品', architect: '架构', developer: '研发', auditor: '审查',
-  qa: '测试', ops: '运维', researcher: '调研', writer: '文档', assistant: '助理',
+  coordinator: i18nText("roles.0223"), pm: i18nText("roles.0224"), architect: i18nText("roles.0225"), developer: i18nText("roles.0226"), auditor: i18nText("roles.0227"),
+  qa: i18nText("roles.0228"), ops: i18nText("roles.0229"), researcher: i18nText("roles.0230"), writer: i18nText("agents.0256"), assistant: i18nText("roles.0231"),
 }
 
 export function roleCategoryLabel(role: string): string {
-  return ROLE_CATEGORY_LABELS[role] || role || '其他'
+  return ROLE_CATEGORY_LABELS[role] || role || i18nText("agents.0257")
 }
 
 export function readRoleFilters(): RoleFilterState {

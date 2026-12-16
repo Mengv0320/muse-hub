@@ -1,3 +1,4 @@
+import { t as i18nText } from '@/i18n'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { vmScreenApi } from '@/api/vm-screen'
 import { wakeAgentVm } from '@/api/realtimeSessions'
@@ -8,7 +9,7 @@ export type VmToast = { text: string; tone: 'info' | 'success' | 'error' }
 
 /**
  * VM 画面会话：所有请求都带“会话代次 + Agent 身份”双重校验。
- * 切 Agent、关闭、重开都会让代次 +1，晚到的旧响应既不能改画面，也不能改 Toast/loading。
+ * \u5207 Agent、\u5173\u95ed、\u91cd\u5f00\u90fd\u4f1a\u8ba9\u4ee3\u6b21 +1，\u665a\u5230\u7684\u65e7\u54cd\u5e94\u65e2\u4e0d\u80fd\u6539\u753b\u9762，\u4e5f\u4e0d\u80fd\u6539 Toast/loading。
  */
 export function useVmScreenSession(options: { agent: () => AgentOut | null; onToast: (toast: VmToast) => void }) {
   const loading = ref(false)
@@ -42,16 +43,16 @@ export function useVmScreenSession(options: { agent: () => AgentOut | null; onTo
 
   function connectErrorText(err: unknown): string {
     const message = err instanceof Error ? err.message : ''
-    if (!(err instanceof ApiError) && /timeout|超时/i.test(message)) {
-      return '连接虚拟机超时，请检查网络后重试'
+    if (!(err instanceof ApiError) && /timeout|\u8d85\u65f6/i.test(message)) {
+      return i18nText("vm.0210")
     }
     if (err instanceof ApiError) {
-      if (err.status === 401 || err.status === 403) return 'Muse 账号登录已失效，请重新登录该账号后再连接'
-      if (err.status === 502 || err.status === 503 || err.status === 504) return '虚拟机网关暂时不可用（502），请稍后重试'
-      if (err.status === 408 || /timeout|超时/i.test(err.message)) return '连接虚拟机超时，请检查网络后重试'
+      if (err.status === 401 || err.status === 403) return i18nText("vm.0211")
+      if (err.status === 502 || err.status === 503 || err.status === 504) return i18nText("vm.0212")
+      if (err.status === 408 || /timeout|\u8d85\u65f6/i.test(err.message)) return i18nText("vm.0210")
       return err.message
     }
-    return '无法连接 Muse 虚拟机画面，请重试'
+    return i18nText("vm.0213")
   }
 
   async function connectVm(taskId?: string, expectedAgentId?: number) {
@@ -86,7 +87,7 @@ export function useVmScreenSession(options: { agent: () => AgentOut | null; onTo
       session.value = status
       if (!status.active) clearPoll()
     } catch {
-      // 轮询瞬时失败不改变画面状态，下一轮继续
+      // \u8f6e\u8be2\u77ac\u65f6\u5931\u8d25\u4e0d\u6539\u53d8\u753b\u9762\u72b6\u6001，\u4e0b\u4e00\u8f6e\u7ee7\u7eed
     } finally {
       pollBusy = false
     }
@@ -103,17 +104,17 @@ export function useVmScreenSession(options: { agent: () => AgentOut | null; onTo
         const result = await wakeAgentVm(target.id, attempt)
         if (seq !== wakeSeq) return
         if (result.awake) {
-          options.onToast({ text: '虚拟机已唤醒，正在重连画面', tone: 'success' })
+          options.onToast({ text: i18nText("vm.0214"), tone: 'success' })
           await connectVm(session.value?.task_id || undefined, target.id)
           return
         }
         if (!result.retryable) break
         await new Promise((resolve) => window.setTimeout(resolve, 1200 * (attempt + 1)))
       }
-      if (seq === wakeSeq) options.onToast({ text: '唤醒尚未完成，请稍后重试', tone: 'error' })
+      if (seq === wakeSeq) options.onToast({ text: i18nText("vm.0215"), tone: 'error' })
     } catch (err) {
       if (seq === wakeSeq) {
-        options.onToast({ text: err instanceof ApiError ? err.message : '唤醒虚拟机失败', tone: 'error' })
+        options.onToast({ text: err instanceof ApiError ? err.message : i18nText("vm.0216"), tone: 'error' })
       }
     } finally {
       if (seq === wakeSeq) waking.value = false
@@ -129,10 +130,10 @@ export function useVmScreenSession(options: { agent: () => AgentOut | null; onTo
       const status = await vmScreenApi.takeover(agent.id)
       if (!isCurrent(mySeq, agent.id)) return
       session.value = status
-      options.onToast({ text: `已接管 @${agent.handle} 的 VM 浏览器，可直接点击和输入`, tone: 'success' })
+      options.onToast({ text: i18nText("vm.0217", { "0": agent.handle }), tone: 'success' })
     } catch (err) {
       if (!isCurrent(mySeq, agent.id)) return
-      options.onToast({ text: err instanceof ApiError ? err.message : '接管失败', tone: 'error' })
+      options.onToast({ text: err instanceof ApiError ? err.message : i18nText("vm.0218"), tone: 'error' })
     } finally {
       if (isCurrent(mySeq, agent.id)) busy.value = false
     }
@@ -149,13 +150,13 @@ export function useVmScreenSession(options: { agent: () => AgentOut | null; onTo
       session.value = status
       if (closeBrowser) {
         clearPoll()
-        options.onToast({ text: `已关闭 @${agent.handle} 的 VM 浏览器`, tone: 'info' })
+        options.onToast({ text: i18nText("vm.0219", { "0": agent.handle }), tone: 'info' })
       } else {
-        options.onToast({ text: `已将控制权交还给 @${agent.handle}`, tone: 'success' })
+        options.onToast({ text: i18nText("vm.0220", { "0": agent.handle }), tone: 'success' })
       }
     } catch (err) {
       if (!isCurrent(mySeq, agent.id)) return
-      options.onToast({ text: err instanceof ApiError ? err.message : '交还失败', tone: 'error' })
+      options.onToast({ text: err instanceof ApiError ? err.message : i18nText("vm.0221"), tone: 'error' })
     } finally {
       if (isCurrent(mySeq, agent.id)) busy.value = false
     }

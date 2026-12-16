@@ -48,7 +48,7 @@ const modalStyle = computed(() =>
   keyboardOpen.value ? { height: `${viewportHeight.value}px`, top: `${viewportTop.value}px`, bottom: 'auto' } : {},
 )
 const errorKind = computed<'auth' | 'offline'>(() =>
-  /登录已失效|401|403/.test(errorMsg.value) ? 'auth' : 'offline',
+  /\u767b\u5f55\u5df2\u5931\u6548|401|403/.test(errorMsg.value) ? 'auth' : 'offline',
 )
 
 function onToolbarToggleChat() {
@@ -79,7 +79,7 @@ defineExpose({ wakeVm, connectVm })
     ref="modalRef"
     role="dialog"
     aria-modal="true"
-    aria-label="Muse 虚拟机实时画面"
+    :aria-label="$t('vm.0237')"
     class="fixed inset-0 bg-black/65 backdrop-blur-[2px] flex items-center justify-center p-0 sm:p-2.5 z-50 animate-fade"
     :style="modalStyle"
   >
@@ -104,15 +104,15 @@ defineExpose({ wakeVm, connectVm })
         @close-browser="onRelease(true)"
       />
       <div class="lg:hidden h-11 shrink-0 flex items-center p-0.5 bg-[#F4F4F5] border-b border-[#EAEAEF]">
-        <button type="button" :aria-pressed="mobilePane === 'screen'" class="flex-1 h-10 rounded-md text-[12px] transition" :class="mobilePane === 'screen' ? 'bg-white text-[#18181B] font-semibold shadow-sm' : 'text-[#52525B]'" @click="mobilePane = 'screen'">实时画面</button>
-        <button type="button" :aria-pressed="mobilePane === 'chat'" class="flex-1 h-10 rounded-md text-[12px] transition" :class="mobilePane === 'chat' ? 'bg-white text-[#18181B] font-semibold shadow-sm' : 'text-[#52525B]'" @click="mobilePane = 'chat'">1v1 实时指挥</button>
+        <button type="button" :aria-pressed="mobilePane === 'screen'" class="flex-1 h-10 rounded-md text-[12px] transition" :class="mobilePane === 'screen' ? 'bg-white text-[#18181B] font-semibold shadow-sm' : 'text-[#52525B]'" @click="mobilePane = 'screen'">{{ $t('vm.0158') }}</button>
+        <button type="button" :aria-pressed="mobilePane === 'chat'" class="flex-1 h-10 rounded-md text-[12px] transition" :class="mobilePane === 'chat' ? 'bg-white text-[#18181B] font-semibold shadow-sm' : 'text-[#52525B]'" @click="mobilePane = 'chat'">{{ $t('vm.0159') }}</button>
       </div>
 
       <div class="flex-1 min-h-0 flex overflow-hidden relative">
         <!-- 左侧：多浏览器窗口切换条 + VM 实时画面（始终保活不掉线） -->
         <div class="flex-1 min-w-0 flex flex-col min-h-0 flex">
           <div v-if="(session?.tasks?.length || 0) > 1" class="px-3 sm:px-4 py-1.5 bg-[#F4F4F6] border-b border-[#EAEAEF] flex items-center gap-1.5 overflow-x-auto text-xs shrink-0">
-            <span class="text-[11px] text-[#52525B] font-medium shrink-0">浏览器窗口 ({{ session!.tasks!.length }})：</span>
+            <span class="text-[11px] text-[#52525B] font-medium shrink-0">{{ $t('vm.0148') }}{{ session!.tasks!.length }})：</span>
             <button
               v-for="(t, idx) in session!.tasks"
               :key="t.task_id"
@@ -122,7 +122,7 @@ defineExpose({ wakeVm, connectVm })
               :class="t.task_id === session?.task_id ? 'bg-[#18181B] border-[#18181B] text-white font-medium shadow-sm' : 'bg-white border-[#EAEAEF] text-[#111113] hover:border-[#18181B]'"
               @click="connectVm(t.task_id)"
             >
-              {{ t.owner_kind === 'main_agent' ? 'AI' : '手动' }} · {{ t.page_title || t.domain || `窗口 ${idx + 1}` }}
+              {{ t.owner_kind === 'main_agent' ? 'AI' : $t('vm.0149') }} · {{ t.page_title || t.domain || $t('vm.0150', { 0: idx + 1 }) }}
             </button>
           </div>
           <div class="flex-1 bg-[#111113] relative overflow-hidden flex items-center justify-center">
@@ -130,11 +130,11 @@ defineExpose({ wakeVm, connectVm })
               <div class="w-11 h-11 mx-auto rounded-full bg-[#F4F4F6] text-[#18181B] flex items-center justify-center">
                 <Monitor class="w-5 h-5" />
               </div>
-              <p class="text-sm font-semibold text-[#111113]">虚拟机已休眠</p>
-              <p class="text-xs text-[#52525B] leading-relaxed">当前没有活动的浏览器会话；可尝试唤醒，或重新连接以继续当前任务上下文。</p>
+              <p class="text-sm font-semibold text-[#111113]">{{ $t('vm.0160') }}</p>
+              <p class="text-xs text-[#52525B] leading-relaxed">{{ $t('vm.0161') }}</p>
               <div class="flex items-center justify-center gap-2">
-                <button type="button" class="min-h-[40px] px-4 rounded-md bg-[#18181B] hover:bg-[#2A2A2E] text-white text-xs font-medium disabled:opacity-60" :disabled="waking" @click="wakeVm">{{ waking ? '尝试唤醒中...' : '尝试唤醒' }}</button>
-                <button type="button" class="min-h-[40px] px-3 rounded-md border border-[#EAEAEF] text-[#111113] text-xs font-medium hover:border-[#18181B]" @click="connectVm()">重新连接</button>
+                <button type="button" class="min-h-[40px] px-4 rounded-md bg-[#18181B] hover:bg-[#2A2A2E] text-white text-xs font-medium disabled:opacity-60" :disabled="waking" @click="wakeVm">{{ waking ? $t('vm.0162') : $t('vm.0163') }}</button>
+                <button type="button" class="min-h-[40px] px-3 rounded-md border border-[#EAEAEF] text-[#111113] text-xs font-medium hover:border-[#18181B]" @click="connectVm()">{{ $t('vm.0164') }}</button>
               </div>
             </div>
             <div v-else-if="errorMsg" class="max-w-md bg-white rounded-xl p-5 text-center space-y-3 shadow-lg">
@@ -142,18 +142,16 @@ defineExpose({ wakeVm, connectVm })
                 <KeyRound v-if="errorKind === 'auth'" class="w-5 h-5" />
                 <WifiOff v-else class="w-5 h-5" />
               </div>
-              <p class="text-sm font-semibold text-[#111113]">{{ errorKind === 'auth' ? 'Muse 账号登录态已失效' : '虚拟机连接已断开' }}</p>
+              <p class="text-sm font-semibold text-[#111113]">{{ errorKind === 'auth' ? $t('vm.0165') : $t('vm.0166') }}</p>
               <p class="text-xs text-[#52525B] leading-relaxed">{{ errorMsg }}</p>
               <div class="flex flex-wrap justify-center gap-2">
-                <button v-if="errorKind === 'auth'" type="button" class="min-h-[40px] px-3.5 rounded-md bg-[#18181B] hover:bg-[#2A2A2E] text-white text-xs font-medium" @click="emit('relogin')">去更新登录态</button>
-                <button type="button" class="min-h-[40px] px-3.5 rounded-md text-xs font-medium" :class="errorKind === 'auth' ? 'border border-[#EAEAEF] text-[#111113]' : 'bg-[#18181B] text-white'" @click="connectVm()">重试连接</button>
-                <button type="button" class="min-h-[40px] px-3.5 rounded-md border border-[#EAEAEF] text-[#52525B] text-xs" @click="emit('close')">关闭</button>
+                <button v-if="errorKind === 'auth'" type="button" class="min-h-[40px] px-3.5 rounded-md bg-[#18181B] hover:bg-[#2A2A2E] text-white text-xs font-medium" @click="emit('relogin')">{{ $t('vm.0167') }}</button>
+                <button type="button" class="min-h-[40px] px-3.5 rounded-md text-xs font-medium" :class="errorKind === 'auth' ? 'border border-[#EAEAEF] text-[#111113]' : 'bg-[#18181B] text-white'" @click="connectVm()">{{ $t('vm.0168') }}</button>
+                <button type="button" class="min-h-[40px] px-3.5 rounded-md border border-[#EAEAEF] text-[#52525B] text-xs" @click="emit('close')">{{ $t('vm.0037') }}</button>
               </div>
             </div>
             <div v-else-if="loading || !session?.vnc_url" class="text-white/85 text-xs flex items-center gap-2">
-              <RefreshCw class="w-4 h-4 animate-spin text-[#D4D4D8]" />
-              正在通过加密隧道唤起并连接 @{{ agent.handle }} 的虚拟机浏览器，请稍候...
-            </div>
+              <RefreshCw class="w-4 h-4 animate-spin text-[#D4D4D8]" />{{ $t('vm.0169') }}{{ agent.handle }}{{ $t('vm.0170') }}</div>
             <iframe v-else ref="iframeEl" :key="iframeKey" :src="session.vnc_url" class="w-full h-full border-0 bg-[#111113]" allow="clipboard-read; clipboard-write" />
           </div>
           <VmMobileToolbar
@@ -170,7 +168,7 @@ defineExpose({ wakeVm, connectVm })
         <button
           v-if="mobilePane === 'chat'"
           type="button"
-          aria-label="收起 1v1 实时指挥"
+          :aria-label="$t('vm.0236')"
           class="lg:hidden absolute inset-0 z-20 bg-black/30"
           @click="mobilePane = 'screen'"
         />

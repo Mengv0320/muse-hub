@@ -1,14 +1,15 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { ref } from 'vue'
 import { Sparkles, X } from 'lucide-vue-next'
 
 const emit = defineEmits<{ (e: 'insert', text: string): void }>()
 
 const SNIPPETS = [
-  { label: '汇报进度与卡点', text: '请汇报当前进度：已完成、进行中、阻塞点、下一步计划。' },
-  { label: '截图发群里', text: '请截取当前页面并发送到本频道，并附一句说明。' },
-  { label: '整理成表格结论', text: '请把以上内容整理成表格，并给出结论与后续建议。' },
-  { label: '代码审计与风险清单', text: '请做一次代码审计，按「位置 / 风险等级 / 影响 / 修复建议」输出风险清单。' },
+  { label: i18nText("chat.0164"), text: i18nText("chat.0165") },
+  { label: i18nText("chat.0166"), text: i18nText("chat.0167") },
+  { label: i18nText("chat.0168"), text: i18nText("chat.0169") },
+  { label: i18nText("chat.0170"), text: i18nText("chat.0171") },
 ]
 
 const open = ref(false)
@@ -32,11 +33,11 @@ function pick(text: string) {
     <button
       ref="triggerRef"
       type="button"
-      title="常用指令模板"
+      :title="$t('common.2101')"
       class="w-10 h-10 sm:w-8 sm:h-8 rounded-xl pressable text-[#6E6E77] hover:bg-black/[0.06] hover:text-[#111113] flex items-center justify-center"
       :aria-expanded="open"
       @click="toggle"
-     aria-label="常用指令模板">
+     :aria-label="$t('common.2101')">
       <Sparkles class="w-4 h-4" />
     </button>
     <Teleport to="body">
@@ -47,8 +48,8 @@ function pick(text: string) {
         :style="{ bottom: anchor.bottom + 'px', left: anchor.left + 'px' }"
       >
         <div class="px-2.5 py-1.5 text-[11px] font-medium text-[#8A8A93] flex items-center justify-between">
-          <span>常用指令 · 点击插入</span>
-          <button type="button" title="关闭" class="w-7 h-7 rounded-lg pressable text-[#8A8A93] hover:bg-[#F4F4F5] flex items-center justify-center" @click="open = false" aria-label="关闭">
+          <span>{{ $t('chat.0172') }}</span>
+          <button type="button" :title="$t('vm.0037')" class="w-7 h-7 rounded-lg pressable text-[#8A8A93] hover:bg-[#F4F4F5] flex items-center justify-center" @click="open = false" :aria-label="$t('vm.0037')">
             <X class="w-3.5 h-3.5" />
           </button>
         </div>

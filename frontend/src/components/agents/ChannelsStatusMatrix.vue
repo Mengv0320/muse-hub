@@ -5,17 +5,17 @@
   >
     <header class="flex items-center justify-between gap-3">
       <div>
-        <h3 class="text-[13px] font-semibold text-[#111113] dark:text-[#E5E6EB]">外部渠道状态</h3>
+        <h3 class="text-[13px] font-semibold text-[#111113] dark:text-[#E5E6EB]">{{ $t('agents.0296') }}</h3>
         <p class="text-[12px] text-[#52525B] dark:text-[#A1A1AA]">
-          {{ channels.length }} 个渠道 · {{ updatedLabel }}
+          {{ channels.length }}{{ $t('agents.0297') }}{{ updatedLabel }}
         </p>
       </div>
       <button
         type="button"
         class="flex h-10 min-h-10 min-w-10 items-center justify-center rounded-lg border border-[#EAEAEF] text-[#111113] transition hover:border-[#2563EB] hover:text-[#2563EB] dark:border-[#2A2A31] dark:text-[#E5E6EB] dark:hover:border-[#60A5FA] dark:hover:text-[#60A5FA]"
-        aria-label="刷新渠道状态"
+        :aria-label="$t('common.0169')"
         @click="emit('refresh')"
-       title="刷新渠道状态">
+       :title="$t('common.0169')">
         <RefreshCw class="h-4 w-4" aria-hidden="true" />
       </button>
     </header>
@@ -38,7 +38,7 @@
             {{ channel.label || channel.provider }}
           </p>
           <p class="truncate text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
-            {{ channel.detail || channel.status || '暂无状态说明' }}
+            {{ channel.detail || channel.status || $t('agents.0298') }}
           </p>
         </div>
         <div class="flex shrink-0 items-center gap-1.5">
@@ -56,16 +56,17 @@
                 : 'bg-[#EAEAEF] text-[#52525B] dark:bg-[#2A2A31] dark:text-[#A1A1AA]'
             "
           >
-            {{ channel.enabled ? '已启用' : '未启用' }}
+            {{ channel.enabled ? $t('agents.0299') : $t('agents.0300') }}
           </span>
         </div>
       </li>
     </ul>
-    <p v-else class="mt-3 text-[12px] text-[#52525B] dark:text-[#A1A1AA]">还没有绑定任何外部渠道。</p>
+    <p v-else class="mt-3 text-[12px] text-[#52525B] dark:text-[#A1A1AA]">{{ $t('agents.0301') }}</p>
   </section>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed } from 'vue'
 import { RefreshCw } from 'lucide-vue-next'
 import type { ChannelStatusRow } from '@/api/voiceAvatarDiag'
@@ -78,14 +79,14 @@ const props = defineProps<{
 const emit = defineEmits<{ (e: 'refresh'): void }>()
 
 const updatedLabel = computed(() => {
-  if (!props.updatedMs) return '未同步'
-  return `更新于 ${new Date(props.updatedMs).toLocaleString('zh-CN', { hour12: false })}`
+  if (!props.updatedMs) return i18nText("agents.0284")
+  return i18nText("agents.0292", { 0: new Date(props.updatedMs).toLocaleString('zh-CN', { hour12: false }) })
 })
 
 function statusText(channel: ChannelStatusRow): string {
-  if (channel.running) return '运行中'
-  if (channel.linked) return '已连接'
-  return '未连接'
+  if (channel.running) return i18nText("agents.0293")
+  if (channel.linked) return i18nText("agents.0294")
+  return i18nText("agents.0295")
 }
 
 function statusClass(channel: ChannelStatusRow): string {

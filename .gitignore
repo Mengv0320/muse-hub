@@ -25,3 +25,4 @@ muse_probe_profile/
 .ui_token
 shots/
 .deploy_*.tar.gz
+.local-plans/

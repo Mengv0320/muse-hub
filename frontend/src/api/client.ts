@@ -1,9 +1,19 @@
+import { locale, t as i18nText } from '@/i18n'
 export class ApiError extends Error {
   status: number
   constructor(message: string, status: number) {
     super(message)
     this.status = status
   }
+}
+
+export function translateApiMessage(message: string): string {
+  if (locale.value !== 'en-US') return message
+  if (message.includes('\u7528\u6237\u540d\u6216\u5bc6\u7801\u9519\u8bef')) return 'Invalid username or password'
+  if (message.includes('\u5f53\u524d\u4e0d\u53ef\u7528\uff0c\u65e0\u6cd5\u8f6c\u6d3e')) return 'This agent is currently unavailable and cannot be reassigned'
+  if (message.includes('\u6743\u9650\u4e0d\u8db3')) return 'Permission denied'
+  if (message.includes('\u4e0d\u5b58\u5728')) return 'Not found'
+  return message
 }
 
 type UnauthorizedHandler = () => void
@@ -56,10 +66,10 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     if (onUnauthorized && !path.startsWith('/api/auth/login')) {
       onUnauthorized()
     }
-    throw new ApiError(String(payload.detail || '登录状态已过期，请重新登录'), 401)
+    throw new ApiError(translateApiMessage(String(payload.detail || i18nText("settings.0063"))), 401)
   }
   if (!res.ok) {
-    throw new ApiError(String(payload.detail || `请求失败 (${res.status})`), res.status)
+    throw new ApiError(translateApiMessage(String(payload.detail || i18nText("settings.0064", { "0": res.status }))), res.status)
   }
   return payload.data as T
 }

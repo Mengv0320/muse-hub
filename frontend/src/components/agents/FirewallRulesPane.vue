@@ -4,18 +4,18 @@
     <header class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <ShieldCheck :size="16" class="text-[#2563EB] dark:text-[#60A5FA]" />
-        <h3 class="text-[13px] font-semibold text-[#111113] dark:text-[#E5E6EB]">原生防火墙</h3>
+        <h3 class="text-[13px] font-semibold text-[#111113] dark:text-[#E5E6EB]">{{ $t('agents.0425') }}</h3>
       </div>
       <button
         type="button"
         class="flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#EAEAEF] px-2.5 text-[11px] text-[#52525B] hover:bg-[#F4F4F5] disabled:opacity-50 dark:border-[#2A2A31] dark:text-[#A9AEB8] dark:hover:bg-[#1E1F24] sm:min-h-[30px]"
         :disabled="loading"
-        aria-label="刷新防火墙状态"
+        :aria-label="$t('common.0253')"
         @click="load()"
       >
         <Loader2 v-if="loading" :size="13" class="animate-spin" />
         <RefreshCw v-else :size="13" />
-        <span>刷新</span>
+        <span>{{ $t('agents.0162') }}</span>
       </button>
     </header>
 
@@ -26,12 +26,11 @@
     <div class="rounded-xl border border-[#EAEAEF] bg-white p-4 dark:border-[#2A2A31] dark:bg-[#17181C]">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <h4 class="text-[12px] font-semibold text-[#111113] dark:text-[#E5E6EB]">网络出口规则</h4>
-          <p class="mt-0.5 text-[11px] text-[#52525B] dark:text-[#A9AEB8]">仅放行显式登记的域名或 IP，规则按主机与端口去重。</p>
+          <h4 class="text-[12px] font-semibold text-[#111113] dark:text-[#E5E6EB]">{{ $t('agents.0426') }}</h4>
+          <p class="mt-0.5 text-[11px] text-[#52525B] dark:text-[#A9AEB8]">{{ $t('agents.0427') }}</p>
         </div>
         <span class="shrink-0 rounded-full bg-[#F4F4F5] px-2 py-0.5 text-[10px] text-[#52525B] dark:bg-[#1E1F24] dark:text-[#A9AEB8]">
-          {{ rules.length }} 条
-        </span>
+          {{ rules.length }}{{ $t('agents.0428') }}</span>
       </div>
 
       <button
@@ -42,24 +41,24 @@
       >
         <Loader2 v-if="busy === 'hub'" :size="13" class="animate-spin" />
         <Zap v-else :size="13" />
-        <span>一键放行本 Hub 地址</span>
+        <span>{{ $t('agents.0429') }}</span>
       </button>
 
       <div class="mt-2 grid gap-2 sm:grid-cols-[1fr_100px_auto]">
         <input
           v-model="hostInput"
           class="min-h-[40px] rounded-lg border border-[#EAEAEF] px-2.5 text-[11px] text-[#111113] outline-none focus:border-[#2563EB] dark:border-[#2A2A31] dark:bg-[#1E1F24] dark:text-[#E5E6EB]"
-          placeholder="域名或 IP，如 api.example.com"
+          :placeholder="$t('agents.0898')"
           maxlength="253"
-          aria-label="白名单主机"
+          :aria-label="$t('common.0268')"
         />
         <input
           v-model="portInput"
           class="min-h-[40px] rounded-lg border border-[#EAEAEF] px-2.5 text-[11px] text-[#111113] outline-none focus:border-[#2563EB] dark:border-[#2A2A31] dark:bg-[#1E1F24] dark:text-[#E5E6EB]"
-          placeholder="端口（可选）"
+          :placeholder="$t('agents.0899')"
           inputmode="numeric"
           maxlength="5"
-          aria-label="白名单端口"
+          :aria-label="$t('common.0284')"
         />
         <button
           type="button"
@@ -68,16 +67,16 @@
           @click="addRule"
         >
           <Plus :size="13" />
-          <span>添加</span>
+          <span>{{ $t('agents.0430') }}</span>
         </button>
       </div>
 
       <p v-if="draftDirty" class="mt-1.5 flex items-center gap-2 text-[11px] text-[#B45309]">
-        <span class="min-w-0 flex-1 truncate">未保存草稿：{{ hostInput.trim() || '（未填写主机）' }}<template v-if="portInput.trim()">:{{ portInput.trim() }}</template>（尚未生效）</span>
-        <button type="button" class="min-h-10 shrink-0 rounded-lg border border-[#EAEAEF] px-2 text-[11px] text-[#52525B] dark:border-[#34343C] dark:text-[#D4D4D8]" @click="resetDraft">还原</button>
+        <span class="min-w-0 flex-1 truncate">{{ $t('agents.0431') }}{{ hostInput.trim() || $t('agents.0432') }}<template v-if="portInput.trim()">:{{ portInput.trim() }}</template>{{ $t('agents.0175') }}</span>
+        <button type="button" class="min-h-10 shrink-0 rounded-lg border border-[#EAEAEF] px-2 text-[11px] text-[#52525B] dark:border-[#34343C] dark:text-[#D4D4D8]" @click="resetDraft">{{ $t('agents.0176') }}</button>
       </p>
 
-      <p v-if="!rules.length" class="mt-3 text-[11px] text-[#8A8A93] dark:text-[#8A8A93]">暂无网络出口规则</p>
+      <p v-if="!rules.length" class="mt-3 text-[11px] text-[#8A8A93] dark:text-[#8A8A93]">{{ $t('agents.0433') }}</p>
       <ul v-else class="mt-3 space-y-1.5">
         <li
           v-for="rule in rules"
@@ -94,9 +93,9 @@
             type="button"
             class="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-[#8A8A93] hover:bg-[#FEF2F2] hover:text-[#DC2626] dark:text-[#8A8A93] dark:hover:bg-[#2A1A1A] sm:min-h-[28px] sm:min-w-[28px]"
             :disabled="busy === 'rules'"
-            :aria-label="`删除规则 ${rule.host}`"
+            :aria-label="$t('agents.0434', { 0: rule.host })"
             @click="removeRule(rule)"
-           :title="`删除规则 ${rule.host}`">
+           :title="$t('agents.0434', { 0: rule.host })">
             <Trash2 :size="13" />
           </button>
         </li>
@@ -112,7 +111,8 @@
   </section>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, ref, watch } from 'vue'
 import { Loader2, Plus, RefreshCw, ShieldCheck, Trash2, Zap } from 'lucide-vue-next'
 import { firewallNativeApi, type FirewallNetworkRule, type FirewallOverview } from '@/api/firewallNative'
@@ -174,8 +174,8 @@ async function load(): Promise<void> {
     overview.value = next
   } catch (reason) {
     if (seq !== loadSeq || props.agentId !== agentId) return
-    fail(reason, '防火墙状态读取失败')
-    errorText.value = reason instanceof Error && reason.message ? reason.message : '防火墙状态读取失败'
+    fail(reason, i18nText("agents.0412"))
+    errorText.value = reason instanceof Error && reason.message ? reason.message : i18nText("agents.0412")
   } finally {
     if (seq === loadSeq) loading.value = false
   }
@@ -189,11 +189,11 @@ async function allowHub(): Promise<void> {
     const result = await firewallNativeApi.allowHub(agentId)
     if (seq !== actionSeq || props.agentId !== agentId) return
     applyRules(result.rules)
-    toast(result.added ? '已放行 Hub 回连地址' : 'Hub 回连地址已在白名单', result.added ? 'success' : 'info')
+    toast(result.added ? i18nText("agents.0413") : i18nText("agents.0414"), result.added ? 'success' : 'info')
     emit('changed')
   } catch (reason) {
     if (seq !== actionSeq || props.agentId !== agentId) return
-    fail(reason, '放行 Hub 地址失败')
+    fail(reason, i18nText("agents.0415"))
   } finally {
     if (seq === actionSeq) busy.value = ''
   }
@@ -203,16 +203,16 @@ async function addRule(): Promise<void> {
   const host = hostInput.value.trim().toLowerCase()
   if (!host) return
   if (!isValidHost(host)) {
-    toast('域名或 IP 格式不正确（不要包含协议、路径或空格）', 'error')
+    toast(i18nText("agents.0416"), 'error')
     return
   }
   const port = portInput.value.trim() ? Number(portInput.value.trim()) : undefined
   if (port !== undefined && (!Number.isInteger(port) || port < 1 || port > 65535)) {
-    toast('端口需为 1-65535 的整数', 'error')
+    toast(i18nText("agents.0417"), 'error')
     return
   }
   if (rules.value.some((rule) => ruleKey(rule) === `${host}:${port || 0}`)) {
-    toast('该主机与端口已在白名单中', 'error')
+    toast(i18nText("agents.0418"), 'error')
     return
   }
   const rows = [...rules.value.map((item) => ({ host: item.host, port: item.port || undefined, note: item.note || '' })), { host, port }]
@@ -225,11 +225,11 @@ async function addRule(): Promise<void> {
     applyRules(result.rules)
     hostInput.value = ''
     portInput.value = ''
-    toast('网络规则已保存', 'success')
+    toast(i18nText("agents.0419"), 'success')
     emit('changed')
   } catch (reason) {
     if (seq !== actionSeq || props.agentId !== agentId) return
-    fail(reason, '网络规则保存失败')
+    fail(reason, i18nText("agents.0420"))
   } finally {
     if (seq === actionSeq) busy.value = ''
   }
@@ -246,11 +246,11 @@ async function removeRule(target: FirewallNetworkRule): Promise<void> {
     const result = await firewallNativeApi.updateNetworkRules(agentId, rows)
     if (seq !== actionSeq || props.agentId !== agentId) return
     applyRules(result.rules)
-    toast('网络规则已删除', 'success')
+    toast(i18nText("agents.0421"), 'success')
     emit('changed')
   } catch (reason) {
     if (seq !== actionSeq || props.agentId !== agentId) return
-    fail(reason, '网络规则删除失败')
+    fail(reason, i18nText("agents.0422"))
   } finally {
     if (seq === actionSeq) busy.value = ''
   }
@@ -271,12 +271,12 @@ async function saveProtocol(payload: { key: string; mode: string }): Promise<voi
         ),
       }
     }
-    const labels: Record<string, string> = { deny: '拒绝', ask: '询问', allow: '放行' }
-    toast(`${result.title || result.key} 已切换为${labels[result.mode] || result.mode}`, 'success')
+    const labels: Record<string, string> = { deny: i18nText("agents.0403"), ask: i18nText("agents.0396"), allow: i18nText("agents.0404") }
+    toast(i18nText("agents.0423", { 0: result.title || result.key, "1": labels[result.mode] || result.mode }), 'success')
     emit('changed')
   } catch (reason) {
     if (seq !== actionSeq || props.agentId !== agentId) return
-    fail(reason, '协议模式切换失败')
+    fail(reason, i18nText("agents.0424"))
   } finally {
     if (seq === actionSeq) busy.value = ''
   }

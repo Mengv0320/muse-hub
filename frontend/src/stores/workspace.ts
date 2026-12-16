@@ -1,3 +1,4 @@
+import { t as i18nText } from '@/i18n'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { agentApi } from '@/api/agents'
@@ -179,9 +180,9 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       }
       if (msg.msg_type === 'approval') {
         interactionApi.list(undefined, undefined, 1, 100).then((r) => (interactions.value = r.items)).catch(() => {})
-        notifyDesktop(`Muse Hub · 等待审批 (@${msg.sender_name})`, msg.content)
+        notifyDesktop(i18nText("common.10444", { "0": msg.sender_name }), msg.content)
       } else if (msg.sender_type === 'agent' && msg.meta?.proactive_push) {
-        notifyDesktop(`Muse 提醒 · @${msg.sender_name}`, msg.content)
+        notifyDesktop(i18nText("common.10445", { "0": msg.sender_name }), msg.content)
       }
       return
     }
@@ -203,7 +204,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     if (kind === 'agent.handshaked') {
       const id = Number(payload.id || payload.agent_id)
       latestHandshakedAgentId.value = id
-      pushToast(`交手成功：@${String(payload.handle || '')} 已上线报到`, 'success')
+      pushToast(i18nText("common.10446", { "0": String(payload.handle || '') }), 'success')
       agentApi.list(1, 100).then((r) => (agents.value = r.items)).catch(() => {})
       channelApi.list(1, 100).then((r) => (channels.value = r.items)).catch(() => {})
       return

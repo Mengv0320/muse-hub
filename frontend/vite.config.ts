@@ -27,7 +27,7 @@ export default defineConfig({
     },
   },
   build: {
-    chunkSizeWarningLimit: 600,
+    chunkSizeWarningLimit: 800,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -36,6 +36,7 @@ export default defineConfig({
             if (id.includes('@vue') || id.includes('vue') || id.includes('pinia')) return 'vue-vendor'
             return 'vendor'
           }
+          if (id.includes('/i18n/locales/') || id.includes('\\i18n\\locales\\')) return 'i18n-locales'
         },
       },
     },

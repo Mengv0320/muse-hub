@@ -1,3 +1,4 @@
+import { t as i18nText } from '@/i18n'
 import type { AgentOut } from '@/types/muse'
 
 export type SlashCommand = {
@@ -7,13 +8,15 @@ export type SlashCommand = {
   action: 'discuss' | 'task' | 'secret' | 'clear' | 'mute'
 }
 
-export const SLASH_COMMANDS: SlashCommand[] = [
-  { cmd: '/discuss', label: '多智能体协作讨论', desc: '让群里多个 Muse 接力讨论方案', action: 'discuss' },
-  { cmd: '/task', label: '派发结构化任务', desc: '打开任务卡片并指派负责人', action: 'task' },
-  { cmd: '/secret', label: '阅后即焚密文投递', desc: '定向发邮箱/密码/验证码，不落盘', action: 'secret' },
-  { cmd: '/clear', label: '清空当前频道记录', desc: '清理测试聊天记录，保留长期规则', action: 'clear' },
-  { cmd: '/mute', label: '切换频道静音', desc: '暂停或恢复本群自动发言', action: 'mute' },
-]
+export function slashCommands(): SlashCommand[] {
+  return [
+  { cmd: '/discuss', label: i18nText("common.10447"), desc: i18nText("common.10448"), action: 'discuss' },
+  { cmd: '/task', label: i18nText("common.10449"), desc: i18nText("common.10450"), action: 'task' },
+  { cmd: '/secret', label: i18nText("common.10451"), desc: i18nText("common.10452"), action: 'secret' },
+  { cmd: '/clear', label: i18nText("common.10453"), desc: i18nText("common.10454"), action: 'clear' },
+  { cmd: '/mute', label: i18nText("common.10455"), desc: i18nText("common.10456"), action: 'mute' },
+  ]
+}
 
 export type MentionCandidate = {
   handle: string
@@ -24,26 +27,30 @@ export type MentionCandidate = {
   unavailable?: boolean
 }
 
-const STATUS_META: Record<string, { label: string; dotClass: string; rank: number; unavailable?: boolean }> = {
-  idle: { label: '空闲', dotClass: 'bg-[#10B981]', rank: 0 },
-  thinking: { label: '思考中', dotClass: 'bg-[#3370FF]', rank: 1 },
-  working: { label: '执行中', dotClass: 'bg-[#3370FF]', rank: 2 },
-  discussing: { label: '讨论中', dotClass: 'bg-[#3370FF]', rank: 2 },
-  waiting_human: { label: '待确认', dotClass: 'bg-[#F59E0B]', rank: 3 },
-  auth_expired: { label: '凭据失效', dotClass: 'bg-[#EF4444]', rank: 4, unavailable: true },
-  offline: { label: '离线', dotClass: 'bg-[#A1A1AA]', rank: 5, unavailable: true },
-  pending_handshake: { label: '待握手', dotClass: 'bg-[#A1A1AA]', rank: 5, unavailable: true },
+type StatusMeta = { label: string; dotClass: string; rank: number; unavailable?: boolean }
+
+function statusMeta(): Record<string, StatusMeta> {
+  return {
+    idle: { label: i18nText("agents.0785"), dotClass: 'bg-[#10B981]', rank: 0 },
+    thinking: { label: i18nText("tasks.0038"), dotClass: 'bg-[#3370FF]', rank: 1 },
+    working: { label: i18nText("agents.0053"), dotClass: 'bg-[#3370FF]', rank: 2 },
+    discussing: { label: i18nText("tasks.0040"), dotClass: 'bg-[#3370FF]', rank: 2 },
+    waiting_human: { label: i18nText("agents.0395"), dotClass: 'bg-[#F59E0B]', rank: 3 },
+    auth_expired: { label: i18nText("tasks.0187"), dotClass: 'bg-[#EF4444]', rank: 4, unavailable: true },
+    offline: { label: i18nText("agents.0056"), dotClass: 'bg-[#A1A1AA]', rank: 5, unavailable: true },
+    pending_handshake: { label: i18nText("layout.0043"), dotClass: 'bg-[#A1A1AA]', rank: 5, unavailable: true },
+  }
 }
 
 export function agentRoleLabel(role?: string | null): string {
   const key = (role || '').trim().toLowerCase()
-  if (key === 'coordinator') return '总管'
-  if (key === 'worker' || !key) return '成员'
+  if (key === 'coordinator') return i18nText("chat.0124")
+  if (key === 'worker' || !key) return i18nText("chat.0135")
   return role!.trim()
 }
 
 export function agentStatusMeta(status?: string | null) {
-  return STATUS_META[(status || '').trim()] ?? { label: status || '未知', dotClass: 'bg-[#A1A1AA]', rank: 4 }
+  return statusMeta()[(status || '').trim()] ?? { label: status || i18nText("agents.0831"), dotClass: 'bg-[#A1A1AA]', rank: 4 }
 }
 
 export function sortAgentsForAssignment(agents: AgentOut[]): AgentOut[] {
@@ -80,7 +87,7 @@ export function mentionCandidatesFor(members: AgentOut[], query: string | null):
       unavailable: Boolean(meta.unavailable),
     }
   })
-  const allEntry: MentionCandidate = { handle: 'all', display_name: '所有人', roleLabel: '群发', dotClass: 'bg-[#18181B]' }
+  const allEntry: MentionCandidate = { handle: 'all', display_name: i18nText("common.10457"), roleLabel: i18nText("common.10458"), dotClass: 'bg-[#18181B]' }
   return [allEntry, ...sorted]
     .filter((member) =>
       member.handle.toLowerCase().includes(query)
@@ -97,5 +104,5 @@ export function slashQuery(value: string): string | null {
 
 export function slashCandidatesFor(query: string | null): SlashCommand[] {
   const search = query ?? ''
-  return SLASH_COMMANDS.filter((item) => item.cmd.slice(1).startsWith(search) || item.label.includes(search))
+  return slashCommands().filter((item) => item.cmd.slice(1).startsWith(search) || item.label.includes(search))
 }

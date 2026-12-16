@@ -1,3 +1,4 @@
+import { t as i18nText } from '@/i18n'
 // 首次打开才挂载异步弹窗：载荷与草稿在打开时传入，挂载后保活以免重复加载。
 import { defineAsyncComponent, defineComponent, h, ref, watch, type AsyncComponentLoader, type Component, type Ref } from 'vue'
 
@@ -27,11 +28,11 @@ const ChunkErrorFallback = defineComponent({
           'div',
           { class: 'w-full max-w-sm rounded-2xl border border-[#DEE0E3] bg-white p-5 shadow-2xl space-y-3 dark:border-[#3A3F47] dark:bg-[#25282D]' },
           [
-            h('p', { class: 'text-sm font-semibold text-[#18181B] dark:text-[#E5E6EB]' }, '弹窗资源加载失败'),
-            h('p', { class: 'text-xs leading-5 text-[#646A73] dark:text-[#A6A9AD]' }, '网络波动或服务刚更新，刷新页面即可恢复最新资源。'),
+            h('p', { class: 'text-sm font-semibold text-[#18181B] dark:text-[#E5E6EB]' }, i18nText("common.0033")),
+            h('p', { class: 'text-xs leading-5 text-[#646A73] dark:text-[#A6A9AD]' }, i18nText("common.0034")),
             h('div', { class: 'flex justify-end gap-2 pt-1' }, [
-              h('button', { type: 'button', class: 'h-9 rounded-lg border border-[#DEE0E3] px-3 text-xs text-[#646A73] dark:border-[#3A3F47] dark:text-[#C9CDD4]', onClick: () => emit('close') }, '关闭'),
-              h('button', { type: 'button', class: 'h-9 rounded-lg bg-[#18181B] px-3 text-xs font-medium text-white', onClick: () => window.location.reload() }, '刷新页面'),
+              h('button', { type: 'button', class: 'h-9 rounded-lg border border-[#DEE0E3] px-3 text-xs text-[#646A73] dark:border-[#3A3F47] dark:text-[#C9CDD4]', onClick: () => emit('close') }, i18nText("vm.0037")),
+              h('button', { type: 'button', class: 'h-9 rounded-lg bg-[#18181B] px-3 text-xs font-medium text-white', onClick: () => window.location.reload() }, i18nText("common.0035")),
             ]),
           ],
         ),
@@ -40,7 +41,7 @@ const ChunkErrorFallback = defineComponent({
   },
 })
 
-/** 带自动重试与可恢复兜底的异步弹窗加载器，避免瞬时 502 导致弹窗永久失效。 */
+/** Async modal loader with retries and a recoverable fallback so a transient 502 does not disable the modal forever. */
 export function defineResilientModal<T extends Component = Component>(loader: AsyncComponentLoader<T>): T {
   return defineAsyncComponent({
     loader,

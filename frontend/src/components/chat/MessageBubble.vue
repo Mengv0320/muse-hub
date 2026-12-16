@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { Copy, Check, Lock, ExternalLink, CheckCircle2, RotateCcw, Volume2, Square } from 'lucide-vue-next'
 import {
@@ -38,7 +39,7 @@ const displayContent = computed(() => {
   const raw = props.msg.content || ''
   if (!attachments.value.some((a) => a.kind === 'image' || a.kind === 'video')) return raw
   return raw
-    .replace(/[（(]?\s*(?:图片|视频|附件)?文件名(?:是|为|叫)?\s*[：:]?\s*[`「“"]?media-generation-[\w.-]+\.[a-z0-9]+[`」”"]?\s*[）)]?[。，,.!！]*/gi, '')
+    .replace(/[（(]?\s*(?:\u56fe\u7247|\u89c6\u9891|\u9644\u4ef6)?\u6587\u4ef6\u540d(?:\u662f|\u4e3a|\u53eb)?\s*[：:]?\s*[`「“"]?media-generation-[\w.-]+\.[a-z0-9]+[`」”"]?\s*[）)]?[。，,.!！]*/gi, '')
     .replace(/^\s*[`「“"]?media-generation-[\w.-]+\.[a-z0-9]+[`」”"]?[。,.]?\s*$/gim, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
@@ -82,7 +83,7 @@ async function react(emoji: string): Promise<void> {
     reactions.value = next
     if (props.msg.meta) props.msg.meta.reactions = [...next]
   } catch (error) {
-    if (seq === reactSeq) reactError.value = error instanceof Error ? error.message : '表情回应失败，请稍后重试'
+    if (seq === reactSeq) reactError.value = error instanceof Error ? error.message : i18nText("chat.0196")
   } finally {
     if (seq === reactSeq) reactingEmoji.value = ''
   }
@@ -188,15 +189,12 @@ defineExpose({ toggleSpeak, react })
     >
       <div class="flex items-center gap-2 text-xs font-medium text-[#A1A1AA]">
         <Lock class="w-3.5 h-3.5 shrink-0" />
-        <span>安全凭证已阅后即焚投递</span>
-        <span class="ml-auto px-1.5 py-0.5 rounded bg-white/10 text-[10px] text-white/75">不落库</span>
+        <span>{{ $t('chat.0197') }}</span>
+        <span class="ml-auto px-1.5 py-0.5 rounded bg-white/10 text-[10px] text-white/75">{{ $t('chat.0198') }}</span>
       </div>
-      <div class="text-[13px] font-medium">
-        目标：@{{ receipt?.target_handle || '指定成员' }} · {{ receipt?.label || '敏感凭证' }}
+      <div class="text-[13px] font-medium">{{ $t('chat.0199') }}{{ receipt?.target_handle || $t('chat.0200') }} · {{ receipt?.label || $t('chat.0099') }}
       </div>
-      <div v-if="receipt?.masked_account" class="text-xs text-white/70 font-mono break-all leading-relaxed">
-        账号：{{ receipt.masked_account }} · 密码/验证码已脱敏销毁
-      </div>
+      <div v-if="receipt?.masked_account" class="text-xs text-white/70 font-mono break-all leading-relaxed">{{ $t('chat.0201') }}{{ receipt.masked_account }}{{ $t('chat.0202') }}</div>
       <div v-else class="text-xs text-white/70">{{ msg.content }}</div>
     </div>
 
@@ -215,10 +213,10 @@ defineExpose({ toggleSpeak, react })
         <div v-else class="rounded-xl bg-[#141519] text-[#E4E4E7] overflow-hidden border border-black/10 my-1">
           <div class="px-3 py-1.5 bg-[#1C1D22] text-[11px] text-[#9A9AA4] flex items-center justify-between">
             <span class="font-mono">{{ blk.lang }}</span>
-            <button type="button" :aria-label="copiedCodeIdx === idx ? '已复制代码' : '复制代码'" :title="copiedCodeIdx === idx ? '已复制代码' : '复制代码'" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded pressable hover:bg-white/10 hover:text-white max-sm:min-h-10" @click="copyCode(blk.content, idx)">
+            <button type="button" :aria-label="copiedCodeIdx === idx ? $t('chat.0203') : $t('chat.0204')" :title="copiedCodeIdx === idx ? $t('chat.0203') : $t('chat.0204')" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded pressable hover:bg-white/10 hover:text-white max-sm:min-h-10" @click="copyCode(blk.content, idx)">
               <Check v-if="copiedCodeIdx === idx" class="w-3 h-3 text-[#10B981]" />
               <Copy v-else class="w-3 h-3" />
-              {{ copiedCodeIdx === idx ? '已复制' : '复制' }}
+              {{ copiedCodeIdx === idx ? $t('agents.0152') : $t('agents.0153') }}
             </button>
           </div>
           <pre class="p-3 text-[12px] font-mono overflow-x-auto feishu-scroll leading-relaxed"><code>{{ blk.content }}</code></pre>
@@ -228,10 +226,10 @@ defineExpose({ toggleSpeak, react })
       <MessageAttachmentGrid :attachments="attachments" @preview-image="emit('previewImage', $event)" @preview-video="emit('previewVideo', $event)" />
 
       <div v-if="card && (card.title || card.url)" class="rounded-xl border border-[#E4E4E8] bg-white px-3 py-2 text-xs space-y-1">
-        <div class="font-medium text-[#111113]">{{ card.title || 'Muse 互动卡片' }}</div>
+        <div class="font-medium text-[#111113]">{{ card.title || $t('chat.0205') }}</div>
         <div v-if="card.subtitle" class="text-[#6E6E77]">{{ card.subtitle }}</div>
         <a v-if="card.url" :href="card.url" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[#2563EB] hover:underline">
-          <span>打开链接</span><ExternalLink class="w-3 h-3" />
+          <span>{{ $t('chat.0206') }}</span><ExternalLink class="w-3 h-3" />
         </a>
       </div>
 
@@ -241,8 +239,7 @@ defineExpose({ toggleSpeak, react })
           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#18181B] text-white text-xs font-medium pressable"
           @click="emit('retry', { messageId: msg.meta!.retry_message_id!, agentId: msg.meta?.failed_agent_id })"
         >
-          <RotateCcw class="w-3 h-3" />重新生成
-        </button>
+          <RotateCcw class="w-3 h-3" />{{ $t('chat.0207') }}</button>
       </div>
     </div>
 
@@ -268,10 +265,10 @@ defineExpose({ toggleSpeak, react })
 
     <div class="flex flex-wrap items-center gap-1">
       <button v-if="canSpeak" type="button" class="inline-flex items-center gap-1 h-10 sm:h-7 px-2 rounded-lg text-[11px] text-[#8A8A93] hover:bg-[#F1F1F3] hover:text-[#111113] pressable" :class="speaking ? 'text-[#111113] bg-[#F1F1F3]' : ''" @click="toggleSpeak">
-        <Square v-if="speaking" class="w-3 h-3" /><Volume2 v-else class="w-3 h-3" />{{ speaking ? '停止朗读' : '朗读' }}
+        <Square v-if="speaking" class="w-3 h-3" /><Volume2 v-else class="w-3 h-3" />{{ speaking ? $t('agents.0281') : $t('chat.0208') }}
       </button>
       <template v-if="nativeMessageId && msg.sender_id">
-        <button v-for="emoji in REACTIONS" :key="emoji" type="button" :disabled="Boolean(reactingEmoji)" :aria-pressed="reactions.includes(emoji)" class="h-7 px-1.5 rounded-full border text-[12px] leading-none transition pressable inline-flex items-center justify-center" :class="reactions.includes(emoji) ? 'border-[#18181B]/25 bg-[#F1F1F3] text-[#111113] dark:border-white/25 dark:bg-white/10' : 'border-transparent hover:bg-[#F1F1F3] dark:hover:bg-white/10'" :aria-label="`添加回应 ${emoji}`" @click="react(emoji)">{{ emoji }}</button>
+        <button v-for="emoji in REACTIONS" :key="emoji" type="button" :disabled="Boolean(reactingEmoji)" :aria-pressed="reactions.includes(emoji)" class="h-7 px-1.5 rounded-full border text-[12px] leading-none transition pressable inline-flex items-center justify-center" :class="reactions.includes(emoji) ? 'border-[#18181B]/25 bg-[#F1F1F3] text-[#111113] dark:border-white/25 dark:bg-white/10' : 'border-transparent hover:bg-[#F1F1F3] dark:hover:bg-white/10'" :aria-label="$t('chat.0209', { 0: emoji })" @click="react(emoji)">{{ emoji }}</button>
       </template>
       <MessageActionBar :msg="msg" :is-human="isHuman" @quote="emit('quote', $event)" @pin-memory="emit('pinMemory', $event)" @delete="emit('delete', $event)" @create-task="emit('createTask', $event)" />
     </div>

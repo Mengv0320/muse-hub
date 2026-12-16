@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, ref, watch } from 'vue'
 import { RefreshCw } from 'lucide-vue-next'
 import { agentApi } from '@/api/agents'
@@ -43,7 +44,7 @@ async function pullOfficialSessions() {
     }
   } catch (e) {
     if (seq !== pullSeq) return
-    err.value = e instanceof ApiError ? e.message : '拉取官方会话失败'
+    err.value = e instanceof ApiError ? e.message : i18nText("agents.0702")
   } finally {
     if (seq === pullSeq) loading.value = false
   }
@@ -64,50 +65,50 @@ watch(
   <div class="p-2.5 rounded-lg border border-[#EAEAEF] bg-[#F7F7F8] space-y-2">
     <div class="grid grid-cols-2 gap-2.5">
       <div class="space-y-1">
-        <label class="text-[#52525B] font-medium">会话隔离模式</label>
+        <label class="text-[#52525B] font-medium">{{ $t('agents.0703') }}</label>
         <select
           :value="sessionMode"
           class="min-h-10 w-full px-2.5 py-1.5 rounded-md border border-[#EAEAEF] bg-white"
           @change="emit('update:sessionMode', ($event.target as HTMLSelectElement).value as 'side_chat' | 'main' | 'custom')"
         >
-          <option value="side_chat">独立旁聊（推荐·主会话零污染）</option>
-          <option value="main">直连官方主会话</option>
-          <option value="custom">接管指定官方旁聊</option>
+          <option value="side_chat">{{ $t('agents.0704') }}</option>
+          <option value="main">{{ $t('agents.0705') }}</option>
+          <option value="custom">{{ $t('agents.0706') }}</option>
         </select>
       </div>
       <div class="space-y-1">
-        <label class="text-[#52525B] font-medium">主动提醒去向</label>
+        <label class="text-[#52525B] font-medium">{{ $t('agents.0707') }}</label>
         <select
           :value="proactiveTarget"
           class="min-h-10 w-full px-2.5 py-1.5 rounded-md border border-[#EAEAEF] bg-white"
           @change="emit('update:proactiveTarget', ($event.target as HTMLSelectElement).value as 'dm' | 'general' | 'selected' | 'off')"
         >
-          <option value="dm">主会话 / 1v1 私聊（推荐）</option>
-          <option value="general">推送到 #general 群</option>
-          <option value="selected">所选群聊（指定一个群）</option>
-          <option value="off">关闭主会话推送同步</option>
+          <option value="dm">{{ $t('agents.0708') }}</option>
+          <option value="general">{{ $t('agents.0709') }}</option>
+          <option value="selected">{{ $t('agents.0710') }}</option>
+          <option value="off">{{ $t('agents.0711') }}</option>
         </select>
       </div>
     </div>
 
     <div v-if="proactiveTarget === 'selected'" class="space-y-1 pt-1 border-t border-[#F1F1F3]">
-      <label class="text-[#52525B] font-medium">提醒发送到哪个群聊</label>
+      <label class="text-[#52525B] font-medium">{{ $t('agents.0712') }}</label>
       <select
         :value="proactiveChannelId ?? ''"
         class="min-h-10 w-full px-2.5 py-1.5 rounded-md border border-[#EAEAEF] bg-white text-[11px]"
         @change="emit('update:proactiveChannelId', Number(($event.target as HTMLSelectElement).value) || null)"
       >
-        <option value="">选择已加入的群聊</option>
+        <option value="">{{ $t('agents.0713') }}</option>
         <option v-for="c in groupChannels" :key="c.id" :value="c.id">{{ c.name }}</option>
       </select>
-      <p v-if="!groupChannels.length" class="text-[11px] text-[#B45309]">该 Agent 还未加入任何群聊，请先在群成员中添加。</p>
+      <p v-if="!groupChannels.length" class="text-[11px] text-[#B45309]">{{ $t('agents.0714') }}</p>
     </div>
 
     <div v-if="sessionMode === 'custom'" class="space-y-1.5 pt-1 border-t border-[#F1F1F3]">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] text-[#52525B]">选择或填入官方 Meta 会话 ID（无缝接管旧对话）</span>
+        <span class="text-[11px] text-[#52525B]">{{ $t('agents.0715') }}</span>
         <button v-if="agentId" type="button" :disabled="loading" class="inline-flex min-h-10 items-center gap-1 text-[11px] text-[#2563EB] hover:underline disabled:opacity-40" @click="pullOfficialSessions">
-          <RefreshCw class="w-3 h-3" :class="{ 'animate-spin': loading }" />{{ loading ? '拉取中...' : '拉取官方会话' }}
+          <RefreshCw class="w-3 h-3" :class="{ 'animate-spin': loading }" />{{ loading ? $t('agents.0716') : $t('agents.0717') }}
         </button>
       </div>
       <select
@@ -117,12 +118,12 @@ watch(
         @change="emit('update:museSessionId', ($event.target as HTMLSelectElement).value)"
       >
         <option v-for="s in sessions" :key="s.session_id" :value="s.session_id">
-          {{ s.is_primary ? '[主会话] ' : '[旁聊] ' }}{{ s.title }}{{ s.snippet ? ` — ${s.snippet.slice(0, 32)}` : '' }}
+          {{ s.is_primary ? $t('agents.0718') : $t('agents.0719') }}{{ s.title }}{{ s.snippet ? ` — ${s.snippet.slice(0, 32)}` : '' }}
         </option>
       </select>
       <input
         :value="museSessionId"
-        placeholder="输入或从上方拉取 Meta session_id"
+        :placeholder="$t('agents.0887')"
         class="min-h-10 w-full px-2.5 py-1.5 rounded-md border border-[#EAEAEF] bg-white font-mono text-[11px]"
         @input="emit('update:museSessionId', ($event.target as HTMLInputElement).value)"
       />

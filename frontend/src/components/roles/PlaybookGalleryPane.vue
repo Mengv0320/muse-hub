@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, onMounted, ref } from 'vue'
 import { confirmDialog } from '@/composables/useConfirm'
 import { Plus } from 'lucide-vue-next'
@@ -43,7 +44,7 @@ onMounted(async () => {
   try {
     books.value = await playbookApi.list()
   } catch (error) {
-    notify(errorText(error, '加载协作剧本失败'), 'error')
+    notify(errorText(error, i18nText("roles.0147")), 'error')
   } finally {
     loading.value = false
   }
@@ -55,11 +56,11 @@ async function confirmLaunch(payload: { channelId: number; topic: string }) {
   submitting.value = true
   try {
     await playbookApi.launch(book.id, { channel_id: payload.channelId, topic: payload.topic.trim() })
-    notify(`已启动「${book.name}」，任务链已进入频道`, 'success')
+    notify(i18nText("roles.0148", { 0: book.name }), 'success')
     emit('openChannel', payload.channelId)
     launching.value = null
   } catch (error) {
-    notify(errorText(error, '启动剧本失败'), 'error')
+    notify(errorText(error, i18nText("roles.0149")), 'error')
   } finally {
     submitting.value = false
   }
@@ -72,22 +73,22 @@ async function createBook(payload: PlaybookCreateInput) {
     const created = await playbookApi.create(payload)
     books.value = [...books.value, created]
     creatorOpen.value = false
-    notify(`已创建剧本「${created.name}」`, 'success')
+    notify(i18nText("roles.0150", { 0: created.name }), 'success')
   } catch (error) {
-    notify(errorText(error, '创建剧本失败'), 'error')
+    notify(errorText(error, i18nText("roles.0151")), 'error')
   } finally {
     submitting.value = false
   }
 }
 
 async function removeBook(book: PlaybookOut) {
-  if (!await confirmDialog(`确认删除剧本「${book.name}」？`)) return
+  if (!await confirmDialog(i18nText("roles.0152", { 0: book.name }))) return
   try {
     await playbookApi.remove(book.id)
     books.value = books.value.filter((item) => item.id !== book.id)
-    notify('已删除剧本', 'success')
+    notify(i18nText("roles.0153"), 'success')
   } catch (error) {
-    notify(errorText(error, '删除剧本失败'), 'error')
+    notify(errorText(error, i18nText("roles.0154")), 'error')
   }
 }
 </script>
@@ -96,14 +97,13 @@ async function removeBook(book: PlaybookOut) {
   <div class="flex-1 overflow-y-auto feishu-scroll px-3.5 sm:px-6 py-4">
     <div class="max-w-[1200px] mx-auto space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <p class="text-[11px] text-[#8A8A93] min-w-0">按顺序创建带前置依赖的任务链，前一步完成自动唤醒下一步；步骤按角色标识匹配成员（需先给成员应用对应角色卡）。<span v-if="books.length" class="text-[#52525B]" data-testid="playbook-ready-count"> · 角色就绪 {{ readyCount }}/{{ books.length }}</span></p>
+        <p class="text-[11px] text-[#8A8A93] min-w-0">{{ $t('roles.0155') }}<span v-if="books.length" class="text-[#52525B]" data-testid="playbook-ready-count">{{ $t('roles.0156') }}{{ readyCount }}/{{ books.length }}</span></p>
         <button type="button" class="h-10 px-3 rounded-xl bg-[#18181B] pressable hover:bg-[#27272A] text-white text-xs font-medium inline-flex items-center justify-center gap-1 shrink-0 whitespace-nowrap" @click="creatorOpen = true">
-          <Plus class="w-3.5 h-3.5" />新建剧本
-        </button>
+          <Plus class="w-3.5 h-3.5" />{{ $t('roles.0157') }}</button>
       </div>
 
-      <div v-if="loading" class="py-10 text-center text-xs text-[#8A8A93]">正在加载协作剧本...</div>
-      <div v-else-if="!books.length" class="py-10 text-center text-xs text-[#8A8A93]">还没有可用剧本，点击右上角新建。</div>
+      <div v-if="loading" class="py-10 text-center text-xs text-[#8A8A93]">{{ $t('roles.0158') }}</div>
+      <div v-else-if="!books.length" class="py-10 text-center text-xs text-[#8A8A93]">{{ $t('roles.0159') }}</div>
       <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         <PlaybookCard v-for="book in books" :key="book.id" :book="book" :agents="props.agents ?? []" @launch="launching = book" @remove="removeBook(book)" />
       </div>

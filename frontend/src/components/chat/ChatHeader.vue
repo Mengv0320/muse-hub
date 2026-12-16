@@ -34,8 +34,8 @@ const onlineCount = computed(() => Math.max(0, Math.min(props.onlineMemberCount 
     <div class="flex items-center gap-2.5 min-w-0 flex-1">
       <button
         type="button"
-        title="返回会话列表"
-        aria-label="返回会话列表"
+        :title="$t('common.1423')"
+        :aria-label="$t('common.1423')"
         class="md:hidden w-10 h-10 rounded-xl pressable text-[#52525B] hover:bg-[#F4F4F5] flex items-center justify-center shrink-0"
         @click="emit('backToList')"
       >
@@ -53,34 +53,29 @@ const onlineCount = computed(() => Math.max(0, Math.min(props.onlineMemberCount 
           <div class="flex items-center gap-2 min-w-0 whitespace-nowrap">
             <h1 class="text-[14.5px] font-semibold text-[#111113] tracking-[-0.01em] truncate">{{ channel.name }}</h1>
             <span v-if="!showOnlineCount" class="hidden sm:inline text-[11px] text-[#8A8A93] shrink-0">
-              {{ channel.channel_type === 'group' ? `${channel.members.length} 位成员` : '1v1 单聊' }}
+              {{ channel.channel_type === 'group' ? $t('chat.0130', { 0: channel.members.length }) : $t('agents.0068') }}
             </span>
             <span v-if="showOnlineCount" class="hidden sm:inline-flex items-center gap-1 text-[11px] shrink-0" :class="onlineCount === 0 ? 'text-[#B42318]' : 'text-[#8A8A93]'">
               <span v-if="onlineCount > 0" class="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
-              {{ onlineCount }}/{{ channel.members.length }} 在线
-            </span>
+              {{ onlineCount }}/{{ channel.members.length }} {{ $t('agents.0089') }}</span>
             <button
               v-if="channel.is_muted"
               type="button"
-              title="点击恢复当前频道发言"
+              :title="$t('common.1474')"
               class="px-1.5 py-0.5 rounded-md text-[10px] bg-[#FEECEB] text-[#DC2626] font-medium shrink-0 pressable"
               @click="emit('toggleMute')"
-            >
-              已静音
-            </button>
+            >{{ $t('chat.0131') }}</button>
           </div>
           <p class="hidden sm:flex text-[11px] text-[#8A8A93] truncate items-center gap-1.5 leading-4">
             <button
               v-if="channel.channel_type === 'group'"
               type="button"
-              title="点击修改本群最大接力次数"
+              :title="$t('common.1526')"
               class="hover:text-[#111113] transition-colors shrink-0"
               @click="emit('openAddMember')"
-            >
-              接力上限 {{ channel.max_hops }} 次
-            </button>
+            >{{ $t('chat.0132') }}{{ channel.max_hops }}{{ $t('agents.0160') }}</button>
             <span v-if="channel.channel_type === 'group'" class="text-[#D4D4D8]">·</span>
-            <span class="truncate">{{ channel.channel_type === 'group' ? (channel.topic || '多智能体协作群') : '独立会话隔离 · 直达目标智能体' }}</span>
+            <span class="truncate">{{ channel.channel_type === 'group' ? (channel.topic || $t('chat.0133')) : $t('chat.0134') }}</span>
           </p>
         </div>
       </template>
@@ -90,46 +85,46 @@ const onlineCount = computed(() => Math.max(0, Math.min(props.onlineMemberCount 
       <button
         v-if="hasDirectAgent"
         type="button"
-        title="查看并接管 Muse 虚拟机实时屏幕"
+        :title="$t('chat.0242')"
         class="w-10 h-10 sm:w-auto sm:h-8 sm:px-2.5 rounded-xl pressable bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[#111113] text-xs font-medium flex items-center justify-center sm:gap-1.5"
         @click="emit('openVmScreen')"
       >
-        <Monitor class="w-3.5 h-3.5 shrink-0" /><span class="hidden xl:inline">看 VM</span>
+        <Monitor class="w-3.5 h-3.5 shrink-0" /><span class="hidden xl:inline">{{ $t('agents.0070') }}</span>
       </button>
       <button
         v-if="channel"
         type="button"
-        title="搜索本频道消息"
+        :title="$t('common.1579')"
         class="hidden sm:flex w-8 h-8 rounded-xl pressable items-center justify-center"
         :class="searchOpen ? 'bg-[#ECECEF] text-[#111113]' : 'hover:bg-[#F4F4F5] hover:text-[#111113]'"
         @click="emit('toggleSearch')"
-       aria-label="搜索本频道消息">
+       :aria-label="$t('common.1579')">
         <Search class="w-4 h-4" />
       </button>
       <button
         v-if="channel?.channel_type === 'group'"
         type="button"
-        title="成员管理 / 邀请成员 / 自动接话开关"
+        :title="$t('common.1633')"
         class="hidden sm:flex h-8 px-2.5 rounded-xl pressable text-xs items-center gap-1 bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[#111113]"
         @click="emit('openAddMember')"
       >
-        <UserPlus class="w-4 h-4 shrink-0" /><span>成员{{ channel.members.length ? ` ${channel.members.length}` : '' }}</span>
+        <UserPlus class="w-4 h-4 shrink-0" /><span>{{ $t('chat.0135') }}{{ channel.members.length ? ` ${channel.members.length}` : '' }}</span>
       </button>
       <button
         type="button"
-        title="展开/收起右侧任务与上下文"
+        :title="$t('common.1688')"
         class="w-10 h-10 sm:w-8 sm:h-8 rounded-xl pressable hover:bg-[#F4F4F5] hover:text-[#111113] flex items-center justify-center"
         @click="emit('toggleDrawer')"
-       aria-label="展开/收起右侧任务与上下文">
+       :aria-label="$t('common.1688')">
         <PanelRight class="w-4 h-4" />
       </button>
       <button
         type="button"
-        title="更多频道操作"
+        :title="$t('common.1744')"
         class="w-10 h-10 sm:w-8 sm:h-8 rounded-xl pressable flex items-center justify-center"
         :class="menuOpen ? 'bg-[#ECECEF] text-[#111113]' : 'hover:bg-[#F4F4F5] hover:text-[#111113]'"
         @click="menuOpen = !menuOpen"
-       aria-label="更多频道操作">
+       :aria-label="$t('common.1744')">
         <MoreHorizontal class="w-4 h-4" />
       </button>
       <div v-if="menuOpen" class="fixed inset-0 z-40" @click="menuOpen = false" />

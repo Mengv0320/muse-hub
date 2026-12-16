@@ -24,11 +24,11 @@ async function copyFull() {
 <template>
   <button
     type="button"
-    aria-label="更多消息操作"
+    :aria-label="$t('common.2633')"
     class="lg:hidden h-10 w-10 -my-1 rounded-lg text-[#8A8A93] hover:bg-[#F1F1F3] hover:text-[#111113] text-[11px] inline-flex items-center justify-center gap-0.5 pressable"
     :aria-expanded="open"
     @click="open = !open"
-   title="更多消息操作">
+   :title="$t('common.2633')">
     <MoreHorizontal class="w-3.5 h-3.5" />
   </button>
   <div
@@ -36,19 +36,19 @@ async function copyFull() {
     class="items-center gap-0.5 p-0.5 rounded-xl bg-[#FAFAFB]/90 border border-[#ECECEF] text-[#6E6E77] z-10"
     :class="open ? 'flex' : 'hidden lg:flex'"
   >
-    <button type="button" title="复制全文" aria-label="复制全文" class="w-10 h-10 lg:w-7 lg:h-7 rounded-lg pressable hover:bg-[#F1F1F3] hover:text-[#111113] flex items-center justify-center" @click="copyFull">
+    <button type="button" :title="$t('common.2704')" :aria-label="$t('common.2704')" class="w-10 h-10 lg:w-7 lg:h-7 rounded-lg pressable hover:bg-[#F1F1F3] hover:text-[#111113] flex items-center justify-center" @click="copyFull">
       <Check v-if="copied" class="w-3.5 h-3.5 text-[#10B981]" /><Copy v-else class="w-3.5 h-3.5" />
     </button>
-    <button type="button" title="引用回复" aria-label="引用回复" class="w-10 h-10 lg:w-7 lg:h-7 rounded-lg pressable hover:bg-[#F1F1F3] hover:text-[#111113] flex items-center justify-center" @click="emit('quote', msg)">
+    <button type="button" :title="$t('common.2776')" :aria-label="$t('common.2776')" class="w-10 h-10 lg:w-7 lg:h-7 rounded-lg pressable hover:bg-[#F1F1F3] hover:text-[#111113] flex items-center justify-center" @click="emit('quote', msg)">
       <Reply class="w-3.5 h-3.5" />
     </button>
-    <button type="button" title="一键钉选到频道长期记忆" aria-label="一键钉选到频道长期记忆" class="w-10 h-10 lg:w-7 lg:h-7 rounded-lg pressable hover:bg-[#F1F1F3] hover:text-[#111113] flex items-center justify-center" @click="emit('pinMemory', msg)">
+    <button type="button" :title="$t('common.2849')" :aria-label="$t('common.2849')" class="w-10 h-10 lg:w-7 lg:h-7 rounded-lg pressable hover:bg-[#F1F1F3] hover:text-[#111113] flex items-center justify-center" @click="emit('pinMemory', msg)">
       <Pin class="w-3.5 h-3.5" />
     </button>
-    <button type="button" title="转为任务" aria-label="转为任务" class="w-10 h-10 lg:w-7 lg:h-7 rounded-lg pressable hover:bg-[#F1F1F3] hover:text-[#111113] flex items-center justify-center" @click="emit('createTask', msg)">
+    <button type="button" :title="$t('common.2923')" :aria-label="$t('common.2923')" class="w-10 h-10 lg:w-7 lg:h-7 rounded-lg pressable hover:bg-[#F1F1F3] hover:text-[#111113] flex items-center justify-center" @click="emit('createTask', msg)">
       <ClipboardList class="w-3.5 h-3.5" />
     </button>
-    <button type="button" title="删除单条" aria-label="删除单条" class="w-10 h-10 lg:w-7 lg:h-7 rounded-lg pressable hover:bg-[#FEF2F2] hover:text-[#DC2626] flex items-center justify-center" @click="emit('delete', msg.id)">
+    <button type="button" :title="$t('common.2998')" :aria-label="$t('common.2998')" class="w-10 h-10 lg:w-7 lg:h-7 rounded-lg pressable hover:bg-[#FEF2F2] hover:text-[#DC2626] flex items-center justify-center" @click="emit('delete', msg.id)">
       <Trash2 class="w-3.5 h-3.5" />
     </button>
   </div>

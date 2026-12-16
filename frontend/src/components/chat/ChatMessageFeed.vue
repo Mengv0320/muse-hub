@@ -45,7 +45,7 @@ const showScrollTop = ref(false)
 const unreadBelow = ref(0)
 let anchor: { id: number; offset: number } | null = null
 let observer: ResizeObserver | null = null
-/** 用户主动上滑后不再跟随流式输出，只有回到底部或自己发消息才恢复。 */
+/** Stop following streaming output after the user scrolls up; resume only at the bottom or after sending a message. */
 let stickToBottom = true
 let lastScrollTop = 0
 
@@ -57,7 +57,7 @@ function messageNodes(): HTMLElement[] {
   return Array.from(feedRef.value?.querySelectorAll<HTMLElement>('[data-msg-id]') ?? [])
 }
 
-/** 记录当前视口第一条消息及其相对偏移，供旧消息前插后还原。 */
+/** Record the first message in the viewport and its offset so it stays anchored after older messages are prepended. */
 function firstVisible(): { id: number; offset: number } | null {
   const feed = feedRef.value
   if (!feed) return null
@@ -214,7 +214,7 @@ defineExpose({ scrollToBottom, jumpToMessage, firstVisibleId: () => firstVisible
       <div ref="listRef" class="w-full max-w-[780px] mx-auto min-w-0">
         <div v-if="hasMoreMessages" class="text-center pb-4">
           <button :disabled="loadingOlder" class="px-3 py-1 rounded-full bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[11px] text-[#52525B] font-medium disabled:opacity-50" @click="emit('loadOlder')">
-            {{ loadingOlder ? '加载更早消息中...' : '加载更早历史消息' }}
+            {{ loadingOlder ? $t('chat.0143') : $t('chat.0144') }}
           </button>
         </div>
         <OnboardingGuideCard
@@ -230,14 +230,12 @@ defineExpose({ scrollToBottom, jumpToMessage, firstVisibleId: () => firstVisible
             <span class="px-2.5 py-0.5 rounded-full bg-[#F4F4F5] text-[11px] text-[#8A8A93] font-medium">{{ formatDateDivider(msg.created_at) }}</span>
           </div>
 
-          <YoloNoticePill v-if="msg.content.startsWith('🛡️ YOLO 自动放行')" :data-msg-id="msg.id" :content="msg.content" :time="formatChatTime(msg.created_at)" />
+          <YoloNoticePill v-if="msg.content.startsWith($t('chat.0145'))" :data-msg-id="msg.id" :content="msg.content" :time="formatChatTime(msg.created_at)" />
 
           <div v-else-if="msg.sender_type === 'system' && msg.msg_type !== 'secret_receipt'" :data-msg-id="msg.id" class="text-center text-[11.5px] text-[#8A8A93] py-2 space-y-1 rounded-xl transition-[background-color,box-shadow] duration-500" :class="highlightedMsgId === msg.id ? 'ring-2 ring-[#18181B]/20 bg-[#F4F4F5] p-1.5' : ''">
             <span class="inline-block px-3 py-1 rounded-full bg-[#F4F4F5]">{{ msg.content }}</span>
             <div v-if="msg.meta?.retry_message_id">
-              <button class="px-2.5 py-0.5 rounded-full bg-[#18181B] text-white text-[11px] font-medium" @click="emit('retryMessage', { messageId: msg.meta!.retry_message_id!, agentId: msg.meta?.failed_agent_id })">
-                重新发送
-              </button>
+              <button class="px-2.5 py-0.5 rounded-full bg-[#18181B] text-white text-[11px] font-medium" @click="emit('retryMessage', { messageId: msg.meta!.retry_message_id!, agentId: msg.meta?.failed_agent_id })">{{ $t('chat.0146') }}</button>
             </div>
           </div>
 
@@ -264,9 +262,8 @@ defineExpose({ scrollToBottom, jumpToMessage, firstVisibleId: () => firstVisible
             <div class="space-y-1 min-w-0 flex-1 flex flex-col" :class="msg.sender_type === 'human' ? 'items-end' : 'items-start'">
               <div v-if="!isGrouped(idx)" class="text-[11.5px] text-[#8A8A93] flex items-center gap-1.5 whitespace-nowrap max-w-full overflow-hidden" :class="msg.sender_type === 'human' ? 'flex-row-reverse' : ''">
                 <b class="text-[#111113] font-medium truncate">{{ agentDisplayLabel(msg) }}</b>
-                <span v-if="msg.meta?.proactive_push" class="px-1.5 rounded bg-[#EBF2EE] text-[#1F4A37] text-[10px] font-medium shrink-0">主动提醒</span>
-                <button v-if="msg.hop_count > 0" type="button" title="点击修改本群最大接力次数" class="px-1.5 rounded bg-[#FEF3C7] text-[#92400E] text-[10px] font-medium transition shrink-0" @click="channel?.channel_type === 'group' && emit('openAddMember')">
-                  接力 {{ msg.hop_count }}/{{ channel?.max_hops || 6 }}
+                <span v-if="msg.meta?.proactive_push" class="px-1.5 rounded bg-[#EBF2EE] text-[#1F4A37] text-[10px] font-medium shrink-0">{{ $t('chat.0147') }}</span>
+                <button v-if="msg.hop_count > 0" type="button" :title="$t('common.1526')" class="px-1.5 rounded bg-[#FEF3C7] text-[#92400E] text-[10px] font-medium transition shrink-0" @click="channel?.channel_type === 'group' && emit('openAddMember')">{{ $t('chat.0148') }}{{ msg.hop_count }}/{{ channel?.max_hops || 6 }}
                 </button>
                 <span class="tabular-nums shrink-0">{{ formatChatTime(msg.created_at) }}</span>
               </div>

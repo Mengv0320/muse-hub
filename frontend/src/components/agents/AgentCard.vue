@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, ref } from 'vue'
 import { Brain, Cpu, Globe, MessageCircle, Monitor, MoreHorizontal, Settings2 } from 'lucide-vue-next'
 import AgentQuotaInline from '@/components/agents/AgentQuotaInline.vue'
@@ -22,12 +23,12 @@ const isDirect = computed(() => props.agent.transport === 'muse_direct')
 const isExpired = computed(() => props.agent.status === 'auth_expired')
 const statusBadge = computed(() => {
   const status = props.agent.status
-  if (status === 'auth_expired') return { text: 'Cookie 失效', textCls: 'text-[#DC2626]', dot: 'bg-[#EF4444]' }
-  if (status === 'working' || status === 'thinking' || status === 'discussing') return { text: '执行中', textCls: 'text-[#2563EB]', dot: 'bg-[#2563EB] animate-pulse' }
-  if (status === 'waiting_human') return { text: '待审批', textCls: 'text-[#D97706]', dot: 'bg-[#F59E0B]' }
-  if (status === 'pending_handshake') return { text: '待交手', textCls: 'text-[#6E6E77]', dot: 'bg-[#A1A1AA]' }
-  if (status === 'offline') return { text: '离线', textCls: 'text-[#8A8A93]', dot: 'bg-[#D4D4D8]' }
-  return { text: '空闲在线', textCls: 'text-[#52525B]', dot: 'bg-[#10B981]' }
+  if (status === 'auth_expired') return { text: i18nText("agents.0052"), textCls: 'text-[#DC2626]', dot: 'bg-[#EF4444]' }
+  if (status === 'working' || status === 'thinking' || status === 'discussing') return { text: i18nText("agents.0053"), textCls: 'text-[#2563EB]', dot: 'bg-[#2563EB] animate-pulse' }
+  if (status === 'waiting_human') return { text: i18nText("agents.0054"), textCls: 'text-[#D97706]', dot: 'bg-[#F59E0B]' }
+  if (status === 'pending_handshake') return { text: i18nText("agents.0055"), textCls: 'text-[#6E6E77]', dot: 'bg-[#A1A1AA]' }
+  if (status === 'offline') return { text: i18nText("agents.0056"), textCls: 'text-[#8A8A93]', dot: 'bg-[#D4D4D8]' }
+  return { text: i18nText("agents.0057"), textCls: 'text-[#52525B]', dot: 'bg-[#10B981]' }
 })
 const avatarTone = computed(() => [
   'bg-[#ECEEF2] text-[#27272A] dark:bg-[#24262E] dark:text-[#E4E4E7]',
@@ -36,7 +37,7 @@ const avatarTone = computed(() => [
   'bg-[#EFECF6] text-[#433075] dark:bg-[#252033] dark:text-[#DDD6FE]',
   'bg-[#EAF0F6] text-[#1D3E63] dark:bg-[#1C2533] dark:text-[#BFDBFE]',
 ][props.agent.id % 5])
-const transportText = computed(() => isDirect.value ? (props.agent.approval_policy === 'yolo' ? 'Meta 直连 · YOLO' : 'Meta 直连 · 手动审批') : props.agent.transport)
+const transportText = computed(() => isDirect.value ? (props.agent.approval_policy === 'yolo' ? i18nText("agents.0058") : i18nText("agents.0059")) : props.agent.transport)
 
 function pick(action: 'login' | 'edit' | 'browse') {
   menuOpen.value = false
@@ -68,70 +69,62 @@ function pick(action: 'login' | 'edit' | 'browse') {
           <span class="w-1.5 h-1.5 rounded-full" :class="statusBadge.dot" />{{ statusBadge.text }}
         </span>
         <div class="relative">
-          <button type="button" title="更多成员操作" class="w-7 h-7 rounded-lg text-[#8A8A93] hover:text-[#111113] hover:bg-[#F4F4F5] flex items-center justify-center pressable" @click="menuOpen = !menuOpen" aria-label="更多成员操作">
+          <button type="button" :title="$t('common.0151')" class="w-7 h-7 rounded-lg text-[#8A8A93] hover:text-[#111113] hover:bg-[#F4F4F5] flex items-center justify-center pressable" @click="menuOpen = !menuOpen" :aria-label="$t('common.0151')">
             <MoreHorizontal class="w-4 h-4" />
           </button>
           <div v-if="menuOpen" class="fixed inset-0 z-30" @click="menuOpen = false" />
           <div v-if="menuOpen" class="absolute right-0 top-8 z-40 w-40 rounded-xl border border-[#E4E4E8] bg-white/95 backdrop-blur shadow-[0_10px_30px_rgba(0,0,0,0.08)] p-1 text-xs animate-popover">
-            <button v-if="isDirect" type="button" class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#F4F4F5] text-[#111113] flex items-center gap-2" @click="pick('login')"><Globe class="w-3.5 h-3.5 text-[#6E6E77]" />云端登录</button>
-            <button type="button" class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#F4F4F5] text-[#111113] flex items-center gap-2" @click="pick('edit')"><Settings2 class="w-3.5 h-3.5 text-[#6E6E77]" />备注 / 配置</button>
-            <button v-if="isDirect" type="button" class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#F4F4F5] text-[#111113] flex items-center gap-2" @click="pick('browse')"><Globe class="w-3.5 h-3.5 text-[#6E6E77]" />直连官方网页</button>
+            <button v-if="isDirect" type="button" class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#F4F4F5] text-[#111113] flex items-center gap-2" @click="pick('login')"><Globe class="w-3.5 h-3.5 text-[#6E6E77]" />{{ $t('agents.0028') }}</button>
+            <button type="button" class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#F4F4F5] text-[#111113] flex items-center gap-2" @click="pick('edit')"><Settings2 class="w-3.5 h-3.5 text-[#6E6E77]" />{{ $t('agents.0060') }}</button>
+            <button v-if="isDirect" type="button" class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#F4F4F5] text-[#111113] flex items-center gap-2" @click="pick('browse')"><Globe class="w-3.5 h-3.5 text-[#6E6E77]" />{{ $t('agents.0061') }}</button>
           </div>
         </div>
       </div>
     </div>
 
     <p class="text-[12.5px] leading-relaxed line-clamp-2 min-h-[38px]" :class="agent.system_prompt?.trim() ? 'text-[#52525B]' : 'text-[#A1A1AA]'">
-      {{ agent.system_prompt?.trim() || '已启用默认团队协作守则，可在角色库一键赋予专属人设。' }}
+      {{ agent.system_prompt?.trim() || $t('agents.0062') }}
     </p>
 
     <div class="flex items-center gap-1.5 text-[11px] text-[#8A8A93]">
       <span>{{ transportText }}</span>
       <span class="text-[#D4D4D8]">·</span>
-      <span>{{ agent.muse_proxy_url ? '独立代理' : '默认网络' }}</span>
+      <span>{{ agent.muse_proxy_url ? $t('agents.0063') : $t('agents.0064') }}</span>
     </div>
 
     <AgentQuotaInline v-if="isDirect && agent.has_muse_cookie" :agent-id="agent.id" @open-detail="emit('openQuota', agent.id)" />
 
     <div v-if="health" class="text-[11px] px-2.5 py-1.5 rounded-xl flex items-center justify-between gap-2" :class="health.ok ? 'bg-[#ECFDF5] text-[#047857]' : health.refreshed ? 'bg-[#EFF6FF] text-[#1D4ED8]' : 'bg-[#FEF2F2] text-[#DC2626]'">
-      <span class="truncate">{{ health.ok ? 'VM 健康在线' : health.refreshed ? 'Cookie 已自动续期' : (health.error || health.status) }}</span>
+      <span class="truncate">{{ health.ok ? $t('agents.0065') : health.refreshed ? $t('agents.0066') : (health.error || health.status) }}</span>
       <span v-if="health.latency_ms" class="font-mono tabular-nums shrink-0">{{ health.latency_ms }}ms</span>
     </div>
 
     <div class="mt-auto pt-3 border-t border-[#F1F1F3] space-y-2 text-xs">
       <template v-if="isExpired">
         <button v-if="isDirect" type="button" class="w-full h-9 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] text-white font-medium pressable inline-flex items-center justify-center gap-1.5 whitespace-nowrap" @click="emit('cloudLogin', agent)">
-          <Globe class="w-3.5 h-3.5 shrink-0" />去云端重登
-        </button>
+          <Globe class="w-3.5 h-3.5 shrink-0" />{{ $t('agents.0067') }}</button>
         <div class="flex items-center gap-2">
           <button type="button" class="flex-1 h-8 rounded-xl bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[#111113] font-medium pressable inline-flex items-center justify-center gap-1.5 whitespace-nowrap" @click="emit('openDm', agent.id)">
-            <MessageCircle class="w-3.5 h-3.5 shrink-0" />1v1 单聊
-          </button>
+            <MessageCircle class="w-3.5 h-3.5 shrink-0" />{{ $t('agents.0068') }}</button>
           <button type="button" class="flex-1 h-8 rounded-xl text-[#6E6E77] hover:bg-[#F4F4F5] hover:text-[#111113] pressable inline-flex items-center justify-center gap-1.5 whitespace-nowrap" @click="emit('editAgent', agent)">
-            <Settings2 class="w-3.5 h-3.5 shrink-0" />配置
-          </button>
+            <Settings2 class="w-3.5 h-3.5 shrink-0" />{{ $t('agents.0069') }}</button>
         </div>
       </template>
       <template v-else>
         <div class="flex items-center gap-2">
           <button type="button" class="flex-1 h-9 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-white font-medium pressable inline-flex items-center justify-center gap-1.5 whitespace-nowrap" @click="emit('openDm', agent.id)">
-            <MessageCircle class="w-3.5 h-3.5 shrink-0" />1v1 单聊
-          </button>
-          <button v-if="isDirect" type="button" title="查看并接管此 Muse 虚拟机实时屏幕" class="h-9 px-3.5 rounded-xl bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[#111113] font-medium pressable inline-flex items-center justify-center gap-1.5 whitespace-nowrap" @click="emit('openVmScreen', agent)">
-            <Monitor class="w-3.5 h-3.5 shrink-0 text-[#52525B]" />看 VM
-          </button>
+            <MessageCircle class="w-3.5 h-3.5 shrink-0" />{{ $t('agents.0068') }}</button>
+          <button v-if="isDirect" type="button" :title="$t('agents.0876')" class="h-9 px-3.5 rounded-xl bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[#111113] font-medium pressable inline-flex items-center justify-center gap-1.5 whitespace-nowrap" @click="emit('openVmScreen', agent)">
+            <Monitor class="w-3.5 h-3.5 shrink-0 text-[#52525B]" />{{ $t('agents.0070') }}</button>
           <button v-else type="button" class="h-9 px-3.5 rounded-xl bg-[#F4F4F5] hover:bg-[#EAEAEF] text-[#111113] font-medium pressable inline-flex items-center justify-center gap-1.5 whitespace-nowrap" @click="emit('editAgent', agent)">
-            <Settings2 class="w-3.5 h-3.5 shrink-0 text-[#52525B]" />配置
-          </button>
+            <Settings2 class="w-3.5 h-3.5 shrink-0 text-[#52525B]" />{{ $t('agents.0069') }}</button>
         </div>
         <div v-if="isDirect" class="flex items-center gap-1 text-[11.5px] text-[#6E6E77]">
-          <button type="button" title="配置模型、技能、连接器与出口策略" class="flex-1 h-7 rounded-lg hover:bg-[#F4F4F5] hover:text-[#111113] pressable inline-flex items-center justify-center gap-1 whitespace-nowrap" @click="emit('openFleetControl', agent)">
-            <Cpu class="w-3.5 h-3.5 shrink-0" />能力与模型
-          </button>
+          <button type="button" :title="$t('agents.0877')" class="flex-1 h-7 rounded-lg hover:bg-[#F4F4F5] hover:text-[#111113] pressable inline-flex items-center justify-center gap-1 whitespace-nowrap" @click="emit('openFleetControl', agent)">
+            <Cpu class="w-3.5 h-3.5 shrink-0" />{{ $t('agents.0071') }}</button>
           <span class="text-[#E4E4E8]">|</span>
-          <button type="button" title="在线读写 VM 原生 SOUL.md / MEMORY.md 与文件" class="flex-1 h-7 rounded-lg hover:bg-[#F4F4F5] hover:text-[#111113] pressable inline-flex items-center justify-center gap-1 whitespace-nowrap" @click="emit('openWorkspaceFiles', agent)">
-            <Brain class="w-3.5 h-3.5 shrink-0" />灵魂/文件
-          </button>
+          <button type="button" :title="$t('agents.0878')" class="flex-1 h-7 rounded-lg hover:bg-[#F4F4F5] hover:text-[#111113] pressable inline-flex items-center justify-center gap-1 whitespace-nowrap" @click="emit('openWorkspaceFiles', agent)">
+            <Brain class="w-3.5 h-3.5 shrink-0" />{{ $t('agents.0072') }}</button>
         </div>
       </template>
     </div>

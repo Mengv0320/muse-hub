@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, ref, watch } from 'vue'
 import { Search, Plus, Users, KeyRound, Settings2, Bot, Command } from 'lucide-vue-next'
 import type { AgentOut, ChannelOut } from '@/types/muse'
@@ -114,27 +115,27 @@ function statusDotClass(status: AgentOut['status']): string {
 }
 
 function alertTag(a: AgentOut): string {
-  if (a.status === 'auth_expired') return '登录失效'
-  if (a.status === 'pending_handshake') return '待握手'
+  if (a.status === 'auth_expired') return i18nText("layout.0042")
+  if (a.status === 'pending_handshake') return i18nText("layout.0043")
   if (a.transport === 'muse_direct' && a.approval_policy === 'yolo') return 'YOLO'
   return ''
 }
 
 function statusLabel(a: AgentOut): string {
-  if (a.status === 'offline') return '离线'
-  if (a.status === 'auth_expired') return '账号登录已失效'
-  if (a.status === 'pending_handshake') return '等待握手'
-  if (a.status === 'idle') return '在线空闲'
+  if (a.status === 'offline') return i18nText("agents.0056")
+  if (a.status === 'auth_expired') return i18nText("layout.0044")
+  if (a.status === 'pending_handshake') return i18nText("layout.0045")
+  if (a.status === 'idle') return i18nText("layout.0046")
   return agentStatusMeta(a.status).label
 }
 
 function agentPreview(a: AgentOut): string {
-  if (a.status === 'auth_expired') return '登录态已失效，点击设置重新登录'
-  if (a.status === 'pending_handshake') return '等待握手报到'
+  if (a.status === 'auth_expired') return i18nText("layout.0047")
+  if (a.status === 'pending_handshake') return i18nText("layout.0048")
   if (a.current_step) return a.progress > 0 && a.status === 'working' ? `[${a.progress}%] ${a.current_step}` : a.current_step
   const dm = dmChannelByAgent.value.get(a.id)
   if (dm && props.lastPreviewByChannel[dm.id]) return props.lastPreviewByChannel[dm.id]
-  return a.status === 'idle' ? '空闲在线' : agentStatusMeta(a.status).label
+  return a.status === 'idle' ? i18nText("agents.0057") : agentStatusMeta(a.status).label
 }
 
 function avatarTone(seed: number): string {
@@ -157,58 +158,48 @@ function avatarTone(seed: number): string {
         <input
           v-model="search"
           type="text"
-          placeholder="搜索会话或成员"
+          :placeholder="$t('common.3976')"
           class="bg-transparent w-full text-[16px] sm:text-xs text-[#111113] placeholder:text-[#8A8A93] focus:outline-none"
         />
       </div>
       <button
-        title="全局指令面板 (Ctrl/Cmd+K)"
+        :title="$t('common.3308')"
         class="md:hidden w-9 h-9 rounded-xl bg-[#ECECEF] pressable hover:bg-[#E2E2E6] text-[#52525B] flex items-center justify-center shrink-0"
         @click="emit('openPalette')"
-       aria-label="全局指令面板 (Ctrl/Cmd+K)">
+       :aria-label="$t('common.3308')">
         <Command class="w-4 h-4" />
       </button>
       <div class="relative shrink-0">
         <button
-          title="新建群聊或接入 Muse"
+          :title="$t('layout.0074')"
           class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-[#ECECEF] pressable hover:bg-[#E2E2E6] text-[#52525B] hover:text-[#111113] flex items-center justify-center"
           @click="showPlusMenu = !showPlusMenu"
-         aria-label="新建群聊或接入 Muse">
+         :aria-label="$t('layout.0074')">
           <Plus class="w-4 h-4" />
         </button>
         <div v-if="showPlusMenu" class="fixed inset-0 z-20" @click="showPlusMenu = false" />
         <div v-if="showPlusMenu" class="absolute right-0 top-10 w-44 rounded-xl bg-white/95 backdrop-blur border border-[#E4E4E8] shadow-[0_10px_30px_rgba(0,0,0,0.08)] p-1 z-30 text-xs animate-popover">
           <button class="w-full min-h-[38px] sm:min-h-0 px-2.5 py-2 rounded-lg pressable hover:bg-[#F4F4F5] flex items-center gap-2 text-left text-[#111113]" @click="showPlusMenu = false; emit('openCreateChannel')">
-            <Users class="w-3.5 h-3.5 text-[#52525B]" />新建群聊
-          </button>
+            <Users class="w-3.5 h-3.5 text-[#52525B]" />{{ $t('layout.0007') }}</button>
           <button class="w-full min-h-[38px] sm:min-h-0 px-2.5 py-2 rounded-lg pressable hover:bg-[#F4F4F5] flex items-center gap-2 text-left text-[#111113]" @click="showPlusMenu = false; emit('openAddAgent')">
-            <Bot class="w-3.5 h-3.5 text-[#52525B]" />接入新 Muse
-          </button>
+            <Bot class="w-3.5 h-3.5 text-[#52525B]" />{{ $t('agents.0120') }}</button>
         </div>
       </div>
     </div>
 
     <div class="px-3 pb-2 flex items-center gap-1 border-b border-[#ECECEF] text-xs text-[#6E6E77] shrink-0 whitespace-nowrap">
       <div class="inline-flex items-center p-0.5 rounded-lg bg-[#ECECEF]">
-        <button type="button" class="px-2.5 py-1 rounded-md text-[11px] pressable transition-colors" :aria-pressed="filterTab === 'all'" :class="filterTab === 'all' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'hover:text-[#111113]'" @click="filterTab = 'all'">
-          全部
-        </button>
-        <button type="button" class="px-2.5 py-1 rounded-md text-[11px] pressable transition-colors" :aria-pressed="filterTab === 'group'" :class="filterTab === 'group' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'hover:text-[#111113]'" @click="filterTab = 'group'">
-          群聊
-        </button>
-        <button type="button" class="px-2.5 py-1 rounded-md text-[11px] pressable transition-colors" :aria-pressed="filterTab === 'dm'" :class="filterTab === 'dm' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'hover:text-[#111113]'" @click="filterTab = 'dm'">
-          单聊
-        </button>
+        <button type="button" class="px-2.5 py-1 rounded-md text-[11px] pressable transition-colors" :aria-pressed="filterTab === 'all'" :class="filterTab === 'all' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'hover:text-[#111113]'" @click="filterTab = 'all'">{{ $t('agents.0104') }}</button>
+        <button type="button" class="px-2.5 py-1 rounded-md text-[11px] pressable transition-colors" :aria-pressed="filterTab === 'group'" :class="filterTab === 'group' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'hover:text-[#111113]'" @click="filterTab = 'group'">{{ $t('layout.0049') }}</button>
+        <button type="button" class="px-2.5 py-1 rounded-md text-[11px] pressable transition-colors" :aria-pressed="filterTab === 'dm'" :class="filterTab === 'dm' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'hover:text-[#111113]'" @click="filterTab = 'dm'">{{ $t('layout.0050') }}</button>
       </div>
       <button
         class="ml-auto h-7 px-2 rounded-lg text-[11px] shrink-0 pressable inline-flex items-center gap-1 transition-colors"
         :class="unreadOnly ? 'bg-[#18181B] text-white font-medium' : 'text-[#8A8A93] hover:bg-black/[0.04] hover:text-[#111113]'"
         :aria-pressed="unreadOnly"
         @click="unreadOnly = !unreadOnly"
-      >
-        未读
-      </button>
-      <span class="text-[11px] text-[#8A8A93] tabular-nums shrink-0 pl-0.5" title="在线成员数">
+      >{{ $t('layout.0051') }}</button>
+      <span class="text-[11px] text-[#8A8A93] tabular-nums shrink-0 pl-0.5" :title="$t('common.4064')">
         <b class="font-medium text-[#10B981]">{{ onlineCount }}</b>/{{ agents.length }}
       </span>
     </div>
@@ -230,11 +221,11 @@ function avatarTone(seed: number): string {
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-1.5 whitespace-nowrap">
               <span class="text-[13px] font-medium text-[#111113] truncate">{{ ch.name }}</span>
-              <span v-if="ch.is_muted" class="text-[10px] text-[#EF4444] shrink-0">静音</span>
-              <span v-else class="text-[10px] text-[#8A8A93] tabular-nums shrink-0">{{ ch.members.length }}人</span>
+              <span v-if="ch.is_muted" class="text-[10px] text-[#EF4444] shrink-0">{{ $t('layout.0052') }}</span>
+              <span v-else class="text-[10px] text-[#8A8A93] tabular-nums shrink-0">{{ ch.members.length }}{{ $t('agents.0158') }}</span>
             </div>
             <div class="flex items-center justify-between gap-1.5 mt-0.5">
-              <span class="text-[11.5px] text-[#8A8A93] truncate">{{ lastPreviewByChannel[ch.id] || ch.topic || '暂无消息' }}</span>
+              <span class="text-[11.5px] text-[#8A8A93] truncate">{{ lastPreviewByChannel[ch.id] || ch.topic || $t('layout.0053') }}</span>
               <span
                 v-if="(unreadByChannel[ch.id] || 0) > 0"
                 class="min-w-[16px] h-4 px-1 rounded-full bg-[#EF4444] text-white text-[10px] leading-4 text-center font-medium shrink-0"
@@ -272,11 +263,11 @@ function avatarTone(seed: number): string {
                 </span>
               </div>
               <button
-                :title="a.status === 'auth_expired' ? 'Cookie 已失效，点此云端重登' : '配置人设提示词 / 云端登录 / 策略'"
+                :title="a.status === 'auth_expired' ? $t('layout.0054') : $t('layout.0055')"
                 class="w-7 h-7 rounded-lg pressable hover:bg-black/[0.06] shrink-0 flex items-center justify-center transition-opacity"
                 :class="a.status === 'auth_expired' ? 'text-[#EF4444] opacity-100' : 'text-[#8A8A93] hover:text-[#111113] sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100'"
                 @click.stop="emit('editCredentials', a)"
-               :aria-label="a.status === 'auth_expired' ? 'Cookie 已失效，点此云端重登' : '配置人设提示词 / 云端登录 / 策略'">
+               :aria-label="a.status === 'auth_expired' ? $t('layout.0054') : $t('layout.0055')">
                 <KeyRound v-if="a.status === 'auth_expired'" class="w-3.5 h-3.5" />
                 <Settings2 v-else class="w-3.5 h-3.5" />
               </button>

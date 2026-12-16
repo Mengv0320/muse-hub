@@ -3,26 +3,24 @@
   <section class="rounded-xl border border-[#EAEAEF] bg-white p-4">
     <header class="flex items-start justify-between gap-3">
       <div class="min-w-0">
-        <h3 class="text-[13px] font-semibold text-[#111113]">子代理</h3>
+        <h3 class="text-[13px] font-semibold text-[#111113]">{{ $t('agents.0834') }}</h3>
         <p class="mt-1 text-[12px] text-[#52525B]">{{ summary }}</p>
       </div>
       <button
         type="button"
         class="flex h-10 min-w-10 items-center justify-center rounded-lg border border-[#EAEAEF] text-[#52525B] transition-colors hover:border-[#18181B] hover:text-[#111113] disabled:opacity-40"
-        aria-label="刷新子代理状态"
+        :aria-label="$t('common.0709')"
         :disabled="loading"
         @click="load"
-       title="刷新子代理状态">
+       :title="$t('common.0709')">
         <RefreshCw :size="15" :class="loading ? 'animate-spin' : ''" />
       </button>
     </header>
 
     <p v-if="error" class="mt-3 rounded-lg bg-[#EAEAEF] px-3 py-2 text-[12px] text-[#111113]">{{ error }}</p>
-    <p v-else-if="loading && !data" class="mt-3 text-[12px] text-[#8A8A93]">正在读取子代理状态…</p>
-    <p v-else-if="data?.unsupported" class="mt-3 text-[12px] text-[#8A8A93]">
-      当前 Muse 版本未提供 subagents.list（404），已降级为空。
-    </p>
-    <p v-else-if="!rows.length" class="mt-3 text-[12px] text-[#8A8A93]">暂无子代理活动。</p>
+    <p v-else-if="loading && !data" class="mt-3 text-[12px] text-[#8A8A93]">{{ $t('agents.0835') }}</p>
+    <p v-else-if="data?.unsupported" class="mt-3 text-[12px] text-[#8A8A93]">{{ $t('agents.0836') }}</p>
+    <p v-else-if="!rows.length" class="mt-3 text-[12px] text-[#8A8A93]">{{ $t('agents.0837') }}</p>
 
     <ul v-else class="mt-3 space-y-2">
       <li
@@ -42,13 +40,13 @@
       </li>
     </ul>
 
-    <footer v-if="data && !data.unsupported" class="mt-3 text-[11px] text-[#8A8A93]">
-      只读 · scope {{ data.scope || 'descendants' }}
+    <footer v-if="data && !data.unsupported" class="mt-3 text-[11px] text-[#8A8A93]">{{ $t('agents.0838') }}{{ data.scope || 'descendants' }}
     </footer>
   </section>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, onMounted, ref, watch } from 'vue'
 import { RefreshCw } from 'lucide-vue-next'
 import { fetchSubagents, type SubagentPayload, type SubagentRow } from '@/api/subagentsBrowser'
@@ -74,10 +72,10 @@ const rows = computed<SubagentRow[]>(() => {
 })
 
 const summary = computed(() => {
-  if (error.value) return '读取失败'
-  if (!data.value) return loading.value ? '读取中…' : '尚无数据'
-  if (data.value.unsupported) return '该 Muse 版本不支持子代理查询'
-  return `活跃 ${data.value.active_count} 个，最近 ${data.value.recent_count} 个`
+  if (error.value) return i18nText("agents.0127")
+  if (!data.value) return loading.value ? i18nText("agents.0231") : i18nText("agents.0824")
+  if (data.value.unsupported) return i18nText("agents.0825")
+  return i18nText("agents.0826", { 0: data.value.active_count, "1": data.value.recent_count })
 })
 
 async function load(): Promise<void> {
@@ -91,7 +89,7 @@ async function load(): Promise<void> {
   } catch (err) {
     if (current !== requestSeq) return
     data.value = null
-    error.value = err instanceof Error ? err.message : '子代理状态读取失败'
+    error.value = err instanceof Error ? err.message : i18nText("agents.0827")
   } finally {
     if (current === requestSeq) loading.value = false
   }
@@ -113,14 +111,14 @@ function shortId(id: string): string {
 
 function statusLabel(status?: string | null): string {
   const labels: Record<string, string> = {
-    completed: '完成',
-    errored: '失败',
-    running: '运行中',
-    queued: '排队',
-    pending: '等待',
-    active: '活跃',
+    completed: i18nText("agents.0701"),
+    errored: i18nText("agents.0180"),
+    running: i18nText("agents.0293"),
+    queued: i18nText("agents.0828"),
+    pending: i18nText("agents.0829"),
+    active: i18nText("agents.0830"),
   }
-  return labels[status || ''] || status || '未知'
+  return labels[status || ''] || status || i18nText("agents.0831")
 }
 
 function dotClass(status?: string | null): string {
@@ -142,9 +140,9 @@ function formatTime(value?: string | number | null): string {
 }
 
 function rowDetail(row: SubagentRow): string {
-  const from = row.parent_agent_id ? `来自 ${shortId(row.parent_agent_id)}` : ''
+  const from = row.parent_agent_id ? i18nText("agents.0832", { 0: shortId(row.parent_agent_id) }) : ''
   const when = formatTime(row.created_at)
   const text = (row.final_response || row.prompt || '').replace(/\s+/g, ' ').trim()
-  return [from, when, text].filter(Boolean).join(' · ') || '无描述'
+  return [from, when, text].filter(Boolean).join(' · ') || i18nText("agents.0833")
 }
 </script>

@@ -1,9 +1,11 @@
-﻿<script setup lang="ts">
-import { MessageSquare, Bot, Sparkles, ShieldCheck, Radar, Search, VolumeX, Volume2, Settings, LogOut, Moon, Sun, Monitor } from 'lucide-vue-next'
+<script setup lang="ts">
+import { MessageSquare, Bot, Sparkles, ShieldCheck, Radar, Search, VolumeX, Volume2, Settings, LogOut, Moon, Sun, Monitor, Languages } from 'lucide-vue-next'
 import type { NavSection, RightDrawerTab } from '@/types/navigation'
 import { themeLabel, useTheme } from '@/composables/useTheme'
+import { useI18n } from '@/i18n'
 
 const { theme, cycleTheme } = useTheme()
+const { toggleLocale } = useI18n()
 
 defineProps<{
   username: string
@@ -36,7 +38,7 @@ defineEmits<{
         </div>
         <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#F4F4F5] dark:ring-[#16171B]" :class="wsConnected ? 'bg-[#10B981]' : 'bg-[#F59E0B]'" />
       </div>
-      <button class="w-9 h-9 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.07] hover:text-[#111113] flex items-center justify-center pressable" title="全局指令面板 (Ctrl/Cmd+K)" @click="$emit('openPalette')" aria-label="全局指令面板 (Ctrl/Cmd+K)">
+      <button class="w-9 h-9 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.07] hover:text-[#111113] flex items-center justify-center pressable" :title="$t('common.3308')" @click="$emit('openPalette')" :aria-label="$t('common.3308')">
         <Search class="w-4 h-4" />
       </button>
 
@@ -44,11 +46,11 @@ defineEmits<{
         <button
           class="w-full py-2 rounded-xl flex flex-col items-center gap-0.5 relative pressable whitespace-nowrap"
           :class="activeNav === 'chat' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_1px_rgba(0,0,0,0.05)]' : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:text-[#111113]'"
-          title="消息工作台"
+          :title="$t('common.3388')"
           @click="$emit('selectNav', 'chat')"
         >
           <MessageSquare class="w-[18px] h-[18px]" :stroke-width="activeNav === 'chat' ? 2 : 1.75" />
-          <span class="text-[10px]">消息</span>
+          <span class="text-[10px]">{{ $t('common.10401') }}</span>
           <span v-if="totalUnread > 0" class="absolute top-1 right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-[#EF4444] text-white text-[9px] leading-[15px] text-center font-semibold">
             {{ totalUnread > 99 ? '99+' : totalUnread }}
           </span>
@@ -57,42 +59,42 @@ defineEmits<{
         <button
           class="w-full py-2 rounded-xl flex flex-col items-center gap-0.5 relative pressable whitespace-nowrap"
           :class="activeNav === 'overview' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_1px_rgba(0,0,0,0.05)]' : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:text-[#111113]'"
-          title="全局指挥舱（跨频道态势与告警）"
+          :title="$t('layout.0070')"
           @click="$emit('selectNav', 'overview')"
         >
           <Radar class="w-[18px] h-[18px]" :stroke-width="activeNav === 'overview' ? 2 : 1.75" />
-          <span class="text-[10px]">总览</span>
+          <span class="text-[10px]">{{ $t('layout.0001') }}</span>
         </button>
 
         <button
           class="w-full py-2 rounded-xl flex flex-col items-center gap-0.5 relative pressable whitespace-nowrap"
           :class="activeNav === 'agents' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_1px_rgba(0,0,0,0.05)]' : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:text-[#111113]'"
-          title="我的 Muse 军团（接入与备注管理）"
+          :title="$t('layout.0071')"
           @click="$emit('selectNav', 'agents')"
         >
           <Bot class="w-[18px] h-[18px]" :stroke-width="activeNav === 'agents' ? 2 : 1.75" />
-          <span class="text-[10px]">军团</span>
+          <span class="text-[10px]">{{ $t('layout.0002') }}</span>
           <span v-if="agentCount > 0" class="absolute top-1 right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-[#E4E4E8] dark:bg-white/15 text-[9px] leading-[15px] text-[#52525B] dark:text-white/80 font-medium text-center">{{ agentCount }}</span>
         </button>
 
         <button
           class="w-full py-2 rounded-xl flex flex-col items-center gap-0.5 pressable whitespace-nowrap"
           :class="activeNav === 'roles' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_1px_rgba(0,0,0,0.05)]' : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:text-[#111113]'"
-          title="角色卡模板库（一键赋予人设）"
+          :title="$t('layout.0072')"
           @click="$emit('selectNav', 'roles')"
         >
           <Sparkles class="w-[18px] h-[18px]" :stroke-width="activeNav === 'roles' ? 2 : 1.75" />
-          <span class="text-[10px]">角色库</span>
+          <span class="text-[10px]">{{ $t('chat.0219') }}</span>
         </button>
 
         <button
           class="w-full py-2 rounded-xl flex flex-col items-center gap-0.5 relative pressable whitespace-nowrap"
           :class="activeNav === 'approvals' ? 'bg-white text-[#111113] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_1px_rgba(0,0,0,0.05)]' : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:text-[#111113]'"
-          title="全局审批中心"
+          :title="$t('common.3469')"
           @click="$emit('selectNav', 'approvals')"
         >
           <ShieldCheck class="w-[18px] h-[18px]" :stroke-width="activeNav === 'approvals' ? 2 : 1.75" />
-          <span class="text-[10px]">审批</span>
+          <span class="text-[10px]">{{ $t('layout.0003') }}</span>
           <span v-if="pendingCount > 0" class="absolute top-1 right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-[#D97706] text-white text-[9px] leading-[15px] text-center font-semibold">
             {{ pendingCount }}
           </span>
@@ -103,9 +105,9 @@ defineEmits<{
     <div class="flex flex-col items-center gap-1.5">
       <button
         class="w-9 h-9 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.07] hover:text-[#111113] flex items-center justify-center pressable"
-        :title="`主题：${themeLabel(theme)}（点击切换）`"
+        :title="$t('layout.0004', { 0: themeLabel(theme) })"
         @click="cycleTheme"
-       :aria-label="`主题：${themeLabel(theme)}（点击切换）`">
+       :aria-label="$t('layout.0004', { 0: themeLabel(theme) })">
         <Moon v-if="theme === 'dark'" class="w-4 h-4" />
         <Sun v-else-if="theme === 'light'" class="w-4 h-4" />
         <Monitor v-else class="w-4 h-4" />
@@ -113,15 +115,18 @@ defineEmits<{
       <button
         class="w-9 h-9 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.07] flex items-center justify-center pressable"
         :class="isMuted ? 'text-[#EF4444] bg-[#FEECEB]' : 'hover:text-[#111113]'"
-        :title="isMuted ? '恢复当前频道发言' : '当前频道全体静音'"
+        :title="isMuted ? $t('layout.0005') : $t('layout.0006')"
         @click="$emit('toggleMute')"
-       :aria-label="isMuted ? '恢复当前频道发言' : '当前频道全体静音'">
+       :aria-label="isMuted ? $t('layout.0005') : $t('layout.0006')">
         <VolumeX v-if="isMuted" class="w-4 h-4" /><Volume2 v-else class="w-4 h-4" />
       </button>
-      <button class="w-9 h-9 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.07] hover:text-[#111113] flex items-center justify-center pressable" title="系统设置与手机告警 Webhook" @click="$emit('openSettings')" aria-label="系统设置与手机告警 Webhook">
+      <button class="w-9 h-9 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.07] hover:text-[#111113] flex items-center justify-center pressable" :title="$t('layout.0073')" @click="$emit('openSettings')" :aria-label="$t('layout.0073')">
         <Settings class="w-4 h-4" />
       </button>
-      <button class="w-9 h-9 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.07] hover:text-[#111113] flex items-center justify-center pressable" title="退出登录" @click="$emit('logout')" aria-label="退出登录">
+      <button class="w-9 h-9 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.07] hover:text-[#111113] flex items-center justify-center pressable" :title="$t('common.10307')" @click="toggleLocale" :aria-label="$t('common.10307')">
+        <Languages class="w-4 h-4" />
+      </button>
+      <button class="w-9 h-9 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.07] hover:text-[#111113] flex items-center justify-center pressable" :title="$t('layout.0037')" @click="$emit('logout')" :aria-label="$t('layout.0037')">
         <LogOut class="w-4 h-4" />
       </button>
     </div>

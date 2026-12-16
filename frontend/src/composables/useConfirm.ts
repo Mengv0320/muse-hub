@@ -1,3 +1,4 @@
+import { t as i18nText } from '@/i18n'
 import { reactive } from 'vue'
 
 export interface ConfirmOptions {
@@ -9,10 +10,10 @@ export interface ConfirmOptions {
 
 export const confirmState = reactive({
   open: false,
-  title: '请确认操作',
+  title: i18nText("common.0031"),
   message: '',
-  confirmText: '确定',
-  cancelText: '取消',
+  confirmText: i18nText("common.0032"),
+  cancelText: i18nText("agents.0048"),
   danger: false,
 })
 
@@ -20,10 +21,10 @@ let pending: ((accepted: boolean) => void) | null = null
 
 export function confirmDialog(message: string, options: ConfirmOptions = {}): Promise<boolean> {
   pending?.(false)
-  confirmState.title = options.title ?? '请确认操作'
+  confirmState.title = options.title ?? i18nText("common.0031")
   confirmState.message = message
-  confirmState.confirmText = options.confirmText ?? '确定'
-  confirmState.cancelText = options.cancelText ?? '取消'
+  confirmState.confirmText = options.confirmText ?? i18nText("common.0032")
+  confirmState.cancelText = options.cancelText ?? i18nText("agents.0048")
   confirmState.danger = options.danger ?? false
   confirmState.open = true
   return new Promise((resolve) => {

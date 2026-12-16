@@ -1,3 +1,4 @@
+import { t as i18nText } from '@/i18n'
 import { channelApi } from '@/api/channels'
 import { confirmDialog } from '@/composables/useConfirm'
 import { interactionApi } from '@/api/interactions'
@@ -16,7 +17,7 @@ export function useWorkspaceActions() {
       const sent = await channelApi.postMessage(store.activeChannelId, payload.content, payload.mode, payload.attachmentIds)
       if (!store.messages.some((m) => m.id === sent.id)) store.messages.push(sent)
     } catch (err) {
-      store.pushToast(err instanceof ApiError ? err.message : '发送失败', 'error')
+      store.pushToast(err instanceof ApiError ? err.message : i18nText("common.0039"), 'error')
     }
   }
 
@@ -24,33 +25,33 @@ export function useWorkspaceActions() {
     if (!store.activeChannelId) return
     try {
       await channelApi.stopGenerating(store.activeChannelId, agentId)
-      store.pushToast(agentId ? '已停止该成员生成' : '已发送全部停止指令', 'info')
+      store.pushToast(agentId ? i18nText("common.0040") : i18nText("common.0041"), 'info')
       await store.refreshAll()
     } catch (err) {
-      store.pushToast(err instanceof ApiError ? err.message : '停止生成失败', 'error')
+      store.pushToast(err instanceof ApiError ? err.message : i18nText("common.0042"), 'error')
     }
   }
 
   async function onClearChannel() {
-    if (!store.activeChannel || !await confirmDialog(`确认清空 ${store.activeChannel.name} 的聊天记录？（长期规则会保留）`)) return
+    if (!store.activeChannel || !await confirmDialog(i18nText("common.0043", { "0": store.activeChannel.name }))) return
     try {
       await channelApi.clearMessages(store.activeChannel.id, true)
       store.messages = []
-      store.pushToast('已清空本频道聊天记录', 'success')
+      store.pushToast(i18nText("common.0044"), 'success')
     } catch (err) {
-      store.pushToast(err instanceof ApiError ? err.message : '清屏失败', 'error')
+      store.pushToast(err instanceof ApiError ? err.message : i18nText("common.0045"), 'error')
     }
   }
 
   async function onDeleteChannel() {
-    if (!store.activeChannel || !await confirmDialog(`确认删除群聊 ${store.activeChannel.name}？`)) return
+    if (!store.activeChannel || !await confirmDialog(i18nText("common.0046", { "0": store.activeChannel.name }))) return
     try {
       await channelApi.remove(store.activeChannel.id)
       store.activeChannelId = null
       await store.refreshAll()
-      store.pushToast('已删除群聊', 'success')
+      store.pushToast(i18nText("common.0047"), 'success')
     } catch (err) {
-      store.pushToast(err instanceof ApiError ? err.message : '删群失败', 'error')
+      store.pushToast(err instanceof ApiError ? err.message : i18nText("common.0048"), 'error')
     }
   }
 
@@ -59,9 +60,9 @@ export function useWorkspaceActions() {
     try {
       const res = await channelApi.setMute(store.activeChannel.id, !store.activeChannel.is_muted)
       store.activeChannel.is_muted = res.is_muted
-      store.pushToast(res.is_muted ? `已静音并取消 ${res.cancelled_runs} 条排队任务` : '已恢复本频道发言', 'info')
+      store.pushToast(res.is_muted ? i18nText("common.0049", { "0": res.cancelled_runs }) : i18nText("common.0050"), 'info')
     } catch (err) {
-      store.pushToast(err instanceof ApiError ? err.message : '静音操作失败', 'error')
+      store.pushToast(err instanceof ApiError ? err.message : i18nText("common.0051"), 'error')
     }
   }
 
@@ -70,9 +71,9 @@ export function useWorkspaceActions() {
       const updated = await messageApi.choose(payload.messageId, payload.option, payload.widgetId)
       const idx = store.messages.findIndex((m) => m.id === updated.id)
       if (idx !== -1) store.messages[idx] = updated
-      store.pushToast(`已选择：${payload.option}`, 'success')
+      store.pushToast(i18nText("common.0052", { "0": payload.option }), 'success')
     } catch (err) {
-      store.pushToast(err instanceof ApiError ? err.message : '提交选择失败', 'error')
+      store.pushToast(err instanceof ApiError ? err.message : i18nText("common.0053"), 'error')
     }
   }
 
@@ -81,7 +82,7 @@ export function useWorkspaceActions() {
       await messageApi.remove(messageId)
       store.messages = store.messages.filter((m) => m.id !== messageId)
     } catch (err) {
-      store.pushToast(err instanceof ApiError ? err.message : '删除消息失败', 'error')
+      store.pushToast(err instanceof ApiError ? err.message : i18nText("common.0054"), 'error')
     }
   }
 
@@ -89,24 +90,24 @@ export function useWorkspaceActions() {
     if (!store.activeChannelId) return
     try {
       await channelApi.retryMessage(store.activeChannelId, payload.messageId, payload.agentId)
-      store.pushToast('已重新触发生成', 'info')
+      store.pushToast(i18nText("common.0055"), 'info')
     } catch (err) {
-      store.pushToast(err instanceof ApiError ? err.message : '重试失败', 'error')
+      store.pushToast(err instanceof ApiError ? err.message : i18nText("common.0056"), 'error')
     }
   }
 
   function onSecretSent(msg: MessageOut) {
     if (!store.messages.some((m) => m.id === msg.id)) store.messages.push(msg)
-    store.pushToast('安全凭证已阅后即焚定向投递', 'success')
+    store.pushToast(i18nText("common.0057"), 'success')
   }
 
   async function onRespondInteraction(payload: { id: number; action: 'approve' | 'reject' | 'continue' | 'decide'; choice_id?: string; note?: string; pin?: string }) {
     try {
       await interactionApi.respond(payload.id, payload)
-      store.pushToast('审批决策已提交并同步给目标智能体', 'success')
+      store.pushToast(i18nText("tasks.0077"), 'success')
       if (store.activeChannelId) await store.loadActiveChannelData(store.activeChannelId)
     } catch (err) {
-      store.pushToast(err instanceof ApiError ? err.message : '审批提交失败', 'error')
+      store.pushToast(err instanceof ApiError ? err.message : i18nText("common.0058"), 'error')
     }
   }
 
@@ -115,9 +116,9 @@ export function useWorkspaceActions() {
     try {
       await channelApi.pinContext(store.activeChannelId, payload.content, payload.kind)
       store.contextBundle = await channelApi.getContext(store.activeChannelId)
-      store.pushToast('已钉选到频道 Tier 1 长期记忆', 'success')
+      store.pushToast(i18nText("common.0059"), 'success')
     } catch (err) {
-      store.pushToast(err instanceof ApiError ? err.message : '保存记忆失败', 'error')
+      store.pushToast(err instanceof ApiError ? err.message : i18nText("common.0060"), 'error')
     }
   }
 
@@ -132,9 +133,9 @@ export function useWorkspaceActions() {
     try {
       await channelApi.deleteContext(store.activeChannelId, itemId)
       store.contextBundle = await channelApi.getContext(store.activeChannelId)
-      store.pushToast('已删除该条记忆', 'info')
+      store.pushToast(i18nText("common.0061"), 'info')
     } catch (err) {
-      store.pushToast(err instanceof ApiError ? err.message : '删除记忆失败', 'error')
+      store.pushToast(err instanceof ApiError ? err.message : i18nText("common.0062"), 'error')
     }
   }
 
@@ -149,43 +150,43 @@ export function useWorkspaceActions() {
         // continue cleaning remaining expired tasks
       }
     }
-    store.pushToast(`已清理 ${ok} 条已过期原生任务`, 'success')
+    store.pushToast(i18nText("common.0063", { "0": ok }), 'success')
     await store.loadMuseNativeTasks()
   }
 
   async function onCancelTask(taskId: number) {
     try {
       await taskApi.update(taskId, { status: 'cancelled' })
-      store.pushToast(`已取消任务 #${taskId}`)
+      store.pushToast(i18nText("common.0064", { "0": taskId }))
       if (store.activeChannelId) await store.loadActiveChannelData(store.activeChannelId)
     } catch (err) {
-      store.pushToast(err instanceof ApiError ? err.message : '取消失败', 'error')
+      store.pushToast(err instanceof ApiError ? err.message : i18nText("common.0065"), 'error')
     }
   }
 
   async function onReassignTask(payload: { taskId: number; agentId: number }) {
     try {
       await taskApi.update(payload.taskId, { assignee_agent_id: payload.agentId })
-      store.pushToast(`任务 #${payload.taskId} 已重新指派`, 'success')
+      store.pushToast(i18nText("common.0066", { "0": payload.taskId }), 'success')
       if (store.activeChannelId) await store.loadActiveChannelData(store.activeChannelId)
     } catch (err) {
-      store.pushToast(err instanceof ApiError ? err.message : '转派失败', 'error')
+      store.pushToast(err instanceof ApiError ? err.message : i18nText("common.0067"), 'error')
     }
   }
 
   async function onControlMuseTask(payload: { agentId: number; jobId: string; action: 'pause' | 'resume' | 'run' | 'delete' }) {
     try {
       await taskApi.controlMuseNative(payload.agentId, payload.jobId, payload.action)
-      store.pushToast('已同步操作到 Meta Muse 虚拟机', 'success')
+      store.pushToast(i18nText("common.0068"), 'success')
       await store.loadMuseNativeTasks()
     } catch (err) {
-      store.pushToast(err instanceof ApiError ? err.message : '操作 Meta 原生任务失败', 'error')
+      store.pushToast(err instanceof ApiError ? err.message : i18nText("common.0069"), 'error')
     }
   }
 
   async function jumpToPendingApproval() {
     const first = store.pendingInteractions[0]
-    if (!first) return store.pushToast('当前没有待处理审批')
+    if (!first) return store.pushToast(i18nText("tasks.0088"))
     await store.selectChannel(first.channel_id)
   }
 

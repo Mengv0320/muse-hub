@@ -88,8 +88,7 @@ function retryImage(key: string) {
         class="min-h-10 sm:min-h-8 px-2.5 py-1 rounded-full border transition"
         :class="chipClass(filter === 'all')"
         @click="filter = 'all'"
-      >
-        全部 ({{ totalCount }})
+      >{{ $t('chat.0001') }}{{ totalCount }})
       </button>
       <button
         type="button"
@@ -98,7 +97,7 @@ function retryImage(key: string) {
         :class="chipClass(filter === 'image')"
         @click="filter = 'image'"
       >
-        <ImageIcon class="w-3 h-3" />图片 ({{ imageCount }})
+        <ImageIcon class="w-3 h-3" />{{ $t('chat.0002') }}{{ imageCount }})
       </button>
       <button
         v-if="mediaCount > 0"
@@ -107,8 +106,7 @@ function retryImage(key: string) {
         class="min-h-10 sm:min-h-8 px-2.5 py-1 rounded-full border transition inline-flex items-center gap-1"
         :class="chipClass(filter === 'media')"
         @click="filter = 'media'"
-      >
-        影音 ({{ mediaCount }})
+      >{{ $t('chat.0003') }}{{ mediaCount }})
       </button>
       <button
         type="button"
@@ -117,14 +115,14 @@ function retryImage(key: string) {
         :class="chipClass(filter === 'file')"
         @click="filter = 'file'"
       >
-        <FileText class="w-3 h-3" />文件 ({{ fileCount }})
+        <FileText class="w-3 h-3" />{{ $t('chat.0004') }}{{ fileCount }})
       </button>
     </div>
 
     <div v-if="items.length === 0" class="py-10 text-center text-[#8A8A93] space-y-1">
-      <p>{{ totalCount === 0 ? '当前频道暂无图片或文件' : '当前筛选条件下暂无内容' }}</p>
-      <p class="text-[11px]">{{ totalCount === 0 ? 'Muse 生成的图表、截图与你上传的附件都会汇总在此' : '可切换上方分类查看其他附件' }}</p>
-      <button v-if="totalCount > 0" type="button" class="min-h-10 px-3 rounded-full border border-[#EAEAEF] text-[#111113] hover:bg-[#F4F4F5]" @click="filter = 'all'">查看全部</button>
+      <p>{{ totalCount === 0 ? $t('chat.0005') : $t('chat.0006') }}</p>
+      <p class="text-[11px]">{{ totalCount === 0 ? $t('chat.0007') : $t('chat.0008') }}</p>
+      <button v-if="totalCount > 0" type="button" class="min-h-10 px-3 rounded-full border border-[#EAEAEF] text-[#111113] hover:bg-[#F4F4F5]" @click="filter = 'all'">{{ $t('chat.0009') }}</button>
     </div>
 
     <div class="grid grid-cols-1 gap-2.5">
@@ -143,10 +141,9 @@ function retryImage(key: string) {
         />
         <div v-else-if="it.att.kind === 'image'" class="flex flex-col items-center justify-center gap-1.5 h-32 bg-[#FAFAFB] text-[#8A8A93] border-b border-[#EAEAEF]">
           <ImageOff class="w-5 h-5" />
-          <span>图片加载失败</span>
+          <span>{{ $t('agents.0526') }}</span>
           <button type="button" class="min-h-10 sm:min-h-8 px-2 rounded-full border border-[#EAEAEF] text-[#111113] hover:bg-[#F4F4F5] inline-flex items-center gap-1" @click="retryImage(it.att.file_id)">
-            <RefreshCw class="w-3 h-3" />重新加载
-          </button>
+            <RefreshCw class="w-3 h-3" />{{ $t('chat.0010') }}</button>
         </div>
         <video
           v-else-if="it.att.kind === 'video'"
@@ -171,10 +168,10 @@ function retryImage(key: string) {
           <div class="flex items-center justify-between text-[11px] text-[#8A8A93]">
             <span class="truncate">{{ it.sender }} · {{ formatDateDivider(it.createdAt) }} {{ formatChatTime(it.createdAt) }}</span>
             <div class="flex items-center gap-0.5 shrink-0">
-              <button type="button" title="定位原消息" aria-label="定位原消息" class="w-10 h-10 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg hover:bg-[#F4F4F5] hover:text-[#111113] text-[#52525B]" @click="emit('jumpMessage', it.msgId)">
+              <button type="button" :title="$t('common.0851')" :aria-label="$t('common.0851')" class="w-10 h-10 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg hover:bg-[#F4F4F5] hover:text-[#111113] text-[#52525B]" @click="emit('jumpMessage', it.msgId)">
                 <LocateFixed class="w-3.5 h-3.5" />
               </button>
-              <a :href="mediaSrc(it.att)" :download="it.att.filename" target="_blank" rel="noopener" title="下载原文件" aria-label="下载原文件" class="w-10 h-10 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg hover:bg-[#F4F4F5] hover:text-[#111113] text-[#52525B]">
+              <a :href="mediaSrc(it.att)" :download="it.att.filename" target="_blank" rel="noopener" :title="$t('common.0889')" :aria-label="$t('common.0889')" class="w-10 h-10 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg hover:bg-[#F4F4F5] hover:text-[#111113] text-[#52525B]">
                 <Download class="w-3.5 h-3.5" />
               </a>
             </div>

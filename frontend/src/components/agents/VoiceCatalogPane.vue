@@ -1,5 +1,6 @@
 <!-- 挂载点：VoiceSettingsSection.vue（Agent 语音设置）｜props: agentId；无 emits -->
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, ref, watch } from 'vue'
 import { Loader2, RefreshCw, Search, Volume2 } from 'lucide-vue-next'
 import { ApiError } from '@/api/client'
@@ -30,7 +31,7 @@ const pageCount = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
 function errorText(err: unknown): string {
   if (err instanceof Error && err.message) return err.message
-  return '加载语音目录失败'
+  return i18nText("agents.0839")
 }
 
 function toggleGender(value: string): void {
@@ -114,32 +115,30 @@ watch(() => props.agentId, () => {
   <section class="rounded-xl border border-[#EAEAEF] bg-white p-4 text-[#18181B] dark:border-[#2A2A31] dark:bg-[#111113] dark:text-[#EAEAEF]">
     <header class="mb-3 flex items-center justify-between gap-2">
       <h3 class="flex items-center gap-1.5 text-[13px] font-semibold text-[#111113] dark:text-[#EAEAEF]">
-        <Volume2 class="h-4 w-4" />语音目录
-      </h3>
-      <button type="button" title="刷新语音目录" class="flex h-10 w-10 items-center justify-center rounded-lg text-[#52525B] hover:bg-[#F4F4F5] dark:text-[#A9AEB8] dark:hover:bg-[#1E1F24]" @click="loadAll" aria-label="刷新语音目录">
+        <Volume2 class="h-4 w-4" />{{ $t('agents.0840') }}</h3>
+      <button type="button" :title="$t('common.0743')" class="flex h-10 w-10 items-center justify-center rounded-lg text-[#52525B] hover:bg-[#F4F4F5] dark:text-[#A9AEB8] dark:hover:bg-[#1E1F24]" @click="loadAll" :aria-label="$t('common.0743')">
         <RefreshCw class="h-4 w-4" />
       </button>
     </header>
 
     <div v-if="gate" class="rounded-lg border border-[#EAEAEF] bg-[#F4F4F5] px-3 py-2 text-[12px] text-[#52525B] dark:border-[#34343C] dark:bg-[#1E1F24]">
-      <p class="font-medium text-[#111113] dark:text-[#EAEAEF]">语音能力未开通</p>
+      <p class="font-medium text-[#111113] dark:text-[#EAEAEF]">{{ $t('agents.0841') }}</p>
       <p class="mt-1">{{ gate }}</p>
     </div>
-    <p v-else-if="error" class="text-[12px] text-[#52525B]">加载失败：{{ error }}</p>
+    <p v-else-if="error" class="text-[12px] text-[#52525B]">{{ $t('agents.0334') }}{{ error }}</p>
 
     <template v-else>
       <div v-if="activeVoiceId" class="mb-3 rounded-lg border border-[#EAEAEF] px-3 py-2 text-[12px] dark:border-[#34343C]">
-        <p class="text-[#8A8A93]">当前音色</p>
-        <p class="font-medium text-[#111113] dark:text-[#EAEAEF]">{{ activeVoiceName || '未命名音色' }}</p>
+        <p class="text-[#8A8A93]">{{ $t('agents.0073') }}</p>
+        <p class="font-medium text-[#111113] dark:text-[#EAEAEF]">{{ activeVoiceName || $t('agents.0842') }}</p>
         <p class="mt-1 break-all font-mono text-[11px] text-[#52525B] dark:text-[#A9AEB8]">voice_id：{{ activeVoiceId }}</p>
-        <p class="mt-1 text-[11px] text-[#8A8A93]">保存音色以 voice.active_voice 的 voice_id 为准；voice.catalog 的目录项只返回 id（实测两者同值）。</p>
+        <p class="mt-1 text-[11px] text-[#8A8A93]">{{ $t('agents.0843') }}</p>
       </div>
 
       <div class="mb-3 flex flex-wrap items-center gap-2">
-        <input v-model="query" type="search" placeholder="搜索音色名称或描述" class="h-10 min-w-0 flex-1 rounded-lg border border-[#EAEAEF] bg-transparent px-3 text-[12px] outline-none placeholder:text-[#8A8A93] focus:border-[#52525B] dark:border-[#34343C]" @keyup.enter="pageNo = 1; loadCatalog()" />
+        <input v-model="query" type="search" :placeholder="$t('common.0778')" class="h-10 min-w-0 flex-1 rounded-lg border border-[#EAEAEF] bg-transparent px-3 text-[12px] outline-none placeholder:text-[#8A8A93] focus:border-[#52525B] dark:border-[#34343C]" @keyup.enter="pageNo = 1; loadCatalog()" />
         <button type="button" class="flex h-10 items-center gap-1 rounded-lg bg-[#18181B] px-3 text-[12px] text-white dark:bg-[#EAEAEF] dark:text-[#111113]" @click="pageNo = 1; loadCatalog()">
-          <Search class="h-3.5 w-3.5" />搜索
-        </button>
+          <Search class="h-3.5 w-3.5" />{{ $t('agents.0387') }}</button>
       </div>
 
       <div v-if="genderOptions.length" class="mb-3 flex flex-wrap gap-1.5">
@@ -149,23 +148,22 @@ watch(() => props.agentId, () => {
       </div>
 
       <div v-if="loading" class="flex items-center gap-2 py-4 text-[12px] text-[#8A8A93]">
-        <Loader2 class="h-4 w-4 animate-spin" />加载中…
-      </div>
-      <p v-else-if="!voices.length" class="py-2 text-[12px] text-[#8A8A93]">没有匹配的音色</p>
+        <Loader2 class="h-4 w-4 animate-spin" />{{ $t('agents.0332') }}</div>
+      <p v-else-if="!voices.length" class="py-2 text-[12px] text-[#8A8A93]">{{ $t('agents.0844') }}</p>
       <ul v-else class="grid gap-2 sm:grid-cols-2">
         <li v-for="voice in voices" :key="String(voice.id)" class="rounded-lg border border-[#EAEAEF] px-3 py-2 dark:border-[#34343C]">
           <div class="flex items-center justify-between gap-2">
             <span class="truncate text-[12px] font-medium text-[#111113] dark:text-[#EAEAEF]">{{ voice.name }}</span>
-            <span v-if="voice.is_selected" class="shrink-0 rounded-full bg-[#EAEAEF] px-2 text-[10px] text-[#52525B]">当前</span>
+            <span v-if="voice.is_selected" class="shrink-0 rounded-full bg-[#EAEAEF] px-2 text-[10px] text-[#52525B]">{{ $t('agents.0845') }}</span>
           </div>
-          <p class="mt-1 line-clamp-2 text-[11px] text-[#8A8A93]">{{ voice.description || '暂无描述' }}</p>
-          <p class="mt-1 truncate font-mono text-[10px] text-[#52525B]">目录项 id：{{ voice.id }}</p>
+          <p class="mt-1 line-clamp-2 text-[11px] text-[#8A8A93]">{{ voice.description || $t('agents.0846') }}</p>
+          <p class="mt-1 truncate font-mono text-[10px] text-[#52525B]">{{ $t('agents.0847') }}{{ voice.id }}</p>
           <p class="truncate text-[10px] text-[#8A8A93]">{{ [voice.gender, voice.accent, voice.tone].filter(Boolean).join(' · ') }}</p>
         </li>
       </ul>
       <ListPager :page="pageNo" :pages="pageCount" @prev="goPage(-1)" @next="goPage(1)" />
 
-      <p class="mt-3 text-[11px] text-[#8A8A93]">自定义音色：{{ customVoices.length }}</p>
+      <p class="mt-3 text-[11px] text-[#8A8A93]">{{ $t('agents.0848') }}{{ customVoices.length }}</p>
     </template>
   </section>
 </template>

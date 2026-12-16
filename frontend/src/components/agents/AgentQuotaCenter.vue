@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, ref, watch } from 'vue'
 import { BadgeCheck, Clock3, Coins, Gauge, RefreshCw, Users, X, Zap } from 'lucide-vue-next'
 import { agentApi } from '@/api/agents'
@@ -69,7 +70,7 @@ const nextResetDate = computed(() => {
 function rowLevel(row: AgentMuseQuotaRowOut) {
   return row.ok && row.quota
     ? quotaLevel(quotaPercent(row.quota))
-    : { text: '失败', badge: 'bg-[#FEF2F2] text-[#B91C1C]', bar: 'bg-[#EF4444]' }
+    : { text: i18nText("agents.0180"), badge: 'bg-[#FEF2F2] text-[#B91C1C]', bar: 'bg-[#EF4444]' }
 }
 
 function rowRemaining(row: AgentMuseQuotaRowOut): string {
@@ -101,7 +102,7 @@ async function load() {
       : data.find((row) => row.ok && row.quota)?.agent_id ?? data[0]?.agent_id ?? null
   } catch (err) {
     if (seq !== loadSeq) return
-    error.value = err instanceof ApiError ? err.message : '额度总览读取失败'
+    error.value = err instanceof ApiError ? err.message : i18nText("agents.0181")
   } finally {
     if (seq === loadSeq) loading.value = false
   }
@@ -176,55 +177,55 @@ watch(
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-8 h-8 rounded-lg bg-[#F4F4F5] text-[#2563EB] flex items-center justify-center shrink-0"><Gauge class="w-4 h-4" /></div>
           <div class="min-w-0">
-            <h2 class="text-[14px] font-semibold text-[#111113]">Muse 额度中心</h2>
-            <p class="text-[11px] text-[#8A8A93] truncate">官方 Usage 实时数据 · 汇总全部直连账号，点击账号查看详情</p>
+            <h2 class="text-[14px] font-semibold text-[#111113]">{{ $t('agents.0182') }}</h2>
+            <p class="text-[11px] text-[#8A8A93] truncate">{{ $t('agents.0183') }}</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button title="刷新全部" :disabled="loading || batch.active" class="min-h-10 px-2.5 rounded-lg border border-[#EAEAEF] bg-white text-[#2563EB] hover:bg-[#F4F4F5] disabled:opacity-50 inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap pressable sm:min-h-8" @click="refreshAll">
-            <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading || batch.active }" />{{ batch.active ? `刷新中 ${batch.done}/${batch.total}` : '刷新全部' }}
+          <button :title="$t('agents.0139')" :disabled="loading || batch.active" class="min-h-10 px-2.5 rounded-lg border border-[#EAEAEF] bg-white text-[#2563EB] hover:bg-[#F4F4F5] disabled:opacity-50 inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap pressable sm:min-h-8" @click="refreshAll">
+            <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading || batch.active }" />{{ batch.active ? $t('agents.0184', { 0: batch.done, "1": batch.total }) : $t('agents.0139') }}
           </button>
-          <button title="关闭" class="min-h-10 min-w-10 rounded-lg bg-[#F4F4F5] hover:bg-[#E5E6EB] text-[#52525B] flex items-center justify-center pressable sm:min-h-8 sm:min-w-8" @click="emit('close')" aria-label="关闭"><X class="w-4 h-4" /></button>
+          <button :title="$t('vm.0037')" class="min-h-10 min-w-10 rounded-lg bg-[#F4F4F5] hover:bg-[#E5E6EB] text-[#52525B] flex items-center justify-center pressable sm:min-h-8 sm:min-w-8" @click="emit('close')" :aria-label="$t('vm.0037')"><X class="w-4 h-4" /></button>
         </div>
       </div>
 
       <div v-if="loading && !rows.length" class="flex-1 flex flex-col items-center justify-center text-[#8A8A93] gap-2">
         <RefreshCw class="w-6 h-6 animate-spin text-[#2563EB]" />
-        <p class="text-sm">正在读取全部 Muse 账号额度...</p>
+        <p class="text-sm">{{ $t('agents.0185') }}</p>
       </div>
       <div v-else-if="error && !rows.length" class="flex-1 flex flex-col items-center justify-center gap-3 px-6 text-center">
         <p class="text-sm text-[#B91C1C]">{{ error }}</p>
-        <button class="px-3 py-1.5 rounded-lg bg-[#18181B] text-white text-xs" @click="load">重新读取</button>
+        <button class="px-3 py-1.5 rounded-lg bg-[#18181B] text-white text-xs" @click="load">{{ $t('agents.0085') }}</button>
       </div>
       <template v-else>
         <div class="px-3.5 py-3 border-b border-[#F1F1F3] bg-[#F7F7F8] shrink-0">
           <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
             <div class="rounded-xl border border-[#EAEAEF] bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-              <p class="text-[11px] text-[#52525B] inline-flex items-center gap-1"><Users class="w-3.5 h-3.5 text-[#2563EB]" />已接入账号</p>
+              <p class="text-[11px] text-[#52525B] inline-flex items-center gap-1"><Users class="w-3.5 h-3.5 text-[#2563EB]" />{{ $t('agents.0186') }}</p>
               <p class="mt-1.5 text-lg font-bold tracking-tight tabular-nums text-[#111113]">{{ validRows.length }}<span class="text-xs text-[#8A8A93] font-normal"> / {{ rows.length }}</span></p>
-              <p v-if="failedCount" class="mt-0.5 text-[10px] text-[#B91C1C]">{{ failedCount }} 个读取失败</p>
-              <p v-else-if="validRows.length" class="mt-0.5 text-[10px] text-[#047857]">全部读取正常</p>
-              <p v-else class="mt-0.5 text-[10px] text-[#8A8A93]">暂无已登录账号</p>
+              <p v-if="failedCount" class="mt-0.5 text-[10px] text-[#B91C1C]">{{ failedCount }}{{ $t('agents.0142') }}</p>
+              <p v-else-if="validRows.length" class="mt-0.5 text-[10px] text-[#047857]">{{ $t('agents.0143') }}</p>
+              <p v-else class="mt-0.5 text-[10px] text-[#8A8A93]">{{ $t('agents.0187') }}</p>
             </div>
             <div class="rounded-xl border border-[#EAEAEF] bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-              <p class="text-[11px] text-[#52525B] inline-flex items-center gap-1"><BadgeCheck class="w-3.5 h-3.5 text-[#10B981]" />额度可派单</p>
+              <p class="text-[11px] text-[#52525B] inline-flex items-center gap-1"><BadgeCheck class="w-3.5 h-3.5 text-[#10B981]" />{{ $t('agents.0188') }}</p>
               <p class="mt-1.5 text-lg font-bold tracking-tight tabular-nums text-[#047857]">{{ dispatchReadyCount }}</p>
-              <p class="mt-0.5 text-[10px] text-[#8A8A93]">{{ quotaRiskCount }} 个额度告急</p>
+              <p class="mt-0.5 text-[10px] text-[#8A8A93]">{{ quotaRiskCount }}{{ $t('agents.0189') }}</p>
             </div>
             <div class="rounded-xl border border-[#EAEAEF] bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-              <p class="text-[11px] text-[#52525B] inline-flex items-center gap-1"><Zap class="w-3.5 h-3.5 text-[#D97706]" />平均周用量</p>
+              <p class="text-[11px] text-[#52525B] inline-flex items-center gap-1"><Zap class="w-3.5 h-3.5 text-[#D97706]" />{{ $t('agents.0190') }}</p>
               <p class="mt-1.5 text-lg font-bold tracking-tight tabular-nums text-[#111113]">{{ averageUsed === null ? '—' : `${averageUsed}%` }}</p>
-              <p class="mt-0.5 text-[10px] text-[#8A8A93]">按已读取账号计算</p>
+              <p class="mt-0.5 text-[10px] text-[#8A8A93]">{{ $t('agents.0191') }}</p>
             </div>
             <div class="rounded-xl border border-[#EAEAEF] bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-              <p class="text-[11px] text-[#52525B] inline-flex items-center gap-1"><Coins class="w-3.5 h-3.5 text-[#6D28D9]" />额外词元总余额</p>
+              <p class="text-[11px] text-[#52525B] inline-flex items-center gap-1"><Coins class="w-3.5 h-3.5 text-[#6D28D9]" />{{ $t('agents.0192') }}</p>
               <p class="mt-1.5 text-lg font-bold tracking-tight tabular-nums text-[#111113]">{{ formatTokenAmount(topupBalance) }}</p>
-              <p class="mt-0.5 text-[10px] text-[#8A8A93]">所有账号合计</p>
+              <p class="mt-0.5 text-[10px] text-[#8A8A93]">{{ $t('agents.0147') }}</p>
             </div>
             <div class="rounded-xl border border-[#EAEAEF] bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-              <p class="text-[11px] text-[#52525B] inline-flex items-center gap-1"><Clock3 class="w-3.5 h-3.5 text-[#0891B2]" />最近重置</p>
+              <p class="text-[11px] text-[#52525B] inline-flex items-center gap-1"><Clock3 class="w-3.5 h-3.5 text-[#0891B2]" />{{ $t('agents.0193') }}</p>
               <p class="mt-1.5 text-lg font-bold tracking-tight tabular-nums text-[#111113]">{{ nextResetDate }}</p>
-              <p class="mt-0.5 text-[10px] text-[#8A8A93]">官方周限额</p>
+              <p class="mt-0.5 text-[10px] text-[#8A8A93]">{{ $t('agents.0194') }}</p>
             </div>
           </div>
           <p v-if="error" class="mt-2 text-[11px] text-[#B91C1C]">{{ error }}</p>
@@ -237,14 +238,14 @@ watch(
                 class="min-h-10 px-2 py-1 rounded-full text-[10px] pressable sm:min-h-0"
                 :class="sortMode === 'dispatch' ? 'bg-[#F4F4F5] text-[#2563EB]' : 'bg-[#F4F4F5] text-[#52525B]'"
                 @click="sortMode = 'dispatch'"
-              >额度优先</button>
+              >{{ $t('agents.0195') }}</button>
               <button
                 class="min-h-10 px-2 py-1 rounded-full text-[10px] pressable sm:min-h-0"
                 :class="sortMode === 'risk' ? 'bg-[#FEF3C7] text-[#B45309]' : 'bg-[#F4F4F5] text-[#52525B]'"
                 @click="sortMode = 'risk'"
-              >风险优先</button>
+              >{{ $t('agents.0196') }}</button>
             </div>
-            <div v-if="!rows.length" class="p-6 text-center text-xs text-[#8A8A93]">暂无已登录的直连 Muse 账号</div>
+            <div v-if="!rows.length" class="p-6 text-center text-xs text-[#8A8A93]">{{ $t('agents.0197') }}</div>
             <button
               v-for="row in sortedRows"
               :key="row.agent_id"
@@ -265,11 +266,11 @@ watch(
                       <div class="h-full rounded-full" :class="rowLevel(row).bar" :style="{ width: `${rowPercent(row)}%` }" />
                     </div>
                     <div class="mt-1 flex items-center justify-between text-[10px] tabular-nums text-[#52525B]">
-                      <span>已用 {{ row.quota.percent_used ?? 0 }}%</span>
-                      <span>剩余 {{ rowRemaining(row) }}%</span>
+                      <span>{{ $t('agents.0198') }}{{ row.quota.percent_used ?? 0 }}%</span>
+                      <span>{{ $t('agents.0159') }}{{ rowRemaining(row) }}%</span>
                     </div>
                   </template>
-                  <p v-else class="mt-1 text-[10px] text-[#B91C1C] truncate">{{ row.error_code === 'cookie_expired' ? 'Cookie 已失效，待重新登录' : '额度读取失败' }}</p>
+                  <p v-else class="mt-1 text-[10px] text-[#B91C1C] truncate">{{ row.error_code === 'cookie_expired' ? $t('agents.0199') : $t('agents.0200') }}</p>
                 </div>
               </div>
             </button>
@@ -281,8 +282,8 @@ watch(
         </div>
 
         <div class="px-4 py-2 border-t border-[#F1F1F3] bg-[#F7F7F8] flex items-center justify-between gap-2 text-[11px] text-[#8A8A93] shrink-0 flex-wrap">
-          <span>数据来自 muse.ai 官方 Usage 面板 · 更新于 {{ updatedLabel() }}</span>
-          <span>额度为实时读数，Muse 官方可能有几分钟缓存</span>
+          <span>{{ $t('agents.0201') }}{{ updatedLabel() }}</span>
+          <span>{{ $t('agents.0202') }}</span>
         </div>
       </template>
     </div>

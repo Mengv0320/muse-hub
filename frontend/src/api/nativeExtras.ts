@@ -1,3 +1,4 @@
+import { t as i18nText } from '@/i18n'
 import { ApiError, apiRequest, getStoredToken } from '@/api/client'
 
 export interface EmailSettings {
@@ -132,7 +133,7 @@ export async function downloadEmailAttachment(
     headers: { Authorization: `Bearer ${getStoredToken()}` },
   })
   if (!res.ok) {
-    let detail = `下载附件失败 (${res.status})`
+    let detail = i18nText("settings.0066", { "0": res.status })
     try {
       const payload = (await res.json()) as { detail?: string }
       if (payload.detail) detail = payload.detail

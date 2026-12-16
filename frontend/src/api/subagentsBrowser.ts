@@ -1,3 +1,4 @@
+import { t as i18nText } from '@/i18n'
 // API 层：子代理实时态 / 远程浏览器任务 / Noise 长流（挂载点：SubagentsStatusPane.vue、BrowserTaskPane.vue）
 import { ApiError, apiRequest, getStoredToken } from './client'
 
@@ -235,7 +236,7 @@ function parseNoiseFrames(chunk: string): NoiseStreamFrame[] {
     try {
       frames.push(JSON.parse(text.slice(5).trim()) as NoiseStreamFrame)
     } catch {
-      /* 忽略无法解析的心跳/调试帧，保持连接 */
+      /* Ignore unparseable heartbeat/debug frames and keep the connection alive. */
     }
   }
   return frames
@@ -287,9 +288,9 @@ export function openAgentNoiseStream(
     if (token) headers.Authorization = `Bearer ${token}`
     const url = `/api/agents/${agentId}/stream/${domain}?max_seconds=${maxSeconds}`
     const response = await fetch(url, { headers, signal: controller.signal, cache: 'no-store' })
-    if (response.status === 401) throw new ApiError('登录状态已过期，请重新登录', 401)
-    if (!response.ok) throw new ApiError(`Noise 长流建立失败 (${response.status})`, response.status)
-    if (!response.body) throw new ApiError('当前浏览器不支持流式响应', 0)
+    if (response.status === 401) throw new ApiError(i18nText("settings.0063"), 401)
+    if (!response.ok) throw new ApiError(i18nText("settings.0081", { "0": response.status }), response.status)
+    if (!response.body) throw new ApiError(i18nText("settings.0079"), 0)
 
     const reader = response.body.getReader()
     const decoder = new TextDecoder()
@@ -309,7 +310,7 @@ export function openAgentNoiseStream(
             } else if (frame.type === 'closed') {
               reconnectAfter = frame.reconnect_after_ms || baseDelay
             } else if (frame.type === 'error') {
-              options.onError?.(frame.message || 'Noise 长流错误')
+              options.onError?.(frame.message || i18nText("settings.0082"))
             }
             options.onEvent?.(frame)
           }
@@ -334,7 +335,7 @@ export function openAgentNoiseStream(
         await sleep(delay)
       } catch (error) {
         if (closed) return
-        options.onError?.(error instanceof Error ? error.message : 'Noise 长流连接中断')
+        options.onError?.(error instanceof Error ? error.message : i18nText("settings.0083"))
         attempt += 1
         if (attempt > maxReconnects) return close()
         await sleep(baseDelay * 2 ** Math.max(0, attempt - 1))

@@ -1,3 +1,4 @@
+import { t as i18nText } from '@/i18n'
 /** Parse backend UTC ISO timestamps safely into local Date objects. */
 export function parseUtcIso(iso: string): Date | null {
   if (!iso) return null
@@ -26,8 +27,8 @@ export function formatDateDivider(iso: string): string {
   const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
   const yestKey = `${yest.getFullYear()}-${yest.getMonth() + 1}-${yest.getDate()}`
   const key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
-  if (key === todayKey) return '今天'
-  if (key === yestKey) return '昨天'
-  if (d.getFullYear() === now.getFullYear()) return `${d.getMonth() + 1}月${d.getDate()}日`
-  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`
+  if (key === todayKey) return i18nText("common.10459")
+  if (key === yestKey) return i18nText("common.10460")
+  if (d.getFullYear() === now.getFullYear()) return i18nText("common.10461", { "0": d.getMonth() + 1, "1": d.getDate() })
+  return i18nText("common.10462", { "0": d.getFullYear(), "1": d.getMonth() + 1, "2": d.getDate() })
 }

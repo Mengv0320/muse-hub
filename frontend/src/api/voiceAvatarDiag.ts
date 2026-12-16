@@ -1,3 +1,4 @@
+import { t as i18nText } from '@/i18n'
 import { ApiError, apiRequest, getStoredToken } from '@/api/client'
 
 export interface NativeIdentity {
@@ -103,30 +104,30 @@ async function readErrorDetail(res: Response, fallback: string): Promise<string>
 
 /** One safe Chinese hint per speech failure code; never echoes upstream text. */
 export const SPEECH_MESSAGES: Record<string, string> = {
-  text_empty: '这条消息没有可朗读的文字',
-  text_too_long: '朗读文本超过 1200 字，请分段后再试',
-  voice_invalid: '音色 ID 格式不正确，请重新选择音色',
-  agent_missing: '该 Agent 不存在或已被删除',
-  agent_unavailable: '这条消息的 Agent 不支持原生朗读',
-  muse_auth: '该 Agent 的 Muse 登录已失效，请在 Agent 设置里更新 Cookie 后重试',
-  cancelled: '朗读已取消',
-  upstream_rejected: '上游 Muse 拒绝了这次朗读请求，请稍后重试并确认该 Agent 的音色配置',
-  upstream_unavailable: '上游 Muse 语音服务暂时不可用，请稍后重试',
-  timeout: '语音合成超时，请稍后重试',
-  network: '无法连接 Meta 语音服务，请检查网络或代理后重试',
-  empty_audio: '上游 Muse 返回了空音频，请稍后重试',
-  not_audio: '上游 Muse 返回的内容不是可播放音频，请稍后重试',
-  invalid_request: '朗读请求参数不正确，请重试',
-  forbidden: '当前 Muse 账号未开通原生语音朗读功能',
-  playback_blocked: '浏览器未能播放这段语音，请点击页面后重试',
-  unknown: '朗读失败：语音服务返回了无法识别的内容，请稍后重试',
+  text_empty: i18nText("settings.0084"),
+  text_too_long: i18nText("settings.0085"),
+  voice_invalid: i18nText("settings.0086"),
+  agent_missing: i18nText("settings.0087"),
+  agent_unavailable: i18nText("settings.0088"),
+  muse_auth: i18nText("settings.0089"),
+  cancelled: i18nText("settings.0090"),
+  upstream_rejected: i18nText("settings.0091"),
+  upstream_unavailable: i18nText("settings.0092"),
+  timeout: i18nText("settings.0093"),
+  network: i18nText("settings.0094"),
+  empty_audio: i18nText("settings.0095"),
+  not_audio: i18nText("settings.0096"),
+  invalid_request: i18nText("settings.0097"),
+  forbidden: i18nText("settings.0098"),
+  playback_blocked: i18nText("settings.0099"),
+  unknown: i18nText("settings.0100"),
 }
 
 const SPEECH_STATUS_MESSAGES: Record<number, string> = {
   401: SPEECH_MESSAGES.muse_auth,
   403: SPEECH_MESSAGES.forbidden,
   404: SPEECH_MESSAGES.agent_missing,
-  429: '朗读请求过于频繁，请稍后再试',
+  429: i18nText("settings.0101"),
   502: SPEECH_MESSAGES.upstream_unavailable,
   503: SPEECH_MESSAGES.network,
   504: SPEECH_MESSAGES.timeout,
@@ -319,7 +320,7 @@ export async function avatarThumbnail(agentId: number, path: string): Promise<Bl
     `/api/agents/${agentId}/avatar-thumbnail?path=${encodeURIComponent(path)}`,
     { headers: { Authorization: `Bearer ${getStoredToken()}` } },
   )
-  if (!res.ok) throw new ApiError(await readErrorDetail(res, '形象资源加载失败'), res.status)
+  if (!res.ok) throw new ApiError(await readErrorDetail(res, i18nText("settings.0102")), res.status)
   return res.blob()
 }
 
@@ -328,7 +329,7 @@ export async function avatarVideo(agentId: number, path: string): Promise<Blob> 
     `/api/agents/${agentId}/avatar-video?path=${encodeURIComponent(path)}`,
     { headers: { Authorization: `Bearer ${getStoredToken()}` } },
   )
-  if (!res.ok) throw new ApiError(await readErrorDetail(res, '动态形象加载失败'), res.status)
+  if (!res.ok) throw new ApiError(await readErrorDetail(res, i18nText("settings.0103")), res.status)
   return res.blob()
 }
 
@@ -357,7 +358,7 @@ async function downloadBundle(
 }
 
 export function downloadDyiExport(agentId: number): Promise<string> {
-  return downloadBundle(agentId, '/diagnostics/dyi-export', 'muse-dyi-export.zip', 'DYI 导出失败')
+  return downloadBundle(agentId, '/diagnostics/dyi-export', 'muse-dyi-export.zip', i18nText("settings.0104"))
 }
 
 export function downloadBugReport(agentId: number): Promise<string> {
@@ -365,6 +366,6 @@ export function downloadBugReport(agentId: number): Promise<string> {
     agentId,
     '/diagnostics/bug-report',
     'muse-bug-report.zip',
-    '诊断日志包下载失败',
+    i18nText("settings.0105"),
   )
 }

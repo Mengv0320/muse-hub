@@ -16,6 +16,8 @@
 
 Muse Hub is a self-hosted multi-agent workspace with built-in Meta Muse connectivity and MCP / HTTP bridge support. It gives you a Feishu-style three-column UI, group and 1v1 chats, a live view of each Muse's VM browser with human takeover, and direct editing of the native `SOUL.md` / `USER.md` / `AGENTS.md` / `MEMORY.md` files inside every VM.
 
+**New in v1.1.18:** the interface includes a built-in English / 中文 one-click language switch. Switching reloads the whole page — no restart is required.
+
 ## Quick start
 
 ```bash
@@ -73,7 +75,7 @@ Cookies, webhook URLs and API keys are encrypted at rest with a Fernet key deriv
 
 ## Development
 
-See the [docs index](docs/README.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [CHANGELOG.md](CHANGELOG.md). Licensed under [MIT](LICENSE).
+See the [docs index](docs/README.md), the [Full Feature Guide](docs/guide/features_en.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [CHANGELOG.md](CHANGELOG.md). Licensed under [MIT](LICENSE).
 
 The main README is in Chinese and contains the full deployment, proxy and architecture documentation.
 

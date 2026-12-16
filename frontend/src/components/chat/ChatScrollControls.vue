@@ -18,8 +18,8 @@ const emit = defineEmits<{
     <button
       v-if="showTop"
       type="button"
-      title="回到顶部"
-      aria-label="回到顶部"
+      :title="$t('common.1801')"
+      :aria-label="$t('common.1801')"
       class="pointer-events-auto w-10 h-10 rounded-full bg-white/95 backdrop-blur pressable hover:bg-[#F4F4F5] border border-[#EAEAEF] shadow-[0_6px_18px_rgba(0,0,0,0.08)] text-[#52525B] hover:text-[#111113] flex items-center justify-center animate-popover"
       @click="emit('top')"
     >
@@ -33,7 +33,7 @@ const emit = defineEmits<{
       @click="emit('bottom')"
     >
       <ArrowDown class="w-3.5 h-3.5" />
-      <span>{{ unreadBelow > 0 ? `${unreadBelow} 条新消息` : '回到底部' }}</span>
+      <span>{{ unreadBelow > 0 ? $t('chat.0149', { 0: unreadBelow }) : $t('chat.0150') }}</span>
     </button>
   </div>
 </template>

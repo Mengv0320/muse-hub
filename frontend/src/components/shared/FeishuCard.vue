@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, ref } from 'vue'
 import {
   ExternalLink, ShieldAlert, ShieldCheck, CheckCircle2, XCircle, Terminal, Sparkles, ChevronDown, BellRing,
@@ -23,19 +24,19 @@ const submitting = ref(false)
 const taskStatusMeta = computed(() => {
   const s = props.task?.status
   const map: Record<string, { label: string; rail: string; pill: string; bar: string; stage: number }> = {
-    pending: { label: '排队待命', rail: 'from-[#18181B] to-[#3F3F46]', pill: 'bg-[#EEF2FF] text-[#4338CA]', bar: 'from-[#18181B] to-[#3F3F46]', stage: 1 },
-    running: { label: '执行中', rail: 'from-[#3F3F46] to-[#18181B]', pill: 'bg-[#E6F4FF] text-[#0958D9]', bar: 'from-[#3F3F46] to-[#18181B]', stage: 2 },
-    waiting_human: { label: '等待批示', rail: 'from-[#F59E0B] to-[#F97316]', pill: 'bg-[#FFF7E6] text-[#D46B08]', bar: 'from-[#F59E0B] to-[#F97316]', stage: 2 },
-    done: { label: '已交付', rail: 'from-[#10B981] to-[#2EA121]', pill: 'bg-[#E8F8E5] text-[#237804]', bar: 'from-[#10B981] to-[#2EA121]', stage: 4 },
-    failed: { label: '执行失败', rail: 'from-[#F54A45] to-[#E11D48]', pill: 'bg-[#FEECEB] text-[#CF1322]', bar: 'from-[#F54A45] to-[#E11D48]', stage: 3 },
-    cancelled: { label: '已取消', rail: 'from-[#9CA3AF] to-[#6B7280]', pill: 'bg-[#F2F3F5] text-[#646A73]', bar: 'from-[#9CA3AF] to-[#6B7280]', stage: 1 },
+    pending: { label: i18nText("common.0001"), rail: 'from-[#18181B] to-[#3F3F46]', pill: 'bg-[#EEF2FF] text-[#4338CA]', bar: 'from-[#18181B] to-[#3F3F46]', stage: 1 },
+    running: { label: i18nText("agents.0053"), rail: 'from-[#3F3F46] to-[#18181B]', pill: 'bg-[#E6F4FF] text-[#0958D9]', bar: 'from-[#3F3F46] to-[#18181B]', stage: 2 },
+    waiting_human: { label: i18nText("common.0002"), rail: 'from-[#F59E0B] to-[#F97316]', pill: 'bg-[#FFF7E6] text-[#D46B08]', bar: 'from-[#F59E0B] to-[#F97316]', stage: 2 },
+    done: { label: i18nText("common.0003"), rail: 'from-[#10B981] to-[#2EA121]', pill: 'bg-[#E8F8E5] text-[#237804]', bar: 'from-[#10B981] to-[#2EA121]', stage: 4 },
+    failed: { label: i18nText("common.0004"), rail: 'from-[#F54A45] to-[#E11D48]', pill: 'bg-[#FEECEB] text-[#CF1322]', bar: 'from-[#F54A45] to-[#E11D48]', stage: 3 },
+    cancelled: { label: i18nText("common.0005"), rail: 'from-[#9CA3AF] to-[#6B7280]', pill: 'bg-[#F2F3F5] text-[#646A73]', bar: 'from-[#9CA3AF] to-[#6B7280]', stage: 1 },
   }
   return map[s || 'pending'] || map.pending
 })
 
 const priorityLabel = computed(() => {
-  const map: Record<string, string> = { low: '低优', normal: '常规', high: '高优', urgent: '紧急' }
-  return map[props.task?.priority || 'normal'] || '常规'
+  const map: Record<string, string> = { low: i18nText("common.0006"), normal: i18nText("common.0007"), high: i18nText("common.0008"), urgent: i18nText("common.0009") }
+  return map[props.task?.priority || 'normal'] || i18nText("common.0007")
 })
 
 const parsedDetails = computed(() => {
@@ -70,11 +71,11 @@ function isDenyChoice(kind?: string | null, choiceId?: string): boolean {
 
 function statusText(status: InteractionOut['status']): string {
   const map: Record<InteractionOut['status'], string> = {
-    pending: '等待处理',
-    approved: '已批准放行',
-    rejected: '已驳回中止',
-    continued: '已确认继续',
-    expired: '已过期',
+    pending: i18nText("common.0010"),
+    approved: i18nText("common.0011"),
+    rejected: i18nText("common.0012"),
+    continued: i18nText("common.0013"),
+    expired: i18nText("common.0014"),
   }
   return map[status] || status
 }
@@ -114,8 +115,8 @@ function statusText(status: InteractionOut['status']): string {
           <span class="font-mono tabular-nums text-[11px] font-medium text-[#111113] w-9 text-right shrink-0">{{ task.progress }}%</span>
         </div>
         <div class="flex items-center justify-between text-[11px] text-[#8A8A93]">
-          <span>指派：{{ assigneeHandle ? `@${assigneeHandle}` : '待认领' }}</span>
-          <span>优先级：{{ priorityLabel }}</span>
+          <span>{{ $t('common.0015') }}{{ assigneeHandle ? `@${assigneeHandle}` : $t('common.0016') }}</span>
+          <span>{{ $t('common.0017') }}{{ priorityLabel }}</span>
         </div>
       </div>
     </div>
@@ -133,10 +134,10 @@ function statusText(status: InteractionOut['status']): string {
         <span>
           {{
             interaction.kind === 'muse_native_approval'
-              ? '权限审批 · Sentinel'
+              ? $t('common.0018')
               : interaction.kind === 'approval'
-                ? '等待主人批示'
-                : '手动确认提醒'
+                ? $t('common.0019')
+                : $t('common.0020')
           }}
         </span>
       </span>
@@ -162,7 +163,7 @@ function statusText(status: InteractionOut['status']): string {
         rel="noopener noreferrer"
         class="inline-flex items-center gap-1 text-xs text-[#2563EB] hover:underline"
       >
-        <span>前往外部操作页</span>
+        <span>{{ $t('common.0021') }}</span>
         <ExternalLink class="w-3 h-3" />
       </a>
 
@@ -186,9 +187,7 @@ function statusText(status: InteractionOut['status']): string {
             type="button"
             class="ml-auto inline-flex items-center gap-0.5 text-[11px] text-[#8A8A93] hover:text-[#111113]"
             @click="showExtra = !showExtra"
-          >
-            备注/PIN
-            <ChevronDown class="w-3 h-3 transition-transform" :class="{ 'rotate-180': showExtra }" />
+          >{{ $t('common.0022') }}<ChevronDown class="w-3 h-3 transition-transform" :class="{ 'rotate-180': showExtra }" />
           </button>
         </div>
 
@@ -197,23 +196,17 @@ function statusText(status: InteractionOut['status']): string {
             :disabled="submitting"
             class="h-8 px-3.5 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-white font-medium whitespace-nowrap transition disabled:opacity-50 disabled:cursor-not-allowed pressable"
             @click="submitDecision('approve')"
-          >
-            批准执行
-          </button>
+          >{{ $t('common.0023') }}</button>
           <button
             :disabled="submitting"
             class="h-8 px-3.5 rounded-xl border border-[#E4E4E8] text-[#6E6E77] hover:text-[#DC2626] hover:border-[#FCA5A5] whitespace-nowrap transition disabled:opacity-50 disabled:cursor-not-allowed pressable"
             @click="submitDecision('reject')"
-          >
-            驳回
-          </button>
+          >{{ $t('common.0024') }}</button>
           <button
             type="button"
             class="ml-auto inline-flex items-center gap-0.5 text-[11px] text-[#8A8A93] hover:text-[#111113]"
             @click="showExtra = !showExtra"
-          >
-            备注
-            <ChevronDown class="w-3 h-3 transition-transform" :class="{ 'rotate-180': showExtra }" />
+          >{{ $t('common.0025') }}<ChevronDown class="w-3 h-3 transition-transform" :class="{ 'rotate-180': showExtra }" />
           </button>
         </div>
 
@@ -222,23 +215,21 @@ function statusText(status: InteractionOut['status']): string {
             :disabled="submitting"
             class="h-8 px-3.5 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-white font-medium whitespace-nowrap transition disabled:opacity-50 disabled:cursor-not-allowed pressable"
             @click="submitDecision('continue')"
-          >
-            已在 Muse App 处理完，继续
-          </button>
+          >{{ $t('common.0026') }}</button>
         </div>
 
         <div v-if="showExtra" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
           <input
             v-model="noteInput"
             type="text"
-            placeholder="可选备注（如驳回原因）"
+            :placeholder="$t('common.10442')"
             class="px-2.5 py-1.5 text-xs rounded-xl border border-[#E4E4E8] focus:outline-none focus:border-[#18181B]"
           />
           <input
             v-if="interaction.kind === 'muse_native_approval'"
             v-model="pinInput"
             type="password"
-            placeholder="审批 PIN（若已开启）"
+            :placeholder="$t('common.10443')"
             class="px-2.5 py-1.5 text-xs rounded-lg border border-[#DEE0E3] focus:outline-none focus:border-[#18181B]"
           />
         </div>
@@ -253,7 +244,7 @@ function statusText(status: InteractionOut['status']): string {
         <XCircle v-if="interaction.status === 'rejected'" class="w-3.5 h-3.5 shrink-0" />
         <CheckCircle2 v-else class="w-3.5 h-3.5 shrink-0" />
         <span class="font-medium">
-          {{ interaction.resolved_by || '系统' }} · {{ statusText(interaction.status) }}
+          {{ interaction.resolved_by || $t('common.0027') }} · {{ statusText(interaction.status) }}
           <template v-if="interaction.decision_choice">（{{ interaction.decision_choice }}）</template>
           <template v-if="interaction.decision_note"> · {{ interaction.decision_note }}</template>
         </span>

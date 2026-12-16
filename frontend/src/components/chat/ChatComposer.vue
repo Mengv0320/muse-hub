@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import ComposerToolSheet from '@/components/chat/ComposerToolSheet.vue'
 import ComposerToolbar from './ComposerToolbar.vue'
@@ -79,7 +80,7 @@ function insertText(text: string) {
 function onDictated(text: string, meta: { agentId: number; channelId: number }) {
   if (!meta.channelId) return
   draftsByChannel.value[meta.channelId] = (draftsByChannel.value[meta.channelId] ?? '') + text
-  if (meta.channelId !== props.channel?.id) emit('toast', { text: '语音已追加到原会话草稿', tone: 'info' })
+  if (meta.channelId !== props.channel?.id) emit('toast', { text: i18nText("chat.0116"), tone: 'info' })
 }
 function startMention() {
   if (props.channel?.channel_type !== 'group') return
@@ -164,16 +165,16 @@ async function uploadFiles(files: FileList | File[]) {
   const channelId = props.channel?.id
   if (!list.length || !channelId || uploading.value) return
   uploads.value.add(channelId)
-  emit('toast', { text: `正在上传 ${Math.min(list.length, 4)} 个附件...`, tone: 'info' })
+  emit('toast', { text: i18nText("chat.0117", { 0: Math.min(list.length, 4) }), tone: 'info' })
   try {
     for (const file of list.slice(0, 4)) {
       const uploaded = await mediaApi.upload(file)
       const bucket = attachmentsByChannel.value[channelId] ?? (attachmentsByChannel.value[channelId] = [])
       bucket.push(uploaded)
     }
-    emit('toast', { text: `已添加 ${Math.min(list.length, 4)} 个附件`, tone: 'success' })
+    emit('toast', { text: i18nText("chat.0118", { 0: Math.min(list.length, 4) }), tone: 'success' })
   } catch (err) {
-    emit('toast', { text: err instanceof ApiError ? err.message : '上传附件失败，请稍后重试', tone: 'error' })
+    emit('toast', { text: err instanceof ApiError ? err.message : i18nText("chat.0119"), tone: 'error' })
   } finally {
     uploads.value.delete(channelId)
     if (fileInputRef.value) fileInputRef.value.value = ''
@@ -215,12 +216,12 @@ function submitMessage() {
   const channelId = props.channel!.id
   sendingChannels.value.add(channelId)
   emit('send', {
-    content: content || (pendingAttachments.value.length ? '请查看我发送的图片/文件' : ''),
+    content: content || (pendingAttachments.value.length ? i18nText("chat.0120") : ''),
     mode,
     attachmentIds,
   })
   pendingByChannel.value[channelId] = {
-    channelId, snapshot: draft.value, content: content || '请查看我发送的图片/文件', attachmentIds,
+    channelId, snapshot: draft.value, content: content || i18nText("chat.0120"), attachmentIds,
     baseline: Math.max(0, ...(props.messages ?? []).map((msg) => msg.id)),
   }
   window.clearTimeout(expiryTimers.get(channelId))
@@ -229,7 +230,7 @@ function submitMessage() {
     const pending = pendingByChannel.value[channelId]
     if (!pending) return
     if (props.channel?.id === channelId && draft.value === pending.snapshot) {
-      emit('toast', { text: '发送超时，草稿已保留，可重试', tone: 'error' })
+      emit('toast', { text: i18nText("chat.0121"), tone: 'error' })
     }
     delete pendingByChannel.value[channelId]
     sendingChannels.value.delete(channelId)
@@ -243,35 +244,35 @@ defineExpose({ insertText, setQuote, uploadFiles })
 
 <template>
   <div class="px-3 sm:px-6 pt-1 pb-[max(12px,env(safe-area-inset-bottom))] sm:pb-5 bg-white shrink-0 relative" @dragenter="onDragEnter" @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDrop">
-    <div v-if="isDragOver" class="pointer-events-none absolute inset-1 z-20 rounded-[22px] border-2 border-dashed border-[#3370FF]/50 bg-[#EFF4FF]/90 flex items-center justify-center text-sm font-medium text-[#3370FF]">松开即可上传附件</div>
+    <div v-if="isDragOver" class="pointer-events-none absolute inset-1 z-20 rounded-[22px] border-2 border-dashed border-[#3370FF]/50 bg-[#EFF4FF]/90 flex items-center justify-center text-sm font-medium text-[#3370FF]">{{ $t('chat.0122') }}</div>
     <div class="w-full max-w-[780px] mx-auto relative">
       <div v-if="mentionOpen" class="absolute bottom-full mb-2 left-0 right-0 sm:right-auto sm:w-72 rounded-2xl bg-white/95 backdrop-blur border border-[#E4E4E8] shadow-[0_10px_30px_rgba(0,0,0,0.08)] p-1 z-30 text-xs animate-popover">
-        <div class="px-2.5 py-1.5 text-[11px] font-medium text-[#8A8A93]">选择要提及的成员 · 在线空闲优先</div>
+        <div class="px-2.5 py-1.5 text-[11px] font-medium text-[#8A8A93]">{{ $t('chat.0123') }}</div>
         <button v-for="(member, idx) in mentionCandidates" :key="member.handle" type="button" class="w-full px-2.5 py-2 rounded-xl pressable flex items-center gap-2 text-left" :class="[idx === mentionIndex ? 'bg-[#F1F1F3]' : 'hover:bg-[#F7F7F8]', member.unavailable ? 'opacity-60' : '']" @mouseenter="mentionIndex = idx" @click="chooseMention(member)">
           <span class="relative w-5 h-5 rounded-full bg-[#18181B] text-white text-[10px] flex items-center justify-center shrink-0">
             {{ member.handle.slice(0, 2).toUpperCase() }}
             <span v-if="member.dotClass" class="absolute -right-0.5 -bottom-0.5 w-2 h-2 rounded-full ring-2 ring-white" :class="member.dotClass" />
           </span>
           <span class="font-medium text-[#111113] truncate">@{{ member.handle }}</span>
-          <span v-if="member.roleLabel" class="px-1.5 py-0.5 rounded text-[9px] shrink-0" :class="member.roleLabel === '总管' ? 'bg-[#EFF4FF] text-[#3370FF] font-medium' : 'bg-[#F4F4F5] text-[#71717A]'">{{ member.roleLabel }}</span>
+          <span v-if="member.roleLabel" class="px-1.5 py-0.5 rounded text-[9px] shrink-0" :class="member.roleLabel === $t('chat.0124') ? 'bg-[#EFF4FF] text-[#3370FF] font-medium' : 'bg-[#F4F4F5] text-[#71717A]'">{{ member.roleLabel }}</span>
           <span class="ml-auto text-[10px] text-[#8A8A93] truncate max-w-[84px]">{{ member.unavailable ? member.statusLabel : member.display_name }}</span>
         </button>
-        <div v-if="!mentionCandidates.length" class="px-2.5 py-2 text-[11px] text-[#8A8A93]">没有匹配的成员，继续输入可精确筛选</div>
+        <div v-if="!mentionCandidates.length" class="px-2.5 py-2 text-[11px] text-[#8A8A93]">{{ $t('chat.0125') }}</div>
       </div>
 
       <div v-if="slashOpen" class="absolute bottom-full mb-2 left-0 right-0 sm:right-auto sm:w-72 rounded-2xl bg-white/95 backdrop-blur border border-[#E4E4E8] shadow-[0_10px_30px_rgba(0,0,0,0.08)] p-1 z-30 text-xs animate-popover">
-        <div class="px-2.5 py-1.5 text-[11px] font-medium text-[#8A8A93]">快捷指令 · ↑↓ 选择 · Enter 执行</div>
+        <div class="px-2.5 py-1.5 text-[11px] font-medium text-[#8A8A93]">{{ $t('chat.0126') }}</div>
         <button v-for="(item, idx) in slashCandidates" :key="item.cmd" type="button" class="w-full px-2.5 py-2 rounded-xl pressable text-left" :class="idx === slashIndex ? 'bg-[#F1F1F3]' : 'hover:bg-[#F7F7F8]'" @mouseenter="slashIndex = idx" @click="runSlash(item)">
           <div class="font-medium text-[#111113]">{{ item.cmd }} · {{ item.label }}</div>
           <div class="text-[11px] text-[#8A8A93]">{{ item.desc }}</div>
         </button>
-        <div v-if="!slashCandidates.length" class="px-2.5 py-2 text-[11px] text-[#8A8A93]">没有匹配的指令</div>
+        <div v-if="!slashCandidates.length" class="px-2.5 py-2 text-[11px] text-[#8A8A93]">{{ $t('chat.0127') }}</div>
       </div>
 
       <div class="rounded-[22px] border border-[#E5E5EA] bg-[#F5F5F7] focus-within:bg-white focus-within:border-[#C7C7D1] focus-within:shadow-[0_6px_22px_rgba(0,0,0,0.06)] transition-[background-color,border-color,box-shadow] overflow-hidden">
         <ComposerRecordingBanner :state="dictation.state" :seconds="dictation.seconds" @cancel="cancelDictation" />
         <ComposerAttachmentStrip :attachments="pendingAttachments" :uploading="uploading" @remove="pendingAttachments.splice($event, 1)" />
-        <textarea ref="inputRef" v-model="draft" rows="1" :placeholder="channel ? `发送给 ${channel.name}（@提及、/指令）` : '请先选择会话'" class="w-full min-h-[42px] sm:min-h-[48px] max-h-[120px] sm:max-h-[136px] px-4 pt-3 pb-1 resize-none text-[16px] sm:text-[14px] text-[#111113] placeholder:text-[#8A8A93] focus:outline-none leading-relaxed bg-transparent overflow-y-auto feishu-scroll" @keydown="onKeydown" @paste="onPaste" />
+        <textarea ref="inputRef" v-model="draft" rows="1" :placeholder="channel ? $t('chat.0128', { 0: channel.name }) : $t('chat.0129')" class="w-full min-h-[42px] sm:min-h-[48px] max-h-[120px] sm:max-h-[136px] px-4 pt-3 pb-1 resize-none text-[16px] sm:text-[14px] text-[#111113] placeholder:text-[#8A8A93] focus:outline-none leading-relaxed bg-transparent overflow-y-auto feishu-scroll" @keydown="onKeydown" @paste="onPaste" />
         <input ref="fileInputRef" type="file" accept="image/*,video/mp4,video/webm,video/quicktime,audio/*,.pdf,.txt,.md,.csv,.json,.zip,.docx,.xlsx,.pptx" multiple class="hidden" @change="fileInputRef?.files && uploadFiles(fileInputRef.files)" />
         <ComposerToolbar ref="toolbarRef" :channel-id="channel?.id ?? 0" :agent-id="dictationAgentId" :group="channel?.channel_type === 'group'" :can-send="canSend" :uploading="uploading" :sending="sending" @more="toolSheetOpen = true" @action="onToolAction" @insert="insertText" @transcribed="onDictated" @dictation-state="onDictationState" @error="emit('toast', { text: $event, tone: 'error' })" @send="submitMessage" />
       </div>

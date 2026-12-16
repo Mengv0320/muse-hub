@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Search, ChevronUp, ChevronDown, X } from 'lucide-vue-next'
 
@@ -39,7 +40,7 @@ function step(delta: number): void {
 }
 
 const position = computed(() =>
-  props.total > 0 ? `第 ${props.cursor + 1} / 共 ${props.total} 条` : '0 条匹配',
+  props.total > 0 ? i18nText("chat.0151", { 0: props.cursor + 1, "1": props.total }) : i18nText("chat.0152"),
 )
 </script>
 
@@ -51,7 +52,7 @@ const position = computed(() =>
         ref="inputRef"
         :value="draft"
         type="text"
-        placeholder="搜索本频道消息或发送者（Enter 下一条 / Esc 关闭）..."
+        :placeholder="$t('chat.0243')"
         class="flex-1 min-w-0 bg-transparent text-[#111113] placeholder:text-[#8A8A93] focus:outline-none"
         @input="onInput"
         @keydown.enter.exact.prevent="step(1)"
@@ -60,19 +61,17 @@ const position = computed(() =>
       />
       <span v-if="draft.trim()" class="text-[11px] text-[#52525B] tabular-nums shrink-0">{{ position }}</span>
       <div class="flex items-center gap-0.5 shrink-0">
-        <button type="button" title="上一条" :disabled="total === 0" class="w-10 h-10 sm:w-8 sm:h-8 rounded-lg pressable flex items-center justify-center hover:bg-[#ECECEF] disabled:opacity-40 text-[#52525B]" @click="step(-1)" aria-label="上一条">
+        <button type="button" :title="$t('common.1859')" :disabled="total === 0" class="w-10 h-10 sm:w-8 sm:h-8 rounded-lg pressable flex items-center justify-center hover:bg-[#ECECEF] disabled:opacity-40 text-[#52525B]" @click="step(-1)" :aria-label="$t('common.1859')">
           <ChevronUp class="w-3.5 h-3.5" />
         </button>
-        <button type="button" title="下一条" :disabled="total === 0" class="w-10 h-10 sm:w-8 sm:h-8 rounded-lg pressable flex items-center justify-center hover:bg-[#ECECEF] disabled:opacity-40 text-[#52525B]" @click="step(1)" aria-label="下一条">
+        <button type="button" :title="$t('common.1918')" :disabled="total === 0" class="w-10 h-10 sm:w-8 sm:h-8 rounded-lg pressable flex items-center justify-center hover:bg-[#ECECEF] disabled:opacity-40 text-[#52525B]" @click="step(1)" :aria-label="$t('common.1918')">
           <ChevronDown class="w-3.5 h-3.5" />
         </button>
-        <button type="button" title="关闭搜索" class="w-10 h-10 sm:w-8 sm:h-8 rounded-lg pressable flex items-center justify-center hover:bg-[#ECECEF] text-[#8A8A93]" @click="emit('close')" aria-label="关闭搜索">
+        <button type="button" :title="$t('common.1978')" class="w-10 h-10 sm:w-8 sm:h-8 rounded-lg pressable flex items-center justify-center hover:bg-[#ECECEF] text-[#8A8A93]" @click="emit('close')" :aria-label="$t('common.1978')">
           <X class="w-3.5 h-3.5" />
         </button>
       </div>
     </div>
-    <p v-if="draft.trim() && total === 0" class="mt-1.5 pl-5 text-[11px] text-[#8A8A93]">
-      没有匹配「{{ draft.trim() }}」的消息，换个更短的关键词试试。
-    </p>
+    <p v-if="draft.trim() && total === 0" class="mt-1.5 pl-5 text-[11px] text-[#8A8A93]">{{ $t('chat.0153') }}{{ draft.trim() }}{{ $t('chat.0154') }}</p>
   </div>
 </template>

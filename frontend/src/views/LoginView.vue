@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText, useI18n } from '@/i18n'
+
 import { onMounted, ref } from 'vue'
 import { Lock, User, ArrowRight } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
@@ -6,6 +7,7 @@ import { ApiError } from '@/api/client'
 import { authApi } from '@/api/auth'
 
 const auth = useAuthStore()
+const { locale, toggleLocale } = useI18n()
 const username = ref('admin')
 const password = ref('')
 const loading = ref(false)
@@ -22,7 +24,7 @@ onMounted(async () => {
 
 async function onSubmit() {
   if (!username.value.trim() || !password.value) {
-    errorMsg.value = '请输入用户名和密码'
+    errorMsg.value = i18nText("layout.0056")
     return
   }
   loading.value = true
@@ -30,7 +32,7 @@ async function onSubmit() {
   try {
     await auth.login(username.value.trim(), password.value)
   } catch (err) {
-    errorMsg.value = err instanceof ApiError ? err.message : '登录失败，请检查后端服务'
+    errorMsg.value = err instanceof ApiError ? err.message : i18nText("layout.0057")
   } finally {
     loading.value = false
   }
@@ -42,7 +44,7 @@ async function onPasswordless() {
   try {
     await auth.passwordlessLogin()
   } catch (err) {
-    errorMsg.value = err instanceof ApiError ? err.message : '免密登录失败，请检查后端服务'
+    errorMsg.value = err instanceof ApiError ? err.message : i18nText("layout.0058")
   } finally {
     loading.value = false
   }
@@ -51,18 +53,24 @@ async function onPasswordless() {
 
 <template>
   <div class="min-h-screen bg-[#F5F6F7] flex items-center justify-center p-4">
+    <button
+      type="button"
+      class="fixed top-4 right-4 z-10 h-8 px-3 rounded-lg border border-[#DEE0E3] bg-white text-xs font-medium text-[#52525B] hover:bg-[#F5F6F7]"
+      :aria-label="$t('common.10307')"
+      @click="toggleLocale"
+    >{{ locale === 'zh-CN' ? $t('common.10306') : $t('common.10305') }}</button>
     <div class="w-full max-w-[400px] bg-white rounded-2xl border border-[#DEE0E3] shadow-sm p-8 space-y-6">
       <div class="space-y-2 text-center">
         <div class="w-12 h-12 mx-auto rounded-xl bg-[#18181B] text-white font-bold text-xl flex items-center justify-center shadow-sm">
           M
         </div>
         <h1 class="text-xl font-semibold text-[#18181B]">Muse Hub</h1>
-        <p class="text-xs text-[#8F959E]">登录主人账号，进入多智能体飞书风指挥台</p>
+        <p class="text-xs text-[#8F959E]">{{ $t('layout.0059') }}</p>
       </div>
 
       <form class="space-y-4" @submit.prevent="onSubmit">
         <div class="space-y-1.5">
-          <label class="block text-xs font-medium text-[#646A73]">管理员账号</label>
+          <label class="block text-xs font-medium text-[#646A73]">{{ $t('layout.0060') }}</label>
           <div class="flex items-center gap-2 px-3 h-10 rounded-lg border border-[#DEE0E3] focus-within:border-[#18181B] focus-within:ring-2 focus-within:ring-[#18181B]/15 bg-white">
             <User class="w-4 h-4 text-[#8F959E] shrink-0" />
             <input
@@ -76,14 +84,14 @@ async function onPasswordless() {
         </div>
 
         <div class="space-y-1.5">
-          <label class="block text-xs font-medium text-[#646A73]">密码</label>
+          <label class="block text-xs font-medium text-[#646A73]">{{ $t('layout.0061') }}</label>
           <div class="flex items-center gap-2 px-3 h-10 rounded-lg border border-[#DEE0E3] focus-within:border-[#18181B] focus-within:ring-2 focus-within:ring-[#18181B]/15 bg-white">
             <Lock class="w-4 h-4 text-[#8F959E] shrink-0" />
             <input
               v-model="password"
               type="password"
               autocomplete="current-password"
-              placeholder="请输入密码"
+              :placeholder="$t('common.10301')"
               class="w-full text-[16px] sm:text-sm text-[#18181B] focus:outline-none bg-transparent"
             />
           </div>
@@ -98,7 +106,7 @@ async function onPasswordless() {
           :disabled="loading"
           class="w-full h-10 rounded-lg bg-[#18181B] hover:bg-[#27272A] disabled:opacity-60 text-white text-sm font-medium flex items-center justify-center gap-1.5 transition"
         >
-          <span>{{ loading ? '正在验证...' : '登录指挥台' }}</span>
+          <span>{{ loading ? $t('layout.0062') : $t('layout.0063') }}</span>
           <ArrowRight class="w-4 h-4" />
         </button>
 
@@ -108,9 +116,7 @@ async function onPasswordless() {
           :disabled="loading"
           class="w-full h-10 rounded-lg border border-[#DEE0E3] hover:bg-[#F5F6F7] disabled:opacity-60 text-[#18181B] text-sm font-medium"
           @click="onPasswordless"
-        >
-          免密登录（已启用）
-        </button>
+        >{{ $t('layout.0064') }}</button>
       </form>
     </div>
   </div>

@@ -1,5 +1,6 @@
 <!-- 挂载点：CloudSessionsModal.vue 头部/底部状态条｜props: agentId/topic/active；emits: event(RealtimeEvent) / status(StreamStatus) -->
-<script setup lang="ts">
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Radio, WifiOff } from 'lucide-vue-next'
 import {
@@ -26,10 +27,10 @@ const lastError = ref('')
 let handle: RealtimeStreamHandle | null = null
 
 const tone = computed(() => {
-  if (status.value === 'open') return { dot: 'bg-[#34C724]', text: 'text-[#2EA121] dark:text-[#6BD45F]', label: '实时在线' }
-  if (status.value === 'reconnecting') return { dot: 'bg-[#FF8800]', text: 'text-[#B25C00] dark:text-[#FFB65C]', label: '重连中' }
-  if (status.value === 'closed') return { dot: 'bg-[#F54A45]', text: 'text-[#D83931] dark:text-[#FF7B72]', label: '已断开' }
-  return { dot: 'bg-[#C9CDD4]', text: 'text-[#8F959E] dark:text-[#A9AEB8]', label: '连接中' }
+  if (status.value === 'open') return { dot: 'bg-[#34C724]', text: 'text-[#2EA121] dark:text-[#6BD45F]', label: i18nText("agents.0795") }
+  if (status.value === 'reconnecting') return { dot: 'bg-[#FF8800]', text: 'text-[#B25C00] dark:text-[#FFB65C]', label: i18nText("agents.0796") }
+  if (status.value === 'closed') return { dot: 'bg-[#F54A45]', text: 'text-[#D83931] dark:text-[#FF7B72]', label: i18nText("agents.0797") }
+  return { dot: 'bg-[#C9CDD4]', text: 'text-[#8F959E] dark:text-[#A9AEB8]', label: i18nText("agents.0798") }
 })
 
 function stop() {
@@ -78,7 +79,7 @@ onBeforeUnmount(stop)
     <span class="truncate text-[11px] font-medium" :class="tone.text">{{ tone.label }}</span>
     <span v-if="lastError && status !== 'open'" class="truncate text-[11px] text-[#8F959E] dark:text-[#A9AEB8]">{{ lastError }}</span>
     <span v-else class="truncate text-[11px] text-[#8F959E] dark:text-[#A9AEB8]">
-      {{ events }} 条事件{{ lastKind ? ` · ${lastKind}` : '' }}
+      {{ events }}{{ $t('agents.0799') }}{{ lastKind ? ` · ${lastKind}` : '' }}
     </span>
   </div>
 </template>

@@ -1,5 +1,6 @@
-﻿<!-- 挂载点：主 Agent 在智能体详情/舰队抽屉挂载 <CloudSessionsModal :open :agent @close @toast />｜props: open/agent；emits: close/toast -->
-<script setup lang="ts">
+﻿<!-- Mount point: rendered by the main Agent detail / fleet drawer. <CloudSessionsModal :open :agent @close @toast /> | props: open/agent; emits: close/toast -->
+<script setup lang="ts">import { t as i18nText } from '@/i18n'
+
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Archive, Check, History, Loader2, Pin, RefreshCw, X, Zap } from 'lucide-vue-next'
 import { ApiError } from '@/api/client'
@@ -25,9 +26,9 @@ useOverlayLayer({ isOpen: () => props.open && Boolean(props.agent), root: () => 
 
 type FilterKey = 'all' | 'pinned' | 'archived'
 const filters: Array<{ key: FilterKey; label: string; icon: typeof Archive }> = [
-  { key: 'all', label: '全部', icon: History },
-  { key: 'pinned', label: '置顶', icon: Pin },
-  { key: 'archived', label: '已归档', icon: Archive },
+  { key: 'all', label: i18nText("agents.0104"), icon: History },
+  { key: 'pinned', label: i18nText("agents.0264"), icon: Pin },
+  { key: 'archived', label: i18nText("agents.0306"), icon: Archive },
 ]
 
 const loading = ref(false)
@@ -83,7 +84,7 @@ async function load() {
     sessions.value = data.sessions
   } catch (error) {
     if (seq !== loadSeq) return
-    fail(error, '云端会话加载失败')
+    fail(error, i18nText("agents.0309"))
   } finally {
     if (seq === loadSeq) loading.value = false
   }
@@ -94,10 +95,10 @@ async function applyAction(session: CloudSession, action: SessionAction) {
   busyId.value = session.id
   try {
     await runCloudSessionAction(agentId.value, session.id, action)
-    toast(action === 'delete' ? '会话已删除' : '会话状态已更新', 'success')
+    toast(action === 'delete' ? i18nText("agents.0310") : i18nText("agents.0311"), 'success')
     await load()
   } catch (error) {
-    fail(error, '会话操作失败')
+    fail(error, i18nText("agents.0312"))
   } finally {
     busyId.value = ''
   }
@@ -108,9 +109,9 @@ async function poke(session: CloudSession) {
   busyId.value = session.id
   try {
     await pokeCloudSession(agentId.value, session.id)
-    toast('已轻戳，云端会话将被再次唤醒', 'success')
+    toast(i18nText("agents.0313"), 'success')
   } catch (error) {
-    fail(error, '轻戳失败')
+    fail(error, i18nText("agents.0314"))
   } finally {
     busyId.value = ''
   }
@@ -126,17 +127,17 @@ async function submitRename() {
   const title = renameText.value.trim()
   if (!session) return
   if (!title) {
-    toast('会话标题不能为空', 'error')
+    toast(i18nText("agents.0315"), 'error')
     return
   }
   busyId.value = session.id
   try {
     await runCloudSessionAction(agentId.value, session.id, 'rename', title.slice(0, 120))
     renaming.value = ''
-    toast('会话已重命名', 'success')
+    toast(i18nText("agents.0316"), 'success')
     await load()
   } catch (error) {
-    fail(error, '重命名失败')
+    fail(error, i18nText("agents.0243"))
   } finally {
     busyId.value = ''
   }
@@ -146,18 +147,18 @@ async function wake() {
   if (waking.value || !agentId.value) return
   waking.value = true
   const startedAt = performance.now()
-  wakeText.value = '正在唤醒休眠虚拟机'
+  wakeText.value = i18nText("agents.0317")
   try {
     for (let attempt = 0; attempt <= 3; attempt += 1) {
       const result = await wakeAgentVm(agentId.value, attempt)
       const seconds = ((performance.now() - startedAt) / 1000).toFixed(1)
       if (result.awake) {
-        wakeText.value = `已唤醒（${seconds} 秒）`
-        toast(`虚拟机已唤醒，耗时 ${seconds} 秒`, 'success')
+        wakeText.value = i18nText("agents.0318", { 0: seconds })
+        toast(i18nText("agents.0319", { 0: seconds }), 'success')
         break
       }
       if (!result.retryable || attempt === 3) {
-        wakeText.value = result.detail || '唤醒仍在进行，请稍后重试'
+        wakeText.value = result.detail || i18nText("agents.0320")
         toast(wakeText.value, result.retryable ? 'info' : 'error')
         break
       }
@@ -165,7 +166,7 @@ async function wake() {
     }
   } catch (error) {
     wakeText.value = ''
-    fail(error, '虚拟机唤醒失败')
+    fail(error, i18nText("agents.0321"))
   } finally {
     waking.value = false
   }
@@ -193,7 +194,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-<div v-if="open && agent" ref="dialogRoot" role="dialog" aria-modal="true" aria-label="云端会话" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-0 backdrop-blur-[2px] animate-fade sm:p-4" @click.self="!busyId && !waking && emit('close')">
+<div v-if="open && agent" ref="dialogRoot" role="dialog" aria-modal="true" :aria-label="$t('settings.0073')" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-0 backdrop-blur-[2px] animate-fade sm:p-4" @click.self="!busyId && !waking && emit('close')">
 <div class="flex h-[100dvh] w-full max-w-[860px] flex-col overflow-hidden rounded-none border-0 bg-white shadow-2xl dark:bg-[#111113] sm:h-[82vh] sm:rounded-2xl sm:border sm:border-[#EAEAEF] sm:dark:border-[#2A2A31] animate-popover">
       <header class="flex shrink-0 items-center justify-between gap-3 border-b border-[#F1F1F3] px-4 py-3 dark:border-[#2A2A31]">
         <div class="flex min-w-0 items-center gap-2.5">
@@ -201,11 +202,11 @@ onBeforeUnmount(() => {
             <History class="h-4 w-4" />
           </div>
           <div class="min-w-0">
-            <h2 class="truncate text-[14px] font-semibold text-[#111113] dark:text-[#E5E6EB]">云端会话管理</h2>
-            <p class="truncate text-[11px] text-[#8A8A93] dark:text-[#A9AEB8]">@{{ agent.handle }} · 原生会话置顶/归档/重命名与休眠唤醒</p>
+            <h2 class="truncate text-[14px] font-semibold text-[#111113] dark:text-[#E5E6EB]">{{ $t('agents.0322') }}</h2>
+            <p class="truncate text-[11px] text-[#8A8A93] dark:text-[#A9AEB8]">@{{ agent.handle }}{{ $t('agents.0323') }}</p>
           </div>
         </div>
-        <button title="关闭" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F4F4F5] text-[#52525B] hover:bg-[#E5E6EB] dark:bg-[#1E1F24] dark:text-[#C9CDD4] pressable" @click="emit('close')" aria-label="关闭">
+        <button :title="$t('vm.0037')" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F4F4F5] text-[#52525B] hover:bg-[#E5E6EB] dark:bg-[#1E1F24] dark:text-[#C9CDD4] pressable" @click="emit('close')" :aria-label="$t('vm.0037')">
           <X class="h-4 w-4" />
         </button>
       </header>
@@ -219,7 +220,7 @@ onBeforeUnmount(() => {
         >
           <Loader2 v-if="waking" class="h-3.5 w-3.5 animate-spin" />
           <Zap v-else class="h-3.5 w-3.5" />
-          {{ waking ? '唤醒中' : '唤醒休眠 VM' }}
+          {{ waking ? $t('agents.0324') : $t('agents.0325') }}
         </button>
         <span v-if="wakeText" class="truncate text-[11px] text-[#52525B] dark:text-[#C9CDD4]">{{ wakeText }}</span>
         <RealtimeStreamIndicator
@@ -241,14 +242,14 @@ onBeforeUnmount(() => {
         >
           <component :is="item.icon" class="h-3.5 w-3.5" />{{ item.label }} {{ countOf(item.key) }}
         </button>
-        <input v-model="query" type="search" placeholder="搜索会话标题" aria-label="搜索会话标题" class="ml-auto min-h-10 w-32 min-w-0 flex-1 rounded-lg border border-[#EAEAEF] bg-white px-2.5 text-[12px] text-[#111113] outline-none focus:border-[#2563EB] sm:w-44 sm:flex-none dark:border-[#34343C] dark:bg-[#17181C] dark:text-[#E5E6EB]" />
+        <input v-model="query" type="search" :placeholder="$t('common.0203')" :aria-label="$t('common.0203')" class="ml-auto min-h-10 w-32 min-w-0 flex-1 rounded-lg border border-[#EAEAEF] bg-white px-2.5 text-[12px] text-[#111113] outline-none focus:border-[#2563EB] sm:w-44 sm:flex-none dark:border-[#34343C] dark:bg-[#17181C] dark:text-[#E5E6EB]" />
         <button
           type="button"
-          title="刷新会话"
+          :title="$t('common.0214')"
           :disabled="loading"
           class="flex h-10 w-10 items-center justify-center rounded-lg text-[#52525B] hover:bg-[#F4F4F5] disabled:opacity-40 dark:text-[#C9CDD4] dark:hover:bg-[#1E1F24] pressable"
           @click="load"
-         aria-label="刷新会话">
+         :aria-label="$t('common.0214')">
           <RefreshCw class="h-4 w-4" :class="{ 'animate-spin': loading }" />
         </button>
       </div>
@@ -262,24 +263,21 @@ onBeforeUnmount(() => {
           v-model="renameText"
           maxlength="120"
           class="min-w-0 flex-1 rounded-md border border-[#EAEAEF] px-3 py-2 text-[13px] text-[#111113] outline-none focus:border-[#2563EB] dark:border-[#34343C] dark:bg-[#222229] dark:text-[#E5E6EB]"
-          placeholder="输入新的会话标题"
+          :placeholder="$t('common.0226')"
         />
         <button type="submit" class="inline-flex min-h-10 items-center gap-1 rounded-lg bg-[#18181B] px-3 text-[12px] text-white hover:bg-[#27272A] pressable">
-          <Check class="h-3.5 w-3.5" />保存
-        </button>
+          <Check class="h-3.5 w-3.5" />{{ $t('agents.0178') }}</button>
         <button type="button" class="inline-flex min-h-10 items-center gap-1 rounded-lg bg-[#F4F4F5] px-3 text-[12px] text-[#52525B] dark:bg-[#1E1F24] dark:text-[#C9CDD4] pressable" @click="renaming = ''">
-          <X class="h-3.5 w-3.5" />取消
-        </button>
+          <X class="h-3.5 w-3.5" />{{ $t('agents.0048') }}</button>
       </form>
 
       <div class="min-h-0 flex-1 overflow-y-auto feishu-scroll">
         <div v-if="!ready" class="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
           <Archive class="h-7 w-7 text-[#C9CDD4] dark:text-[#787882]" />
-          <p class="text-[13px] text-[#8A8A93] dark:text-[#A9AEB8]">该智能体未接入 Muse 直连或缺少登录 Cookie</p>
+          <p class="text-[13px] text-[#8A8A93] dark:text-[#A9AEB8]">{{ $t('agents.0326') }}</p>
         </div>
         <div v-else-if="loading && !sessions.length" class="flex h-full items-center justify-center gap-2 text-[13px] text-[#8A8A93] dark:text-[#A9AEB8]">
-          <Loader2 class="h-4 w-4 animate-spin" />正在拉取云端会话
-        </div>
+          <Loader2 class="h-4 w-4 animate-spin" />{{ $t('agents.0327') }}</div>
         <CloudSessionsList
           v-else
           :sessions="filtered"
@@ -292,8 +290,8 @@ onBeforeUnmount(() => {
       </div>
 
       <footer class="flex shrink-0 items-center justify-between gap-2 border-t border-[#F1F1F3] px-4 py-2 text-[11px] text-[#8A8A93] dark:border-[#2A2A31] dark:text-[#A9AEB8]">
-        <span>共 {{ sessions.length }} 个原生会话 · 实时流断线自动重连</span>
-        <span class="safe-bottom">会话操作全部写入审计日志</span>
+        <span>{{ $t('agents.0258') }}{{ sessions.length }}{{ $t('agents.0328') }}</span>
+        <span class="safe-bottom">{{ $t('agents.0329') }}</span>
       </footer>
     </div>
   </div>

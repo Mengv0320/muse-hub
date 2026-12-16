@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Settings, Wifi, Bell, KeyRound, Terminal, Copy, X, Brain } from 'lucide-vue-next'
+import { Settings, Wifi, Bell, KeyRound, Terminal, Copy, X, Brain, Sparkles } from 'lucide-vue-next'
 import { settingsApi } from '@/api/settings'
 import { ApiError } from '@/api/client'
 import SettingsWebhookTab from './SettingsWebhookTab.vue'
 import SettingsSecurityTab from './SettingsSecurityTab.vue'
 import SettingsPersonalMemoryTab from './SettingsPersonalMemoryTab.vue'
+import SettingsDisplayTab from './SettingsDisplayTab.vue'
 import { useOverlayLayer } from '@/components/layout/overlayLayer'
 
 const props = defineProps<{ open: boolean }>()
@@ -17,7 +18,7 @@ const emit = defineEmits<{
 const dialogRoot = ref<HTMLElement | null>(null)
 useOverlayLayer({ isOpen: () => props.open, root: () => dialogRoot.value, dismiss: () => emit('close') })
 
-type TabKey = 'network' | 'notify' | 'openai' | 'security' | 'memory'
+type TabKey = 'network' | 'notify' | 'openai' | 'security' | 'memory' | 'display'
 const tab = ref<TabKey>('network')
 const tabs: Array<{ key: TabKey; label: string; icon: typeof Wifi }> = [
   { key: 'network', label: '网络与代理', icon: Wifi },
@@ -25,6 +26,7 @@ const tabs: Array<{ key: TabKey; label: string; icon: typeof Wifi }> = [
   { key: 'openai', label: 'OpenAI 网关', icon: Terminal },
   { key: 'security', label: '安全与密码', icon: KeyRound },
   { key: 'memory', label: '个人记忆', icon: Brain },
+  { key: 'display', label: '界面与动效', icon: Sparkles },
 ]
 const testProxy = ref('')
 const savingProxy = ref(false)
@@ -141,6 +143,7 @@ watch(() => props.open, (v) => { if (v) { tab.value = 'network'; loadSettings() 
 
           <SettingsWebhookTab v-else-if="tab === 'notify'" @toast="emit('toast', $event)" />
           <SettingsPersonalMemoryTab v-if="tab === 'memory'" @toast="emit('toast', $event)" />
+          <SettingsDisplayTab v-else-if="tab === 'display'" @toast="emit('toast', $event)" />
           <SettingsSecurityTab v-else-if="tab === 'security'" @toast="emit('toast', $event)" />
         </div>
       </div>

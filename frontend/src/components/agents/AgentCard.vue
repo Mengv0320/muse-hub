@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { Brain, Cpu, Globe, MessageCircle, Monitor, MoreHorizontal, Settings2 } from 'lucide-vue-next'
 import AgentQuotaInline from '@/components/agents/AgentQuotaInline.vue'
+import AgentAvatar from '@/components/shared/AgentAvatar.vue'
 import type { AgentHealthResultOut, AgentOut } from '@/types/muse'
 
 const props = defineProps<{ agent: AgentOut; health?: AgentHealthResultOut }>()
@@ -49,8 +50,8 @@ function pick(action: 'login' | 'edit' | 'browse') {
   <article class="rounded-2xl bg-white border border-[#EAEAEF] hover:border-[#D0D0D8] hover:shadow-[0_6px_20px_rgba(0,0,0,0.04)] p-4 flex flex-col gap-3 transition-[border-color,box-shadow]">
     <div class="flex items-start justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="relative w-10 h-10 rounded-xl text-[13px] font-semibold flex items-center justify-center shrink-0 ring-1 ring-black/[0.06]" :class="avatarTone">
-          {{ agent.display_name.slice(0, 2).toUpperCase() }}
+        <div class="relative w-10 h-10 shrink-0">
+          <AgentAvatar :agent-id="agent.id" :name="agent.display_name" :tone-class="avatarTone" class="w-10 h-10 rounded-xl text-[13px] font-semibold ring-1 ring-black/[0.06]" />
           <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white" :class="statusBadge.dot" />
         </div>
         <div class="min-w-0">

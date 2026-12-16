@@ -1,0 +1,69 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import AgentAvatar from '@/components/shared/AgentAvatar.vue'
+import { clearAgentAvatarCache } from '@/composables/useAgentAvatars'
+import { setAvatarMotion } from '@/composables/useAvatarMotion'
+
+const nativeProfile = vi.fn()
+const avatarThumbnail = vi.fn()
+const avatarVideo = vi.fn()
+
+vi.mock('@/api/voiceAvatarDiag', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/api/voiceAvatarDiag')>()
+  return {
+    ...actual,
+    nativeProfile: (...args: unknown[]) => nativeProfile(...args),
+    avatarThumbnail: (...args: unknown[]) => avatarThumbnail(...args),
+    avatarVideo: (...args: unknown[]) => avatarVideo(...args),
+  }
+})
+
+const avatar = {
+  revision: 'r_1', display_id: 'hatch', active_id: 'hatch', features: [], assets: [
+    { id: 'status.idle', name: 'idle', kind: '', selected: false, preview_path: 'assets/avatar/idle.png', video_path: 'assets/avatar/idle.mp4' },
+  ], updated_ms: null,
+}
+
+describe('AgentAvatar', () => {
+  beforeEach(() => {
+    nativeProfile.mockReset()
+    avatarThumbnail.mockReset()
+    avatarVideo.mockReset()
+    clearAgentAvatarCache()
+    setAvatarMotion(true)
+    URL.createObjectURL = vi.fn(() => 'blob:agent-avatar') as unknown as typeof URL.createObjectURL
+    URL.revokeObjectURL = vi.fn() as unknown as typeof URL.revokeObjectURL
+  })
+
+  it('plays the idle animation video when motion is on', async () => {
+    nativeProfile.mockResolvedValue({ avatar })
+    avatarThumbnail.mockResolvedValue(new Blob(['p'], { type: 'image/png' }))
+    avatarVideo.mockResolvedValue(new Blob(['v'], { type: 'video/mp4' }))
+    const wrapper = mount(AgentAvatar, { props: { agentId: 1, name: 'Muse' } })
+    await flushPromises()
+    expect(wrapper.find('[data-testid="agent-avatar-video"]').exists()).toBe(true)
+    expect(avatarVideo).toHaveBeenCalledWith(1, 'assets/avatar/idle.mp4')
+    wrapper.unmount()
+  })
+
+  it('uses the still preview when motion is off', async () => {
+    setAvatarMotion(false)
+    nativeProfile.mockResolvedValue({ avatar })
+    avatarThumbnail.mockResolvedValue(new Blob(['p'], { type: 'image/png' }))
+    const wrapper = mount(AgentAvatar, { props: { agentId: 1, name: 'Muse' } })
+    await flushPromises()
+    expect(wrapper.find('[data-testid="agent-avatar-video"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="agent-avatar-image"]').exists()).toBe(true)
+    expect(avatarVideo).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('keeps initials when the avatar has no assets', async () => {
+    setAvatarMotion(false)
+    nativeProfile.mockResolvedValue({ avatar: { ...avatar, assets: [] } })
+    const wrapper = mount(AgentAvatar, { props: { agentId: 1, name: 'Muse' } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('MU')
+    wrapper.unmount()
+  })
+})

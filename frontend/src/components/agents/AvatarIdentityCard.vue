@@ -130,6 +130,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { Square, Volume2 } from 'lucide-vue-next'
+import { avatarMotionEnabled } from '@/composables/useAvatarMotion'
 import {
   avatarThumbnail,
   avatarVideo,
@@ -187,6 +188,7 @@ function clearMainVideo(): void {
 async function loadMainVideo(): Promise<void> {
   const request = ++videoRequest
   clearMainVideo()
+  if (!avatarMotionEnabled.value) return
   const asset =
     props.avatar.assets.find((item) => item.id === 'status.idle' && item.video_path) ??
     props.avatar.assets.find((item) => item.video_path)
@@ -264,6 +266,10 @@ watch(
   loadMainVideo,
   { immediate: true },
 )
+watch(avatarMotionEnabled, (enabled) => {
+  if (enabled) void loadMainVideo()
+  else clearMainVideo()
+})
 onUnmounted(() => {
   stopIntro()
   clearPreviews()

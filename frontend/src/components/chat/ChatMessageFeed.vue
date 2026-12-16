@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import FeishuCard from '@/components/shared/FeishuCard.vue'
 import MessageBubble from '@/components/chat/MessageBubble.vue'
+import AgentAvatar from '@/components/shared/AgentAvatar.vue'
 import ChatScrollControls from '@/components/chat/ChatScrollControls.vue'
 import YoloNoticePill from '@/components/shared/YoloNoticePill.vue'
 import OnboardingGuideCard from '@/components/chat/OnboardingGuideCard.vue'
@@ -207,7 +208,6 @@ function onQuote(msg: MessageOut) {
 
 defineExpose({ scrollToBottom, jumpToMessage, firstVisibleId: () => firstVisible()?.id ?? null, isNearBottom })
 </script>
-
 <template>
   <div class="relative flex-1 min-h-0 flex flex-col min-w-0">
     <div ref="feedRef" data-testid="chat-feed" class="flex-1 min-w-0 w-full overflow-y-auto overflow-x-hidden overscroll-contain feishu-scroll px-3 sm:px-6 py-4 sm:py-5 chat-feed-bg" style="overflow-anchor: none" @scroll="syncScrollState">
@@ -247,8 +247,15 @@ defineExpose({ scrollToBottom, jumpToMessage, firstVisibleId: () => firstVisible
             class="flex items-start gap-2.5 rounded-xl transition-[background-color,box-shadow] min-w-0 max-w-full"
             :class="[msg.sender_type === 'human' ? 'flex-row-reverse' : '', isGrouped(idx) ? 'mt-1' : 'mt-4 first:mt-0', highlightedMsgId === msg.id ? 'ring-2 ring-[#2563EB]/30 bg-[#EFF6FF]/60 p-1.5 -m-1.5' : '']"
           >
+            <AgentAvatar
+              v-if="!isGrouped(idx) && msg.sender_type === 'agent' && msg.sender_id"
+              :agent-id="msg.sender_id"
+              :name="agentDisplayLabel(msg)"
+              tone-class="bg-[#ECEEF2] text-[#27272A] ring-1 ring-black/[0.06]"
+              class="w-7 h-7 rounded-full text-[11px] font-semibold mt-0.5"
+            />
             <div
-              v-if="!isGrouped(idx)"
+              v-else-if="!isGrouped(idx)"
               class="w-7 h-7 rounded-full text-[11px] font-semibold flex items-center justify-center shrink-0 mt-0.5"
               :class="msg.sender_type === 'human' ? 'bg-[#18181B] text-white' : 'bg-[#ECEEF2] text-[#27272A] ring-1 ring-black/[0.06]'"
             >

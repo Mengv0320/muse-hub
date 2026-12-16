@@ -1,6 +1,7 @@
 """Chat streaming, rich replies and progress translation for Meta Muse."""
 
 import json
+import mimetypes
 import os
 import queue
 import re
@@ -342,6 +343,28 @@ def _file_key(item: dict) -> str:
     return str(item.get("path") or item.get("file_id") or item.get("url") or item.get("name") or "")
 
 
+def _extract_presentation_images(event: dict) -> list[dict]:
+    """Extract candidate/gallery images from delta.presentation data.images."""
+    payload = event.get("payload") if isinstance(event.get("payload"), dict) else {}
+    data = payload.get("data") if isinstance(payload.get("data"), dict) else {}
+    images = data.get("images")
+    if not isinstance(images, list):
+        return []
+    extracted: list[dict] = []
+    for item in images:
+        if not isinstance(item, dict) or not item.get("path"):
+            continue
+        path = str(item["path"])
+        mime = str(item.get("mime") or mimetypes.guess_type(path)[0] or "image/webp")
+        extracted.append({
+            "path": path,
+            "kind": "image",
+            "mime": mime,
+            "label": str(item.get("label") or ""),
+        })
+    return extracted
+
+
 def _event_files(event: dict) -> list[dict]:
     """Extract attachment rows from one event payload, falling back to the bridge."""
     payload = event.get("payload") if isinstance(event.get("payload"), dict) else {}
@@ -350,9 +373,44 @@ def _event_files(event: dict) -> list[dict]:
         try:
             rich = _event_to_rich(event)
         except Exception:  # noqa: BLE001 - malformed non-reply events must be ignored
-            return []
+            return _extract_presentation_images(event)
         rows = (rich or {}).get("files")
-    return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
+    base = [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
+    extra = _extract_presentation_images(event)
+    if not extra:
+        return base
+    seen = {_file_key(item) for item in base if _file_key(item)}
+    for item in extra:
+        key = _file_key(item)
+        if key and key not in seen:
+            seen.add(key)
+            base.append(item)
+    return base
+
+
+def _collect_pending_files(event: dict, pending: list[dict], seen: set[str]) -> None:
+    """Buffer media/image_options attachments emitted before the final assistant text."""
+    for item in _event_files(event):
+        key = _file_key(item)
+        if key and key not in seen:
+            seen.add(key)
+            pending.append(item)
+
+
+def _merge_pending_files(rich: dict, pending: list[dict]) -> dict:
+    """Attach buffered pre-reply media files to the final reply without duplicates."""
+    if not pending:
+        return rich
+    existing = rich.get("files") if isinstance(rich.get("files"), list) else []
+    merged = list(existing)
+    seen = {_file_key(item) for item in merged if isinstance(item, dict) and _file_key(item)}
+    for item in pending:
+        key = _file_key(item)
+        if key and key not in seen:
+            seen.add(key)
+            merged.append(item)
+    rich["files"] = merged
+    return rich
 
 
 def _collect_followup_files(gateway, scope: dict, after_seq: int, grace_seconds: float = 2.0,
@@ -539,6 +597,18 @@ def _emit_heartbeat(started_at: float, last_event_at: float, last_notice_at: flo
     return last_notice_at
 
 
+def _poll_vm_progress(gateway, last_vm_sig: str, active_site: str, last_event_at: float,
+                      now: float, deadline: float, hard_deadline: float,
+                      on_progress: Callable[[str], None] | None, last_progress: list[float]) -> tuple[str, str, float, float]:
+    """Check browser activity once and emit a progress update if changed."""
+    snap = _browser_progress_snapshot(gateway)
+    if snap and snap[0] != last_vm_sig:
+        deadline = min(hard_deadline, max(deadline, time.time() + 90.0))
+        _emit_text(snap[1], on_progress, last_progress)
+        return snap[0], snap[2], now, deadline
+    return last_vm_sig, active_site, last_event_at, deadline
+
+
 def _await_rich(gateway, baseline: int, scope: dict, timeout: float,
                 on_progress: Callable[[str], None] | None = None,
                 cancel_event: threading.Event | None = None,
@@ -551,6 +621,7 @@ def _await_rich(gateway, baseline: int, scope: dict, timeout: float,
     saw_media_tool = False
     started_at = last_event_at = last_notice_at = last_vm_poll = time.monotonic()
     max_seq, last_vm_sig, active_site, last_draft = baseline, "", "", [""]
+    pending_files, pending_seen = [], set()
     delta_state = _new_delta_state(scope)
     while time.time() < deadline:
         if cancel_event is not None and cancel_event.is_set():
@@ -561,6 +632,8 @@ def _await_rich(gateway, baseline: int, scope: dict, timeout: float,
         events = sorted(history.get("chat_events", []), key=lambda event: event.get("seq", 0))
         for event in events:
             seq = int(event.get("seq") or 0)
+            if seq > baseline:
+                _collect_pending_files(event, pending_files, pending_seen)
             if seq > max_seq:
                 max_seq, last_event_at = seq, time.monotonic()
                 if not saw_media_tool and _event_mentions_media(event):
@@ -573,21 +646,18 @@ def _await_rich(gateway, baseline: int, scope: dict, timeout: float,
                 rich = _event_to_rich(event)
                 if rich is not None:
                     rich.setdefault("session_id", scope.get("session_id"))
+                    _merge_pending_files(rich, pending_files)
                     return _merge_followup_files(gateway, rich, scope, saw_media_tool, cancel_event)
         now = time.monotonic()
         if on_progress is not None and (now - last_vm_poll) >= 3.0:
             last_vm_poll = now
-            snap = _browser_progress_snapshot(gateway)
-            if snap and snap[0] != last_vm_sig:
-                last_vm_sig, active_site, last_event_at = snap[0], snap[2], now
-                deadline = min(hard_deadline, max(deadline, time.time() + 90.0))
-                _emit_text(snap[1], on_progress, last_progress)
+            last_vm_sig, active_site, last_event_at, deadline = _poll_vm_progress(
+                gateway, last_vm_sig, active_site, last_event_at, now, deadline, hard_deadline, on_progress, last_progress
+            )
         last_notice_at = _emit_heartbeat(started_at, last_event_at, last_notice_at, now,
                                          active_site, on_progress, last_progress)
-        if cancel_event is not None and cancel_event.wait(0.35):
+        if cancel_event.wait(0.35) if cancel_event is not None else time.sleep(0.35):
             raise MuseCancelledError("已手动停止生成")
-        if cancel_event is None:
-            time.sleep(0.35)
     raise MuseDirectError("等待 Meta Muse 回复超时")
 
 def _send_rich_once(agent, params: dict, scope: dict, timeout: float, use_pool: bool,

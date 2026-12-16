@@ -1,0 +1,106 @@
+"""Agent-owned channel memory snapshot and read-cursor operations."""
+
+import json
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.exceptions import ConflictError, NotFoundError
+from app.models import Agent, ContextItem, Message
+from app.services.agent_pull_service import _member_for_channel, _unread_count
+from app.services.context_service import context_item_to_dict
+
+
+def _active_summary(db: Session, channel_id: int) -> ContextItem | None:
+    statement = (
+        select(ContextItem)
+        .where(
+            ContextItem.channel_id == channel_id,
+            ContextItem.kind == "thread_summary",
+            ContextItem.superseded_by.is_(None),
+            ContextItem.thread_id.is_(None),
+        )
+        .order_by(ContextItem.id.desc())
+        .limit(1)
+    )
+    return db.scalar(statement)
+
+
+def _active_items(db: Session, channel_id: int) -> list[ContextItem]:
+    statement = (
+        select(ContextItem)
+        .where(
+            ContextItem.channel_id == channel_id,
+            ContextItem.kind != "thread_summary",
+            ContextItem.superseded_by.is_(None),
+        )
+        .order_by(ContextItem.id.desc())
+        .limit(50)
+    )
+    return list(db.scalars(statement).all())
+
+
+def channel_memory_snapshot(db: Session, agent: Agent, channel_id: int) -> dict:
+    """Return the agent-readable memory overview plus its current read cursor."""
+    member = _member_for_channel(db, agent, channel_id)
+    summary = _active_summary(db, channel_id)
+    return {
+        "channel_id": channel_id,
+        "summary": context_item_to_dict(summary) if summary else None,
+        "items": [context_item_to_dict(item) for item in _active_items(db, channel_id)],
+        "cursor": int(member.last_read_message_id or 0),
+        "unread_count": _unread_count(db, agent, member),
+    }
+
+
+def _validated_source_ids(db: Session, channel_id: int, source_ids: list[int]) -> list[int]:
+    ids = sorted(set(int(item) for item in source_ids))
+    if not ids:
+        return []
+    count = db.scalar(
+        select(func.count(Message.id)).where(
+            Message.channel_id == channel_id,
+            Message.id.in_(ids),
+            Message.msg_type != "secret_receipt",
+        )
+    )
+    if int(count or 0) != len(ids):
+        raise ConflictError("source_message_ids 不属于该频道")
+    return ids
+
+
+def create_agent_memory(db: Session, agent: Agent, channel_id: int, payload) -> dict:
+    """Persist one low-trust memory item written by a channel member agent."""
+    _member_for_channel(db, agent, channel_id)
+    content = payload.content.strip()
+    if not content:
+        raise ConflictError("记忆内容不能为空")
+    source_ids = _validated_source_ids(db, channel_id, payload.source_message_ids)
+    item = ContextItem(
+        channel_id=channel_id,
+        thread_id=payload.thread_id,
+        agent_id=agent.id,
+        kind=payload.kind,
+        content=content,
+        trust="low",
+        pinned=False,
+        source_message_ids_json=json.dumps(source_ids),
+    )
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+    return context_item_to_dict(item)
+
+
+def mark_channel_read(db: Session, agent: Agent, channel_id: int, message_id: int) -> dict:
+    """Advance the member's read cursor, never moving it backwards."""
+    member = _member_for_channel(db, agent, channel_id)
+    message = db.get(Message, message_id)
+    if message is None or message.channel_id != channel_id:
+        raise NotFoundError("消息不存在")
+    if message_id > int(member.last_read_message_id or 0):
+        member.last_read_message_id = message_id
+        db.commit()
+        db.refresh(member)
+    cursor = int(member.last_read_message_id or 0)
+    return {"last_read_message_id": cursor, "cursor": cursor}

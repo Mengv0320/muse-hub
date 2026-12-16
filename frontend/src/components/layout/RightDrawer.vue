@@ -1,0 +1,115 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, watch } from 'vue'
+import { X } from 'lucide-vue-next'
+import ChannelFilesPane from '@/components/channels/ChannelFilesPane.vue'
+import ChannelMemoryPane from '@/components/channels/ChannelMemoryPane.vue'
+import ChannelSchedulePane from '@/components/tasks/ChannelSchedulePane.vue'
+import NativeActivityGoalsPane from '@/components/tasks/NativeActivityGoalsPane.vue'
+import TaskBoardPanel from '@/components/tasks/TaskBoardPanel.vue'
+import type { RightDrawerTab } from '@/types/navigation'
+import type { AgentOut, ChannelOut, ContextBundleOut, MessageOut, MuseNativeTaskOut, TaskOut } from '@/types/muse'
+import { useMobileLayer, useOverlayLayer } from '@/components/layout/overlayLayer'
+
+const props = defineProps<{
+  open: boolean; activeTab: RightDrawerTab; channelId: number | null; tasks: TaskOut[]; museNativeTasks: MuseNativeTaskOut[];
+  museNativeLoading: boolean; agents: AgentOut[]; channels: ChannelOut[]; messages: MessageOut[]; contextBundle: ContextBundleOut | null; loading?: boolean
+}>()
+
+const emit = defineEmits<{
+  (e: 'close'): void; (e: 'changeTab', tab: RightDrawerTab): void
+  (e: 'pinContext', payload: { content: string; kind: 'decision' | 'fact' }): void
+  (e: 'deleteContext', itemId: number): void
+  (e: 'refreshContext'): void
+  (e: 'toast', payload: { text: string; tone: 'info' | 'success' | 'error' }): void
+  (e: 'createTask'): void
+  (e: 'taskChanged'): void
+  (e: 'cancelTask', taskId: number): void; (e: 'reassignTask', payload: { taskId: number; agentId: number }): void
+  (e: 'refreshMuseTasks'): void
+  (e: 'controlMuseTask', payload: { agentId: number; jobId: string; action: 'pause' | 'resume' | 'run' | 'delete' }): void
+  (e: 'clearExpiredMuseTasks', items: Array<{ agentId: number; jobId: string }>): void
+  (e: 'previewImage', url: string): void; (e: 'jumpMessage', msgId: number): void
+}>()
+
+const rootRef = ref<HTMLElement | null>(null)
+const panelRef = ref<HTMLElement | null>(null)
+const isMobile = useMobileLayer()
+
+useOverlayLayer({
+  isOpen: () => props.open,
+  enabled: isMobile,
+  root: () => rootRef.value,
+  dismiss: () => emit('close'),
+})
+
+watch(
+  () => props.open,
+  (open) => {
+    if (open && isMobile()) nextTick(() => panelRef.value?.focus({ preventScroll: true }))
+  },
+)
+
+const mediaCount = computed(() => props.messages.reduce((n, m) => n + (m.meta?.attachments?.length || 0), 0))
+const memoryCount = computed(() => (props.contextBundle?.tier1 || []).filter((i) => i.kind !== 'thread_summary').length)
+const activeTaskCount = computed(() => props.tasks.filter((t) => ['pending', 'running', 'waiting_human'].includes(t.status)).length)
+const scheduleCount = computed(() => {
+  const now = Date.now() / 1000
+  return props.museNativeTasks.filter((m) => m.enabled && (!m.next_run_at_utc || m.next_run_at_utc > now)).length
+})
+</script>
+
+<template>
+  <aside
+    v-if="open"
+    ref="rootRef"
+    role="dialog"
+    aria-modal="true"
+    aria-label="右侧任务与上下文"
+    tabindex="-1"
+    class="fixed inset-x-0 bottom-0 top-[8dvh] rounded-t-2xl sm:inset-y-0 sm:left-auto sm:top-0 sm:right-0 sm:rounded-none z-40 w-full sm:w-[88vw] sm:max-w-[360px] shadow-2xl lg:static lg:z-auto lg:w-[316px] lg:shadow-none shrink-0 border-t sm:border-t-0 sm:border-l border-[#E8E8EC] bg-[#F7F7F8] flex flex-col safe-bottom overflow-hidden animate-sheet sm:animate-drawer focus:outline-none"
+  >
+    <div class="sm:hidden flex justify-center pt-2 pb-0.5 shrink-0"><span class="w-9 h-1 rounded-full bg-[#D4D4D8]" /></div>
+    <div class="h-[52px] sm:h-[56px] px-3 sm:px-4 border-b border-[#ECECEF] flex items-center justify-between shrink-0 gap-2">
+      <div class="flex items-center gap-1 sm:gap-3 text-[12px] text-[#6E6E77] h-full overflow-x-auto no-scrollbar whitespace-nowrap">
+        <button class="h-full px-1.5 sm:px-0 shrink-0" :class="activeTab === 'tasks' ? 'tab-active' : 'hover:text-[#111113]'" @click="emit('changeTab', 'tasks')">任务 ({{ activeTaskCount }})</button>
+        <button class="h-full px-1.5 sm:px-0 shrink-0" :class="activeTab === 'native' ? 'tab-active' : 'hover:text-[#111113]'" @click="emit('changeTab', 'native')">动态</button>
+        <button class="h-full px-1.5 sm:px-0 shrink-0" :class="activeTab === 'schedules' ? 'tab-active' : 'hover:text-[#111113]'" @click="emit('changeTab', 'schedules')">定时<template v-if="scheduleCount > 0"> ({{ scheduleCount }})</template></button>
+        <button class="h-full px-1.5 sm:px-0 shrink-0" :class="activeTab === 'files' ? 'tab-active' : 'hover:text-[#111113]'" @click="emit('changeTab', 'files')">文件 ({{ mediaCount }})</button>
+        <button class="h-full px-1.5 sm:px-0 shrink-0" :class="activeTab === 'ctx' ? 'tab-active' : 'hover:text-[#111113]'" @click="emit('changeTab', 'ctx')">记忆 ({{ memoryCount }})</button>
+      </div>
+      <button type="button" title="关闭侧栏" class="w-9 h-9 sm:w-7 sm:h-7 -mr-1 sm:mr-0 rounded-lg pressable text-[#8A8A93] hover:text-[#111113] hover:bg-black/[0.05] shrink-0 flex items-center justify-center" @click="emit('close')" aria-label="关闭侧栏"><X class="w-4 h-4" /></button>
+    </div>
+
+    <TaskBoardPanel
+      v-if="activeTab === 'tasks'"
+      :tasks="tasks"
+      :agents="agents"
+      :channel-id="channelId"
+      :loading="loading"
+      @toast="emit('toast', $event)"
+      @create-task="emit('createTask')"
+      @cancel-task="emit('cancelTask', $event)"
+      @reassign-task="emit('reassignTask', $event)"
+      @task-changed="emit('taskChanged')"
+    />
+    <NativeActivityGoalsPane
+      v-else-if="activeTab === 'native'"
+      :agents="agents"
+      :channel-id="channelId"
+      @toast="emit('toast', $event)"
+    />
+    <ChannelSchedulePane
+      v-else-if="activeTab === 'schedules'"
+      :channel-id="channelId"
+      :muse-native-tasks="museNativeTasks"
+      :muse-native-loading="museNativeLoading"
+      :agents="agents"
+      :channels="channels"
+      @toast="emit('toast', $event)"
+      @refresh-muse-tasks="emit('refreshMuseTasks')"
+      @control-muse-task="emit('controlMuseTask', $event)"
+      @clear-expired-muse-tasks="emit('clearExpiredMuseTasks', $event)"
+    />
+    <ChannelFilesPane v-else-if="activeTab === 'files'" :messages="messages" :loading="loading" @preview-image="emit('previewImage', $event)" @jump-message="emit('jumpMessage', $event)" />
+    <ChannelMemoryPane v-else :channel-id="channelId" :context-bundle="contextBundle" :agents="agents" @pin-context="emit('pinContext', $event)" @delete-context="emit('deleteContext', $event)" @refresh-context="emit('refreshContext')" @toast="emit('toast', $event)" />
+  </aside>
+</template>

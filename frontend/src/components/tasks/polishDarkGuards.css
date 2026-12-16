@@ -1,0 +1,24 @@
+/* 20c 暗色兜底：shared style.css 未映射的浅色令牌，防止暗色模式泛白。 */
+[data-theme='dark'] .bg-\[\#FEF3F2\] {
+  background-color: rgba(245, 74, 69, 0.16);
+}
+
+[data-theme='dark'] .text-\[\#B42318\],
+[data-theme='dark'] .hover\:text-\[\#B42318\]:hover {
+  color: #FDA29B;
+}
+
+[data-theme='dark'] .border-\[\#FECDCA\],
+[data-theme='dark'] .hover\:border-\[\#FECDCA\]:hover {
+  border-color: rgba(245, 74, 69, 0.35);
+}
+
+[data-theme='dark'] .border-\[\#C7C7D1\],
+[data-theme='dark'] .hover\:border-\[\#C7C7D1\]:hover,
+[data-theme='dark'] .focus\:border-\[\#C7C7D1\]:focus {
+  border-color: #3A3C45;
+}
+
+[data-theme='dark'] .bg-\[\#A1A1AA\] {
+  background-color: #52525B;
+}

@@ -1,0 +1,304 @@
+"""Execution lifecycle for one direct Muse agent run."""
+
+import asyncio
+import json
+from contextlib import suppress
+from types import SimpleNamespace
+
+from sqlalchemy import select, update
+
+from app.core.db import SessionLocal
+from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
+from app.models import Agent, AgentRun, ChannelMember, Message, Task
+from app.models.base import utcnow
+from app.realtime.hub import manager
+from app.schemas.bridge import AgentMessageIn, TaskCompleteIn
+from app.services import bridge_service, context_service, discussion_service, error_text, hubctl_service, muse_direct_client, notification_service, task_service
+from app.services.muse_direct_runtime.attachments import _save_vm_attachments, _stage_trigger_attachments, sniff_reply_vm_files
+from app.services.muse_direct_runtime.helpers import _add_step, _ensure_channel_session, _ensure_member, _progress_callback, _reply_rich, _send_direct
+from app.services.muse_direct_runtime.prompting import _build_prompt, _channel_roster
+from app.services.muse_direct_runtime.state import _session_seen_seq, logger
+
+
+def _prepare_run(db, run: AgentRun, agent: Agent) -> tuple[object, str, Message | None, dict, str] | None:
+    """CAS-claim a queued run and mark it running; return None if already claimed."""
+    claim = db.execute(update(AgentRun).where(AgentRun.id == run.id, AgentRun.status == "queued").values(
+        status="running", started_at=utcnow()
+    ))
+    if claim.rowcount == 0:
+        db.rollback()
+        return None
+    trigger = db.get(Message, run.trigger_message_id)
+    if run.task_id is None:
+        task = SimpleNamespace(id=None, title="回复频道消息", instruction=trigger.content if trigger else "")
+        lease_token = ""
+    else:
+        try:
+            task, lease_token = task_service.claim_task(db, run.task_id, agent.id)
+        except (ConflictError, ForbiddenError):
+            db.rollback()
+            task_service.cancel_run_after_claim_loss(db, run.id, agent.id)
+            return None
+    _ensure_member(db, run.channel_id, agent.id)
+    agent.status = "working"
+    agent.current_task_id = task.id
+    agent.current_step = "正在思考回复"
+    agent.progress = 15
+    context = context_service.get_context(db, run.channel_id, trigger.thread_id if trigger else None)
+    roster = _channel_roster(db, run.channel_id)
+    _add_step(db, run.id, "context", {
+        "channel_id": run.channel_id, "transport": "muse_direct",
+        "tier1": len(context["tier1"]), "tier2": len(context["tier2"]), "tier3": len(context["tier3"]),
+    })
+    db.commit()
+    return task, lease_token, trigger, context, roster
+
+async def _broadcast_status(db, agent: Agent, task, run: AgentRun) -> None:
+    """Broadcast task, agent and run changes after a direct transition."""
+    if task.id is not None:
+        current = db.get(Task, task.id)
+        if current is not None:
+            await manager.broadcast(run.channel_id, "task.updated", task_service.task_to_dict(current))
+    await manager.broadcast(run.channel_id, "agent.status", {
+        "agent_id": agent.id, "handle": agent.handle, "status": agent.status,
+        "current_task_id": agent.current_task_id, "current_step": agent.current_step,
+        "progress": agent.progress,
+    })
+    await manager.broadcast(run.channel_id, "agent.run", task_service.run_to_dict(run))
+
+def _sync_local_pull_cache(agent_id: int, channel_id: int) -> None:
+    """Best-effort VM cache sync when the hub is only reachable from localhost."""
+    try:
+        if hubctl_service.is_public_hub_url():
+            return
+        with SessionLocal() as db:
+            agent = db.get(Agent, agent_id)
+            if agent is not None:
+                hubctl_service.sync_local_pull_cache(db, agent, channel_id)
+    except Exception:  # noqa: BLE001 - cache sync must never block a reply
+        logger.warning("hubctl cache sync failed for agent %s", agent_id, exc_info=True)
+
+
+async def _rich_reply_meta(agent: Agent, rich: dict) -> dict:
+    """Persist Meta files locally and include media the model only named in text."""
+    files = list(rich.get("files") or [])
+    missing = await asyncio.to_thread(
+        sniff_reply_vm_files, agent, str(rich.get("text") or ""), files
+    )
+    attachments = await asyncio.to_thread(_save_vm_attachments, agent, [*files, *missing])
+    meta: dict = {"choices": rich.get("choices") or []}
+    native_message_id = str(rich.get("native_message_id") or "").strip()
+    if native_message_id:
+        meta["native_message_id"] = native_message_id
+    if rich.get("session_id"):
+        meta["muse_session_id"] = str(rich["session_id"])
+    if attachments:
+        meta["attachments"] = attachments
+    if rich.get("card"):
+        meta["card"] = rich["card"]
+    return meta
+
+def _renew_task_lease_once(task_id: int, lease_token: str) -> None:
+    """Renew a claimed task lease from a fresh session while Muse is still working."""
+    with SessionLocal() as db:
+        task_service.renew_lease(db, task_id, lease_token)
+
+
+async def _lease_heartbeat(task_id: int, lease_token: str) -> None:
+    """Keep a long-running direct task alive until the Meta call returns."""
+    while True:
+        await asyncio.sleep(30)
+        try:
+            await asyncio.to_thread(_renew_task_lease_once, task_id, lease_token)
+        except (ConflictError, ForbiddenError, NotFoundError):
+            return
+        except Exception:  # noqa: BLE001 - one DB hiccup must not kill the run
+            logger.warning("task lease heartbeat failed for task %s", task_id, exc_info=True)
+
+
+def _mark_reply_seq(db, agent: Agent, channel_id: int, seq: int) -> None:
+    """Advance both agent and channel side-chat cursors so follow-up sync never duplicates."""
+    if seq <= 0:
+        return
+    if seq > agent.last_seen_seq:
+        agent.last_seen_seq = seq
+    member = db.scalar(select(ChannelMember).where(
+        ChannelMember.channel_id == channel_id, ChannelMember.agent_id == agent.id
+    ))
+    sid = (member.meta_session_id or "").strip() if member is not None else ""
+    if sid:
+        key = (agent.id, sid)
+        _session_seen_seq[key] = max(_session_seen_seq.get(key, 0), seq)
+
+
+def _advance_read_cursor(db, agent_id: int, channel_id: int, message_id: int) -> None:
+    """Advance this member's channel read cursor so unread pulls never replay already-handled chats."""
+    member = db.scalar(select(ChannelMember).where(
+        ChannelMember.channel_id == channel_id, ChannelMember.agent_id == agent_id
+    ))
+    if member is not None and message_id > int(member.last_read_message_id or 0):
+        member.last_read_message_id = message_id
+
+async def _finish_success(db, run: AgentRun, agent: Agent, task, lease_token: str, reply) -> None:
+    """Publish the real Meta reply with rich metadata and close the task/run."""
+    db.refresh(run)
+    if run.status == "cancelled":
+        return
+    rich = _reply_rich(reply)
+    text = str(rich.get("text") or "").strip() or "（已收到 Muse 回复）"
+    meta = await _rich_reply_meta(agent, rich)
+    _mark_reply_seq(db, agent, run.channel_id, int(rich.get("seq") or 0))
+    if task.id is not None:
+        db.execute(update(Task).where(Task.id == task.id).values(
+            progress=80, current_step="正在发布回复", updated_at=utcnow()
+        ))
+    agent.progress = 80
+    agent.current_step = "正在发布回复"
+    _add_step(db, run.id, "progress", {"progress": 80, "current_step": "正在发布回复"})
+    db.commit()
+    message, result = bridge_service.post_message(
+        db, agent, run.channel_id, AgentMessageIn(content=text, task_id=task.id),
+        meta=meta, run_id=run.id,
+    )
+    _advance_read_cursor(db, agent.id, run.channel_id, message.id)
+    await bridge_service.broadcast_message_result(db, message, result)
+    if task.id is not None:
+        bridge_service.complete_task(
+            db, task.id, agent,
+            TaskCompleteIn(lease_token=lease_token, status="done", result_summary=text[:2000]),
+        )
+    else:
+        agent.status = "idle"
+        agent.current_task_id = None
+        agent.current_step = "回复完成"
+        agent.progress = 100
+    db.execute(update(AgentRun).where(AgentRun.id == run.id, AgentRun.status == "running").values(
+        status="done", finished_at=utcnow()
+    ))
+    _add_step(db, run.id, "message", {
+        "message_id": message.id, "transport": "muse_direct",
+        "choices": len(meta.get("choices") or []), "attachments": len(meta.get("attachments") or []),
+    })
+    db.commit()
+    db.refresh(run)
+    await _broadcast_status(db, agent, task, run)
+    await manager.broadcast(run.channel_id, "muse.tasks.updated", {"agent_id": agent.id, "handle": agent.handle})
+
+def _failure_notice(db, run: AgentRun, agent: Agent, detail: str = "") -> Message | None:
+    """Write the retryable system notice required after a final failure."""
+    trigger = db.get(Message, run.trigger_message_id)
+    if trigger is None:
+        return None
+    reason = ""
+    clean = error_text.safe_user_error(detail)
+    if clean and clean != "muse_auth_expired":
+        reason = f"：{clean}"
+    elif clean == "muse_auth_expired":
+        reason = "：Muse Cookie 已失效，请重新云端登录"
+    notice = Message(
+        channel_id=run.channel_id, sender_type="system", sender_name="system", msg_type="system",
+        content=f"⚠️ @{agent.handle} 本次回复失败{reason}（可点击重试）。", mentions_json="[]", hop_count=0,
+        meta_json=json.dumps({
+            "retry_message_id": trigger.id, "failed_agent_id": agent.id,
+        }, ensure_ascii=False),
+    )
+    db.add(notice)
+    db.flush()
+    return notice
+
+async def _fail_run(db, run_id: int, agent_id: int, detail: str, auth_failed: bool = False) -> None:
+    """CAS-mark an active run failed without overwriting manually cancelled runs."""
+    run = db.get(AgentRun, run_id)
+    agent = db.get(Agent, agent_id)
+    if run is None or agent is None:
+        return
+    safe_detail = error_text.safe_user_error(detail, limit=240)
+    res = db.execute(
+        update(AgentRun)
+        .where(AgentRun.id == run.id, AgentRun.status.in_(("queued", "running")))
+        .values(status="failed", finished_at=utcnow(), error_detail=safe_detail)
+    )
+    if res.rowcount == 0:
+        db.rollback()
+        return
+    was_auth_expired = agent.status == "auth_expired"
+    if run.task_id is not None:
+        task = db.get(Task, run.task_id)
+        if task is not None and task.status == "running":
+            task_service.cas_task_transition(
+                db, task.id, "running", "failed", error_detail=safe_detail,
+                lease_token=None, lease_expires_at=None,
+            )
+    notice = _failure_notice(db, run, agent, safe_detail)
+    agent.status = "auth_expired" if auth_failed else "idle"
+    agent.current_task_id = None
+    agent.current_step = "Muse Cookie 已失效" if auth_failed else "执行失败"
+    db.commit()
+    db.refresh(run)
+    await manager.broadcast(run.channel_id, "agent.run", task_service.run_to_dict(run))
+    if notice is not None:
+        await manager.broadcast(run.channel_id, "message.created", context_service.message_to_dict(notice))
+    if auth_failed and not was_auth_expired:
+        notification_service.notify_webhook("auth_expired", f"@{agent.handle} 登录已失效", safe_detail)
+    await bridge_service.broadcast_agent_status(db, agent)
+
+async def process_run(run_id: int, agent_id: int) -> None:
+    """Process one direct run end to end without blocking the event loop."""
+    with SessionLocal() as db:
+        run = db.get(AgentRun, run_id)
+        agent = db.get(Agent, agent_id)
+        if run is None or agent is None or run.status != "queued":
+            return
+        try:
+            prepared = _prepare_run(db, run, agent)
+            if prepared is None:
+                return
+            task, lease_token, trigger, context, roster = prepared
+            await _broadcast_status(db, agent, task, run)
+            await asyncio.to_thread(_sync_local_pull_cache, agent.id, run.channel_id)
+            discussion = discussion_service.build_turn_block(db, run, trigger)
+            prompt = _build_prompt(agent, task, trigger, context, roster, discussion=discussion)
+            attachments = await asyncio.to_thread(_stage_trigger_attachments, agent, trigger)
+            if attachments:
+                prompt = f"{prompt}\n\n【主人附件】\n{attachments}"
+            snapshot = SimpleNamespace(
+                id=agent.id, handle=agent.handle, muse_cookie_enc=agent.muse_cookie_enc,
+                muse_proxy_url=agent.muse_proxy_url, muse_session_id=agent.muse_session_id,
+            )
+            session_id = await asyncio.to_thread(_ensure_channel_session, run.id, agent.id)
+            on_progress = _progress_callback(asyncio.get_running_loop(), run.channel_id, agent, run.id)
+            lease_heartbeat = (
+                asyncio.create_task(_lease_heartbeat(task.id, lease_token))
+                if task.id is not None and lease_token else None
+            )
+            try:
+                reply = await _send_direct(snapshot, prompt, session_id, on_progress=on_progress)
+            finally:
+                if lease_heartbeat is not None:
+                    lease_heartbeat.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await lease_heartbeat
+            await _finish_success(db, run, agent, task, lease_token, reply)
+        except muse_direct_client.MuseCancelledError:
+            db.rollback()
+            logger.info("muse_direct run %s cancelled cleanly for @%s", run_id, agent.handle)
+        except muse_direct_client.MuseAuthError as error:
+            db.rollback()
+            logger.warning("muse_direct auth expired for @%s: %s", agent.handle, error)
+            await _fail_run(db, run_id, agent_id, "muse_auth_expired", auth_failed=True)
+        except Exception as error:  # noqa: BLE001
+            db.rollback()
+            logger.exception("muse_direct run %s failed: %s", run_id, error)
+            await _fail_run(db, run_id, agent_id, error_text._safe_error_summary(error))
+
+
+__all__ = [
+    "_prepare_run",
+    "_broadcast_status",
+    "_rich_reply_meta",
+    "_mark_reply_seq",
+    "_finish_success",
+    "_failure_notice",
+    "_fail_run",
+    "process_run",
+]

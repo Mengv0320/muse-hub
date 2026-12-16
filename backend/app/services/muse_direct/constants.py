@@ -1,0 +1,53 @@
+"""Constants for direct Meta Muse transport."""
+
+import re
+
+
+PROXY_KEYS = ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy")
+
+NO_PROXY_KEYS = ("NO_PROXY", "no_proxy")
+
+GW_TTL_SECONDS = 240.0
+
+MUSE_WEB_ORIGIN = "https://muse.ai"
+
+MUSE_SUBSCRIPTION_ACTION_ID = "40b8543b16fd341fb0eabb78dda06647b09e0e8472"
+
+MUSE_SUBSCRIPTION_PATH = "/"
+
+MUSE_SUBSCRIPTION_BODY = '[{"includeAgreement":true}]'
+
+WORKSPACE_PERSONA_FILES = ("IDENTITY.md", "SOUL.md", "AGENTS.md", "USER.md", "MEMORY.md")
+
+MAX_WORKSPACE_FILE_CHARS = 50_000
+
+VM_SUBDIR_ROOTS = ("your_files", "workspace", "output", "uploads", "downloads")
+
+PROGRESS_THROTTLE_SECONDS = 1.5
+
+SILENT_PROGRESS_SECONDS = 12.0
+
+SILENT_STALL_SECONDS = 35.0
+
+SILENT_NOTICE_INTERVAL_SECONDS = 10.0
+
+_HATCH_MARKER_RE = re.compile(r"\[\[hatch_[a-zA-Z0-9_.:-]+\]\]")
+
+
+__all__ = [
+    "PROXY_KEYS",
+    "NO_PROXY_KEYS",
+    "GW_TTL_SECONDS",
+    "MUSE_WEB_ORIGIN",
+    "MUSE_SUBSCRIPTION_ACTION_ID",
+    "MUSE_SUBSCRIPTION_PATH",
+    "MUSE_SUBSCRIPTION_BODY",
+    "WORKSPACE_PERSONA_FILES",
+    "MAX_WORKSPACE_FILE_CHARS",
+    "VM_SUBDIR_ROOTS",
+    "PROGRESS_THROTTLE_SECONDS",
+    "SILENT_PROGRESS_SECONDS",
+    "SILENT_STALL_SECONDS",
+    "SILENT_NOTICE_INTERVAL_SECONDS",
+    "_HATCH_MARKER_RE",
+]

@@ -1,0 +1,862 @@
+{
+  "calls": [
+    {
+      "label": "sessions.list",
+      "m": "sessions.list",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 1,
+        "keys": [
+          "sessions"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 5,
+          "item": {
+            "kind": "dict",
+            "size": 15,
+            "keys": [
+              "archived",
+              "can_send_actions",
+              "can_send_messages",
+              "channel",
+              "created_at_ms",
+              "is_primary",
+              "is_thread",
+              "pinned",
+              "read_only_reason",
+              "session_id",
+              "snippet",
+              "status",
+              "title",
+              "unread_count",
+              "updated_at_ms"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "sessions.get",
+      "m": "sessions.get",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 15,
+        "keys": [
+          "archived",
+          "can_send_actions",
+          "can_send_messages",
+          "channel",
+          "created_at_ms",
+          "is_primary",
+          "is_thread",
+          "pinned",
+          "read_only_reason",
+          "session_id",
+          "snippet",
+          "status",
+          "title",
+          "unread_count",
+          "updated_at_ms"
+        ],
+        "first": {
+          "kind": "bool"
+        }
+      }
+    },
+    {
+      "label": "history_window.bad",
+      "m": "chat.history_window",
+      "s": "err",
+      "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"anchor_seq must be greater than 0\"}}'"
+    },
+    {
+      "label": "chat.history",
+      "m": "chat.history",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 4,
+        "keys": [
+          "channel",
+          "chat_events",
+          "has_more",
+          "transcript_revision"
+        ],
+        "first": {
+          "kind": "str",
+          "len": 3
+        }
+      }
+    },
+    {
+      "label": "history_window.ok",
+      "m": "chat.history_window",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 6,
+        "keys": [
+          "anchor_seq",
+          "chat_events",
+          "has_newer",
+          "has_older",
+          "newest_seq",
+          "oldest_seq"
+        ],
+        "first": {
+          "kind": "int"
+        }
+      }
+    },
+    {
+      "label": "chat.search",
+      "m": "chat.search",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 2,
+        "keys": [
+          "has_more",
+          "hits"
+        ],
+        "first": {
+          "kind": "bool"
+        }
+      }
+    },
+    {
+      "label": "chat.message_get.noid",
+      "m": "chat.message_get",
+      "s": "err",
+      "e": "gateway status=404 payload='{\"ok\":false,\"error\":{\"code\":\"not_found\",\"message\":\"message not found\"}}'"
+    },
+    {
+      "label": "link_preview",
+      "m": "link_preview",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 3,
+        "keys": [
+          "description",
+          "image",
+          "title"
+        ],
+        "first": {
+          "kind": "str",
+          "len": 14
+        }
+      }
+    },
+    {
+      "label": "node.list",
+      "m": "node.list",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 1,
+        "keys": [
+          "nodes"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 1,
+          "item": {
+            "kind": "dict",
+            "size": 18,
+            "keys": [
+              "capabilities",
+              "commands_v2",
+              "connection_state",
+              "delivery_app",
+              "device_family",
+              "display_name",
+              "enabled_permissions",
+              "is_community",
+              "is_wakeup_supported",
+              "last_seen_at",
+              "metadata",
+              "model_id",
+              "node_id",
+              "online",
+              "paired_at",
+              "pairing_status",
+              "platform",
+              "version"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "fs.library.media",
+      "m": "fs.library",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 3,
+        "keys": [
+          "entries",
+          "has_more",
+          "total"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 13,
+          "item": {
+            "kind": "dict",
+            "size": 5,
+            "keys": [
+              "media",
+              "modified_ms",
+              "name",
+              "path",
+              "size"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "fs.library.artifacts",
+      "m": "fs.library",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 3,
+        "keys": [
+          "entries",
+          "has_more",
+          "total"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 9,
+          "item": {
+            "kind": "dict",
+            "size": 4,
+            "keys": [
+              "modified_ms",
+              "name",
+              "path",
+              "size"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "fs.library.recents",
+      "m": "fs.library",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 3,
+        "keys": [
+          "entries",
+          "has_more",
+          "total"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 20,
+          "item": {
+            "kind": "dict",
+            "size": 4,
+            "keys": [
+              "modified_ms",
+              "name",
+              "path",
+              "size"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "fs.search",
+      "m": "fs.search",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 3,
+        "keys": [
+          "entries",
+          "has_more",
+          "total"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 3,
+          "item": {
+            "kind": "dict",
+            "size": 4,
+            "keys": [
+              "modified_ms",
+              "name",
+              "path",
+              "size"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "fs.search.badpath",
+      "m": "fs.search",
+      "s": "err",
+      "e": "gateway status=400 payload='{\"ok\":false,\"error\":{\"code\":\"invalid_params\",\"message\":\"absolute paths are not allowed\"}}'"
+    },
+    {
+      "label": "memory.search",
+      "m": "memory.search",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 2,
+        "keys": [
+          "hits",
+          "ok"
+        ],
+        "first": {
+          "kind": "bool"
+        }
+      }
+    },
+    {
+      "label": "connectors.list",
+      "m": "connectors.list",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 1,
+        "keys": [
+          "connectors"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 279,
+          "item": {
+            "kind": "dict",
+            "size": 12,
+            "keys": [
+              "consent",
+              "description",
+              "icon",
+              "icon_url",
+              "id",
+              "is_custom",
+              "management_kind",
+              "name",
+              "needs_reauth",
+              "non_confidential",
+              "state",
+              "supports_multiple_accounts"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "connectors.permissions",
+      "m": "connectors.permissions",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 1,
+        "keys": [
+          "sections"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 2,
+          "item": {
+            "kind": "dict",
+            "size": 1,
+            "keys": [
+              "groups"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "connectors.webhooks",
+      "m": "connectors.webhooks",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 3,
+        "keys": [
+          "connector_id",
+          "sources",
+          "webhook_contract_version"
+        ],
+        "first": {
+          "kind": "str",
+          "len": 5
+        }
+      }
+    },
+    {
+      "label": "connectors.accounts",
+      "m": "connectors.accounts",
+      "s": "err",
+      "e": "gateway status=404 payload='{\"ok\":false,\"error\":{\"code\":\"not_found\",\"message\":\"connector does not support multiple accounts: adobe\"}}'"
+    },
+    {
+      "label": "connectors.accounts.multi",
+      "m": "connectors.accounts",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 1,
+        "keys": [
+          "accounts"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 0,
+          "item": null
+        }
+      }
+    },
+    {
+      "label": "credentials.catalog",
+      "m": "credentials.catalog",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 2,
+        "keys": [
+          "items",
+          "next_cursor"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 6,
+          "item": {
+            "kind": "dict",
+            "size": 11,
+            "keys": [
+              "auth_method",
+              "auth_provider",
+              "available",
+              "created_at",
+              "credential_type",
+              "default_label",
+              "id",
+              "label",
+              "origins",
+              "protected_field_names",
+              "updated_at"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "feed.status",
+      "m": "feed.status",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 6,
+        "keys": [
+          "freshest_generated_at_ms",
+          "next_edition_kind",
+          "next_scheduled_at_ms",
+          "prompt_enabled",
+          "prompt_id",
+          "refresh_in_progress"
+        ],
+        "first": {
+          "kind": "str",
+          "len": 36
+        }
+      }
+    },
+    {
+      "label": "feed.list",
+      "m": "feed.list",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 3,
+        "keys": [
+          "days",
+          "pagination",
+          "prompt_id"
+        ],
+        "first": {
+          "kind": "str",
+          "len": 36
+        }
+      }
+    },
+    {
+      "label": "feed.unit",
+      "m": "feed.unit",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 1,
+        "keys": [
+          "unit"
+        ],
+        "first": {
+          "kind": "dict",
+          "size": 24,
+          "keys": [
+            "action",
+            "attachment",
+            "body_md",
+            "category",
+            "connector_attribution",
+            "created_at_ms",
+            "discuss_count",
+            "edition_generated_at_ms",
+            "edition_kind",
+            "edition_local_date",
+            "emoji",
+            "icon_url",
+            "idea_action",
+            "kicker",
+            "origin",
+            "position",
+            "prompt_id",
+            "run_id",
+            "share_count",
+            "stats",
+            "title",
+            "unit_id",
+            "updated_at_ms",
+            "why_did_i_see_this"
+          ]
+        }
+      }
+    },
+    {
+      "label": "feed.search",
+      "m": "feed.search",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 1,
+        "keys": [
+          "units"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 20,
+          "item": {
+            "kind": "dict",
+            "size": 20,
+            "keys": [
+              "attachment",
+              "body_md",
+              "category",
+              "created_at_ms",
+              "discuss_count",
+              "edition_generated_at_ms",
+              "edition_kind",
+              "edition_local_date",
+              "emoji",
+              "icon_url",
+              "kicker",
+              "origin",
+              "position",
+              "prompt_id",
+              "run_id",
+              "share_count",
+              "title",
+              "unit_id",
+              "updated_at_ms",
+              "why_did_i_see_this"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "feed.prompt.get",
+      "m": "feed.prompt.get",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 1,
+        "keys": [
+          "prompt"
+        ],
+        "first": {
+          "kind": "dict",
+          "size": 7,
+          "keys": [
+            "created_at_ms",
+            "enabled",
+            "free_text",
+            "full_prompt",
+            "prompt_id",
+            "slot_values",
+            "updated_at_ms"
+          ]
+        }
+      }
+    },
+    {
+      "label": "podcasts.feeds.list",
+      "m": "podcasts.feeds.list",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 1,
+        "keys": [
+          "feeds"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 0,
+          "item": null
+        }
+      }
+    },
+    {
+      "label": "podcasts.episodes.list",
+      "m": "podcasts.episodes.list",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 1,
+        "keys": [
+          "episodes"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 0,
+          "item": null
+        }
+      }
+    },
+    {
+      "label": "podcasts.feed.get",
+      "m": "podcasts.feed.get",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 1,
+        "keys": [
+          "feed"
+        ],
+        "first": {
+          "kind": "NoneType"
+        }
+      }
+    },
+    {
+      "label": "spaces.list",
+      "m": "spaces.list",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 1,
+        "keys": [
+          "spaces"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 0,
+          "item": null
+        }
+      }
+    },
+    {
+      "label": "voice.catalog",
+      "m": "voice.catalog",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 5,
+        "keys": [
+          "current",
+          "limit",
+          "offset",
+          "total",
+          "voices"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 5,
+          "item": {
+            "kind": "dict",
+            "size": 8,
+            "keys": [
+              "accent",
+              "description",
+              "gender",
+              "id",
+              "is_selected",
+              "name",
+              "source",
+              "tone"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "voice.catalog_filters",
+      "m": "voice.catalog_filters",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 1,
+        "keys": [
+          "filter_options"
+        ],
+        "first": {
+          "kind": "dict",
+          "size": 3,
+          "keys": [
+            "accent",
+            "gender",
+            "tone"
+          ]
+        }
+      }
+    },
+    {
+      "label": "voice.available_voices",
+      "m": "voice.available_voices",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 4,
+        "keys": [
+          "current",
+          "sample_line",
+          "suggested",
+          "voices"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 1098,
+          "item": {
+            "kind": "dict",
+            "size": 6,
+            "keys": [
+              "accent",
+              "description",
+              "gender",
+              "id",
+              "name",
+              "tone"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "voice.custom_voices.list",
+      "m": "voice.custom_voices.list",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 1,
+        "keys": [
+          "voices"
+        ],
+        "first": {
+          "kind": "list",
+          "len": 0,
+          "item": null
+        }
+      }
+    },
+    {
+      "label": "voice.active_voice",
+      "m": "voice.active_voice",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 4,
+        "keys": [
+          "sample_line",
+          "source",
+          "voice_id",
+          "voice_name"
+        ],
+        "first": {
+          "kind": "str",
+          "len": 17
+        }
+      }
+    },
+    {
+      "label": "voice.announcement",
+      "m": "voice.announcement",
+      "s": "ok",
+      "d": {
+        "kind": "dict",
+        "size": 2,
+        "keys": [
+          "due",
+          "reason"
+        ],
+        "first": {
+          "kind": "bool"
+        }
+      }
+    }
+  ],
+  "ids": {
+    "session_id": true,
+    "chat_seq": 10302,
+    "history_window_keys": [
+      "anchor_seq",
+      "chat_events",
+      "has_newer",
+      "has_older",
+      "newest_seq",
+      "oldest_seq"
+    ],
+    "node_fields": [
+      "capabilities",
+      "commands_v2",
+      "connection_state",
+      "delivery_app",
+      "device_family",
+      "display_name",
+      "enabled_permissions",
+      "is_community",
+      "is_wakeup_supported",
+      "last_seen_at",
+      "metadata",
+      "model_id",
+      "node_id",
+      "online",
+      "paired_at",
+      "pairing_status",
+      "platform",
+      "version"
+    ],
+    "memory_hits": 0,
+    "connector_count": 279,
+    "multi_flag": false,
+    "multi_account_connector": true,
+    "feed_unit": true,
+    "space_slug": false,
+    "voice_catalog_item_keys": [
+      "accent",
+      "description",
+      "gender",
+      "id",
+      "is_selected",
+      "name",
+      "source",
+      "tone"
+    ]
+  }
+}

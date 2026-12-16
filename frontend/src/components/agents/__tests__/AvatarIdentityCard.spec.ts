@@ -50,6 +50,7 @@ describe('AvatarIdentityCard main avatar', () => {
   })
 
   it('uses the status.idle animation video in the header avatar', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
     avatarThumbnail.mockResolvedValue(new Blob(['x'], { type: 'image/png' }))
     avatarVideo.mockResolvedValue(new Blob(['v'], { type: 'video/mp4' }))
     const videoAvatar = {
@@ -63,5 +64,6 @@ describe('AvatarIdentityCard main avatar', () => {
     expect(wrapper.get('[data-testid="avatar-main-video"]').attributes('src')).toBe('blob:avatar-preview')
     expect(avatarVideo).toHaveBeenCalledWith(1, 'assets/avatar/reference/idle.mp4')
     expect(wrapper.find('[data-testid="avatar-main-preview"]').exists()).toBe(false)
+    expect(play).toHaveBeenCalled()
   })
 })

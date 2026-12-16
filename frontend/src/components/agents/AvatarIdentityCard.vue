@@ -7,6 +7,7 @@
       <div class="flex items-center gap-3">
         <video
           v-if="mainVideoUrl"
+          ref="videoEl"
           :src="mainVideoUrl"
           :poster="mainPreviewUrl || undefined"
           data-testid="avatar-main-video"
@@ -127,7 +128,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { Square, Volume2 } from 'lucide-vue-next'
 import {
   avatarThumbnail,
@@ -152,6 +153,7 @@ const speaking = ref(false)
 const initial = computed(() => (props.identity.name || 'M').slice(0, 1).toUpperCase())
 const previews = ref<Map<string, string>>(new Map())
 const mainVideoUrl = ref('')
+const videoEl = ref<HTMLVideoElement | null>(null)
 let videoRequest = 0
 const mainPreviewUrl = computed(() => {
   const preferred = props.avatar.assets.find(
@@ -193,6 +195,9 @@ async function loadMainVideo(): Promise<void> {
     const blob = await avatarVideo(props.agentId, asset.video_path)
     if (request !== videoRequest) return
     mainVideoUrl.value = URL.createObjectURL(blob)
+    await nextTick()
+    const playback = videoEl.value?.play()
+    if (playback) void playback.catch(() => {})
   } catch {
     // Keep the still preview when the animation cannot be loaded.
   }

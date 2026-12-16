@@ -249,8 +249,7 @@ defineExpose({ scrollToBottom, jumpToMessage, firstVisibleId: () => firstVisible
           >
             <AgentAvatar
               v-if="!isGrouped(idx) && msg.sender_type === 'agent' && msg.sender_id"
-              :agent-id="msg.sender_id"
-              :name="agentDisplayLabel(msg)"
+              :agent-id="msg.sender_id" :name="agentDisplayLabel(msg)"
               tone-class="bg-[#ECEEF2] text-[#27272A] ring-1 ring-black/[0.06]"
               class="w-7 h-7 rounded-full text-[11px] font-semibold mt-0.5"
             />

@@ -3,6 +3,7 @@
 import { ref } from 'vue'
 import zhCN, { type MessageKey } from './locales/zh-CN'
 import enUS from './locales/en-US'
+import { localizeBackendTextFor } from './backendText'
 
 export type Locale = 'zh-CN' | 'en-US'
 export type LocalePreference = 'auto' | Locale
@@ -27,7 +28,11 @@ function readPreference(): LocalePreference {
 }
 
 function applyDocumentLang(value: Locale): void {
-  if (typeof document !== 'undefined') document.documentElement.lang = value
+  if (typeof document === 'undefined') return
+  document.documentElement.lang = value
+  document.title = value === 'en-US'
+    ? 'Muse Hub \u2014 Multi-Agent Workspace'
+    : 'Muse Hub \u00b7 \u591a\u667a\u80fd\u4f53\u534f\u540c\u5de5\u4f5c\u53f0'
 }
 
 export const localePref = ref<LocalePreference>(readPreference())
@@ -56,6 +61,10 @@ export function t(key: MessageKey | (string & {}), params?: Record<string, strin
   return template.replace(/\{(\w+)\}/g, (match: string, name: string) =>
     name in params ? String(params[name]) : match,
   )
+}
+
+export function localizeBackendText(text: string): string {
+  return localizeBackendTextFor(text, locale.value)
 }
 
 export function useI18n(): {

@@ -92,17 +92,6 @@ def _elapsed(started_at: datetime | None) -> int:
     return int(max(0.0, (utcnow() - aware).total_seconds()))
 
 
-def _recent_steps(db: Session, run_id: int) -> list[AgentRunStep]:
-    """Return the latest ordered steps for one run."""
-    statement = (
-        select(AgentRunStep)
-        .where(AgentRunStep.run_id == run_id)
-        .order_by(AgentRunStep.step_no.desc())
-        .limit(RECENT_STEP_LIMIT)
-    )
-    return list(reversed(list(db.scalars(statement).all())))
-
-
 def _sanitize_detail(detail: dict) -> dict:
     """Scrub browser URL/title keys so step details never echo query secrets."""
     cleaned = dict(detail)

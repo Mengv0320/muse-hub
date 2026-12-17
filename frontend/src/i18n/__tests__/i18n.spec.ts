@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import zhCN from '../locales/zh-CN'
 import enUS from '../locales/en-US'
-import { locale, setLocale, t, toggleLocale } from '../index'
+import { locale, localizeBackendText, setLocale, t, toggleLocale } from '../index'
 import { translateApiMessage } from '@/api/client'
 
 const han = /[\u4e00-\u9fff]/
@@ -40,9 +40,18 @@ describe('i18n', () => {
 
   it('falls back common backend Chinese errors to natural English in en-US mode', () => {
     setLocale('en-US')
+    expect(document.title).toContain('Multi-Agent Workspace')
     expect(translateApiMessage('用户名或密码错误')).toBe('Invalid username or password')
     expect(translateApiMessage('对方当前不可用，无法转派')).toContain('unavailable')
     expect(translateApiMessage('权限不足')).toBe('Permission denied')
-    expect(translateApiMessage('记录不存在')).toBe('Not found')
+    expect(translateApiMessage('记录不存在')).toBe('Resource not found')
+    expect(translateApiMessage('登录请求过于频繁')).toContain('Too many requests')
+    expect(localizeBackendText('排队中（第 2 位）')).toBe('Queued (#2)')
+    expect(localizeBackendText('等待人工审批')).toBe('Awaiting approval')
+    expect(localizeBackendText('Muse1 登录已失效')).toBe('Muse1 session expired')
+    expect(localizeBackendText('@as1 运行疑似卡住')).toBe('@as1 appears stalled')
+    expect(localizeBackendText('定时任务「巡检」执行失败')).toBe('Job "巡检" failed')
+    setLocale('zh-CN')
+    expect(localizeBackendText('等待人工审批')).toBe('等待人工审批')
   })
 })

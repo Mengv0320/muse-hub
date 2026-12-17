@@ -1,4 +1,4 @@
-<script setup lang="ts">import { t as i18nText } from '@/i18n'
+<script setup lang="ts">import { localizeBackendText, t as i18nText } from '@/i18n'
 
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useVisibilityPoll } from '@/composables/useVisibilityPoll'
@@ -63,7 +63,7 @@ const rows = computed<DisplayRow[]>(() => {
       runId: primary.run_id,
       agentId: primary.agent_id,
       handle: primary.handle,
-      step: primary.current_step || i18nText("chat.0182"),
+      step: primary.current_step ? localizeBackendText(primary.current_step) : i18nText("chat.0182"),
       draft: (primary.current_step || '').startsWith('✍️ '),
       elapsed: primary.elapsed_seconds + tickSec.value,
       stalled: primary.stalled,
@@ -79,7 +79,7 @@ const rows = computed<DisplayRow[]>(() => {
     runId: null,
     agentId: a.id,
     handle: a.handle,
-    step: a.current_step || i18nText("chat.0183"),
+    step: a.current_step ? localizeBackendText(a.current_step) : i18nText("chat.0183"),
     draft: (a.current_step || '').startsWith('✍️ '),
     elapsed: null,
     stalled: false,

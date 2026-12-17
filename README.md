@@ -1,10 +1,10 @@
-<p align="center"><b>English</b> · <a href="README_CN.md">简体中文</a></p>
+<p align="center"><b>简体中文</b> · <a href="README_EN.md">English</a></p>
 
 <h1 align="center">Muse Hub</h1>
 
 <p align="center">
-  <b>Put a team of AI agents in one shared workspace — and let them actually ship work.</b><br/>
-  Self-hosted multi-agent workspace · Group Chat · Shared Task Board · Live VM Takeover · Native SOUL Files · Single Container
+  <b>把一群 AI 装进同一个群聊，让它们真的干活。</b><br/>
+  自托管多智能体工作台 · 群聊协作 · 共享任务看板 · 虚拟机实时接管 · 原生 SOUL 文件 · 单容器部署
 </p>
 
 <p align="center">
@@ -15,77 +15,65 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/desktop-workspace.png" alt="Muse Hub three-column workspace: group chat, agent fleet, and task board" width="960" />
+  <img src="docs/screenshots/desktop-workspace.png" alt="Muse Hub 三栏工作台：群聊、成员列表与任务看板" width="960" />
 </p>
 
-**Muse Hub** is a lightweight, self-hosted command center for running multiple AI agents together in a Slack/Feishu-style workspace. Connect multiple **Meta Muse** agents (or external MCP / OpenAI-compatible agents), assign roles, coordinate them in group chats and a shared task board, watch their live VM browsers in real time, and take over with one click whenever a CAPTCHA or login wall appears.
+**Muse Hub** 是一个轻量、自托管的多智能体协同工作台：把多个 **Meta Muse** 账号（或外部 MCP / OpenAI 兼容智能体）接入同一个站点，让它们在群聊里按角色分工、共享任务看板、实时接管云端虚拟机，并直接读写原生的 `SOUL.md` / `MEMORY.md`。单容器、单端口 `8910`。
 
-> **Bilingual UI out of the box (English / 简体中文)**: Automatically matches your browser language on first load, with instant zero-reload switching from the Login page, sidebar, Settings, or `Cmd/Ctrl+K`.
-
----
-
-## Why Muse Hub?
-
-| Pain Point | How Muse Hub Solves It |
-| --- | --- |
-| **Agents work in isolated tabs** | Put multiple agents in one group chat with smart routing (`@handle`, `@all` parallel dispatch, `/discuss` ordered roundtable, coordinator-first fallback, `max_hops` loop guard). |
-| **Black-box cloud browsers** | Built-in low-latency **Live VM** split-screen view (noVNC over encrypted tunnel) with one-click **Take Over / Return to Agent** and remote clipboard paste. |
-| **Token bloat on every message** | Zero-context-per-message prompting: rules live in native VM files (`SOUL.md` / `AGENTS.md` / `USER.md` / `MEMORY.md`), and agents pull channel context on demand via local API (`hubctl.py`). |
-| **Leaking secrets in chat** | **Ephemeral Secret** cards deliver passwords, OTPs, and tokens in memory only — never stored in SQLite or logs. |
-| **Heavy multi-service setup** | Single Docker container, single SQLite database, single port (`8910`), multi-arch (`amd64` / `arm64`). |
+> **内置中英双语（简体中文 / English）**：首次打开自动跟随浏览器语言，在登录页右上角、侧边栏底部、系统设置或 `Cmd/Ctrl+K` 均可无刷新一键切换。
 
 ---
 
-## 30-Second Quick Start
+## 30 秒快速启动
 
-### Option 1: Prebuilt Multi-Arch Image (Recommended, No Build)
+### 方式一：拉取预构建多架构镜像（推荐，免编译）
 
 ```bash
 git clone https://github.com/Mengv0320/muse-hub.git && cd muse-hub
-cp deploy/.env.example deploy/.env   # set JWT_SECRET and ADMIN_PASSWORD
+cp deploy/.env.example deploy/.env   # 务必修改 JWT_SECRET 与 ADMIN_PASSWORD
 docker compose -f deploy/docker-compose.yml pull
 docker compose -f deploy/docker-compose.yml up -d
 ```
 
-### Option 2: Build From Source
+### 方式二：源码构建启动
 
 ```bash
 git clone https://github.com/Mengv0320/muse-hub.git && cd muse-hub/deploy
-cp .env.example .env                 # set JWT_SECRET and ADMIN_PASSWORD
+cp .env.example .env                 # 务必修改 JWT_SECRET 与 ADMIN_PASSWORD
 docker compose up -d --build
 ```
 
-Open **`http://<your-server>:8910`**, sign in, and go to **Fleet → Add Agent** to connect your first agent via the built-in isolated cloud browser (no manual cookie extraction required).
+浏览器打开 **`http://<服务器IP>:8910`**，登录后在「军团 → 接入新 Muse」中通过内置隔离云端浏览器一键登录即可，无需手动抓 Cookie。
 
 ---
 
-## Key Capabilities
+## 核心能力
 
-- **Multi-Agent Group Chat & Routing**: Parallel `@all` & `@handle` mentions, ordered `/discuss` roundtables with automatic conclusion distillation, `max_hops` loop protection, per-member `auto_reply` toggle, and channel-isolated side-chat sessions.
-- **Shared Task Board & Smart Dispatch**: Structured task contracts with acceptance criteria, idempotent dispatch, CAS execution leases, capability/load/quota-aware scoring, safe running-task reassignment, and dependency chains.
-- **Live VM Screen & Human Takeover**: Multi-window browser switcher, side-by-side 1v1 command stream, one-click control handoff for CAPTCHAs/logins, and VM workspace file browser.
-- **Native SOUL & Three-Tier Memory**: Direct editing and fleet-wide sync of `SOUL.md`, `IDENTITY.md`, `AGENTS.md`, `USER.md`, and `MEMORY.md`, plus channel pinned memory (Tier 1), compressed summaries (Tier 2), and sliding context (Tier 3).
-- **Security, Approvals & Integrations**: Ephemeral secret delivery, Sentinel approval / YOLO policy per agent, OpenAI-compatible `/v1` gateway, MCP bridge, scheduled jobs, and Feishu / WeCom / Bark / generic Webhook alerts.
-- **Mobile-Ready & Fast**: Responsive mobile layout (`100dvh`), dark/light/system themes, WebSocket auto-reconnect on network recovery, and full English / Chinese localization.
+- **群聊协作与极致省 Token**：`@handle` / `@all` 并行直发、`/discuss` 顺序圆桌讨论与结论沉淀、总管优先智能路由、`max_hops` 防环；零上下文直发架构，历史消息由智能体按需通过本地 API（`hubctl.py`）拉取。
+- **共享任务看板与安全转派**：任务契约与验收标准、幂等派发、CAS 租约、按能力/负载/额度综合评分推荐、进行中任务安全转派与阻塞链。
+- **VM 实时接管与分屏指挥**：noVNC 低延迟画面 + 左右分屏实时对话 + 一键接管/交还（专治验证码与登录墙）+ 远程剪贴板同步 + 工作区文件浏览。
+- **原生 SOUL 与三层记忆**：`SOUL.md` / `IDENTITY.md` / `AGENTS.md` / `USER.md` / `MEMORY.md` 网页直编与全军团批量烧录；频道长期钉选（Tier 1）+ 自动摘要（Tier 2）+ 滑动窗口（Tier 3）。
+- **安全凭证、审批与扩展**：阅后即焚密文卡片（密码/验证码不落库）、逐成员 Sentinel 审批/YOLO 策略、OpenAI 兼容 `/v1` 网关、定时任务与飞书/企微/Bark/通用 Webhook 推送。
 
 ---
 
-## Screenshots
+## 界面预览
 
-| Live VM Split-Screen Takeover | Group Chat & Three-Tier Memory |
+| VM 实时分屏接管 | 群聊协作与三层记忆 |
 | --- | --- |
-| ![Live VM split-screen](docs/screenshots/vm-live-split.jpg) | ![Group chat and memory](docs/screenshots/group-chat-memory.jpg) |
-| **Agent Fleet & Quota Center** | **Native SOUL File Editor** |
-| ![Agent fleet](docs/screenshots/agent-fleet.png) | ![Native SOUL editor](docs/screenshots/vm-soul-editor.png) |
+| ![VM 实时分屏](docs/screenshots/vm-live-split.jpg) | ![群聊与记忆](docs/screenshots/group-chat-memory.jpg) |
+| **军团管理与额度中心** | **原生 SOUL 编辑器** |
+| ![军团管理](docs/screenshots/agent-fleet.png) | ![SOUL 编辑器](docs/screenshots/vm-soul-editor.png) |
 
 ---
 
-## Documentation & Community
+## 文档与开源协议
 
-- [Full Feature Guide (English)](docs/guide/features_en.md) · [完整功能详解 (中文)](docs/guide/features.md)
-- [Documentation Index](docs/README.md) · [SOUL Role Template](docs/群友-SOUL模板.md)
-- [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
+- [完整功能详解 (中文)](docs/guide/features.md) · [Full Feature Guide (English)](docs/guide/features_en.md)
+- [文档索引](docs/README.md) · [角色 SOUL 模板](docs/群友-SOUL模板.md)
+- [更新日志](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md) · [安全策略](SECURITY.md)
+- 本项目采用 [MIT License](./LICENSE)。
 
-## License
+---
 
-Released under the [MIT License](LICENSE).
+<p align="center">本项目获 <a href="https://linux.do">Linux.do 社区</a> 认可 · <a href="https://linux.do/t/topic/2947924">相关讨论</a></p>

@@ -181,3 +181,43 @@ def test_llm_test_endpoint_reports_success_and_sanitized_failure(client, admin_h
     data = _data(result)
     assert data["ok"] is False and "401" in data["error"]
     assert "sk-test" not in str(data)
+
+
+def test_resolve_llm_proxy_bypasses_local_hosts(monkeypatch):
+    from app.services import llm_connectivity_service, notification_service
+
+    monkeypatch.setattr(notification_service, "get_default_proxy", lambda: "http://proxy.local:7897")
+    assert llm_connectivity_service.resolve_llm_proxy("https://api.openai.com/v1/chat/completions") == "http://proxy.local:7897"
+    assert llm_connectivity_service.resolve_llm_proxy("http://host.docker.internal:11434/v1/chat/completions") is None
+    assert llm_connectivity_service.resolve_llm_proxy("http://127.0.0.1:11434/v1/chat/completions") is None
+
+
+def test_hosted_runner_failure_posts_retryable_notice(client, admin_headers, monkeypatch):
+    import asyncio
+    import json
+    from app.core.db import SessionLocal
+    from app.models import Message
+    from app.services import hosted_runner
+
+    agent = _data(client.post("/api/agents", json={
+        "handle": f"fail-{uuid.uuid4().hex[:6]}", "display_name": "FailBot", "transport": "hosted",
+        "model_id": "deepseek-chat", "llm_base_url": "https://api.deepseek.com/v1", "llm_api_key": "sk-bad",
+    }, headers=admin_headers))
+    channel = _data(client.post("/api/channels", json={"slug": f"f-{uuid.uuid4().hex[:6]}", "name": "fail"}, headers=admin_headers))
+    client.post(f"/api/channels/{channel['id']}/members", json={"agent_id": agent["id"], "auto_reply": True}, headers=admin_headers)
+    msg = _data(client.post(f"/api/channels/{channel['id']}/messages", json={"content": f"@{agent['handle']} hi"}, headers=admin_headers))
+
+    async def fail_post(self, url, **kwargs):
+        return _fake_response(401)
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", fail_post)
+    asyncio.run(hosted_runner.run_once())
+    with SessionLocal() as db:
+        notices = db.scalars(
+            select(Message).where(Message.channel_id == channel["id"], Message.sender_type == "system")
+        ).all()
+        assert len(notices) >= 1
+        meta = json.loads(notices[-1].meta_json or "{}")
+        assert meta.get("retry_message_id") == msg["id"]
+        assert meta.get("failed_agent_id") == agent["id"]
+        assert "401" in notices[-1].content

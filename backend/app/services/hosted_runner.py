@@ -16,7 +16,10 @@ from app.models import Agent, AgentRun, AgentRunStep, ChannelMember, Message, Ta
 from app.models.base import utcnow
 from app.realtime.hub import manager
 from app.schemas.bridge import AgentMessageIn, TaskCompleteIn
-from app.services import bridge_service, channel_service, context_service, discussion_service, task_service
+from app.services import (
+    bridge_service, channel_service, context_service, discussion_service,
+    error_text, llm_connectivity_service, task_service,
+)
 
 logger = logging.getLogger("muse.hosted_runner")
 
@@ -164,7 +167,11 @@ async def _call_wb2api(agent: Agent, task: Task, context: dict) -> str:
     discussion = str(context.get("discussion_turn") or "")
     body = {"model": agent.model_id or "default",
             "messages": _build_messages(agent, task, context, discussion)}
-    async with httpx.AsyncClient(timeout=settings.wb2api_timeout_seconds) as client:
+    proxy = llm_connectivity_service.resolve_llm_proxy(url, getattr(agent, "muse_proxy_url", None))
+    client_kwargs: dict = {"timeout": settings.wb2api_timeout_seconds}
+    if proxy:
+        client_kwargs["proxy"] = proxy
+    async with httpx.AsyncClient(**client_kwargs) as client:
         response = await client.post(url, json=body, headers=headers)
     if response.status_code >= 400:
         raise RuntimeError(_llm_error_for_status(response.status_code))
@@ -228,7 +235,7 @@ async def _finish_success(db, run: AgentRun, agent: Agent, task: Task, lease_tok
     _add_step(db, run.id, "progress", {"progress": 80, "current_step": "正在发布回复"})
     db.commit()
     message, result = bridge_service.post_message(
-        db, agent, run.channel_id, AgentMessageIn(content=reply, task_id=task.id)
+        db, agent, run.channel_id, AgentMessageIn(content=reply, task_id=task.id), run_id=run.id
     )
     await bridge_service.broadcast_message_result(db, message, result)
     if run.trigger_type == "discuss":
@@ -272,8 +279,34 @@ async def process_run(run_id: int, agent_id: int) -> None:
             await _fail_run(db, run_id, agent_id, str(error))
 
 
+async def _post_failure_notice(db, run: AgentRun, agent: Agent, detail: str) -> None:
+    """Post a friendly retryable system notice so chat failures never go silent."""
+    safe = error_text.safe_user_error(detail) or "模型调用失败，请稍后重试"
+    meta = {"retry_message_id": run.trigger_message_id, "failed_agent_id": agent.id}
+    notice = Message(
+        channel_id=run.channel_id,
+        sender_type="system",
+        sender_id=None,
+        sender_name="system",
+        msg_type="system",
+        content=f"⚠️ @{agent.handle} 回复失败：{safe}",
+        mentions_json="[]",
+        meta_json=json.dumps(meta, ensure_ascii=False),
+        hop_count=run.hop_count,
+    )
+    db.add(notice)
+    db.commit()
+    db.refresh(notice)
+    await manager.broadcast(run.channel_id, "message.created", {
+        "id": notice.id, "channel_id": notice.channel_id, "sender_type": "system",
+        "sender_id": None, "sender_name": "system", "msg_type": "system",
+        "content": notice.content, "mentions": [], "meta": meta,
+        "hop_count": notice.hop_count, "created_at": notice.created_at.isoformat(),
+    })
+
+
 async def _fail_run(db, run_id: int, agent_id: int, detail: str) -> None:
-    """Mark a failed hosted run and its task failed when possible."""
+    """Mark a failed hosted run and its task failed, broadcasting recovery and retry notice."""
     run = db.get(AgentRun, run_id)
     agent = db.get(Agent, agent_id)
     if run is None or agent is None:
@@ -283,18 +316,13 @@ async def _fail_run(db, run_id: int, agent_id: int, detail: str) -> None:
             task = task_service.get_task(db, run.task_id)
             if task.status == "running":
                 task_service.cas_task_transition(
-                    db,
-                    task.id,
-                    "running",
-                    "failed",
-                    error_detail=detail[:2000],
-                    lease_token=None,
-                    lease_expires_at=None,
+                    db, task.id, "running", "failed",
+                    error_detail=detail[:2000], lease_token=None, lease_expires_at=None,
                 )
         except Exception:
             pass
-    db.execute(update(AgentRun).where(AgentRun.id == run.id).values(status="failed", finished_at=utcnow(),
-                                                                    error_detail=detail[:2000]))
+    db.execute(update(AgentRun).where(AgentRun.id == run.id).values(
+        status="failed", finished_at=utcnow(), error_detail=detail[:2000]))
     agent.status = "idle"
     agent.current_task_id = None
     agent.current_step = "执行失败"
@@ -303,23 +331,35 @@ async def _fail_run(db, run_id: int, agent_id: int, detail: str) -> None:
         task = db.get(Task, run.task_id)
         if task is not None:
             await manager.broadcast(task.channel_id, "task.updated", task_service.task_to_dict(task))
+    await manager.broadcast(run.channel_id, "agent.status", {
+        "agent_id": agent.id, "handle": agent.handle, "status": "idle",
+        "current_task_id": None, "current_step": "执行失败", "progress": 0,
+    })
     await manager.broadcast(run.channel_id, "agent.run", task_service.run_to_dict(run))
+    await _post_failure_notice(db, run, agent, detail)
+
+
+async def _drain_agent(agent_id: int, limit: int) -> int:
+    """Drain up to limit queued runs sequentially for one hosted agent."""
+    count = 0
+    for _ in range(limit):
+        with SessionLocal() as db:
+            run = _next_queued_run(db, agent_id)
+        if run is None:
+            break
+        await process_run(run.id, agent_id)
+        count += 1
+    return count
 
 
 async def run_once(limit_per_agent: int = 3) -> int:
-    """Process up to limit queued runs for every hosted agent."""
-    processed = 0
+    """Process queued runs concurrently across distinct hosted agents."""
     with SessionLocal() as db:
-        agents = _hosted_agents(db)
-    for agent in agents:
-        for _ in range(limit_per_agent):
-            with SessionLocal() as db:
-                run = _next_queued_run(db, agent.id)
-            if run is None:
-                break
-            await process_run(run.id, agent.id)
-            processed += 1
-    return processed
+        agent_ids = [agent.id for agent in _hosted_agents(db)]
+    if not agent_ids:
+        return 0
+    counts = await asyncio.gather(*(_drain_agent(aid, limit_per_agent) for aid in agent_ids))
+    return sum(counts)
 
 
 async def hosted_runner_loop(interval_seconds: float = 2.0) -> None:

@@ -3,14 +3,19 @@
 from __future__ import annotations
 
 import time
+from urllib.parse import urlsplit
 
 import httpx
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.exceptions import AppError, NotFoundError
 from app.core.security import decrypt_secret
 from app.models import Agent
 from app.schemas.agent import LlmTestOut, LlmTestRequest
+from app.services import notification_service
+
+_LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "host.docker.internal"})
 
 
 def normalize_llm_base_url(value: str | None) -> str | None:
@@ -44,6 +49,15 @@ def _sanitized_error(status_code: int) -> str:
     if status_code >= 500:
         return f"上游服务错误 (HTTP {status_code})"
     return f"上游请求失败 (HTTP {status_code})"
+
+
+def resolve_llm_proxy(url: str, agent_proxy: str | None = None) -> str | None:
+    """Use per-agent or global proxy for remote APIs while bypassing local hosts (e.g. Ollama)."""
+    host = (urlsplit(url).hostname or "").lower()
+    if host in _LOCAL_HOSTS or host.endswith(".local"):
+        return None
+    proxy = (agent_proxy or notification_service.get_default_proxy() or settings.muse_default_proxy or "").strip()
+    return proxy or None
 
 
 def _probe_key(db: Session, payload: LlmTestRequest) -> str:
@@ -93,8 +107,12 @@ async def test_llm_connection(db: Session, payload: LlmTestRequest) -> LlmTestOu
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
+    proxy = resolve_llm_proxy(url)
+    client_kwargs: dict = {"timeout": 15.0}
+    if proxy:
+        client_kwargs["proxy"] = proxy
     try:
-        async with httpx.AsyncClient(timeout=15.0) as client:
+        async with httpx.AsyncClient(**client_kwargs) as client:
             response = await client.post(url, json=_probe_body(payload.model_id), headers=headers)
         latency_ms = int((time.perf_counter() - started) * 1000)
         if response.status_code >= 400:

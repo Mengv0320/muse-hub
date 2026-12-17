@@ -11,6 +11,12 @@ const EXACT_MAP: Record<string, string> = {
     'Muse cookie expired — re-login via Cloud Login to resume dispatch',
   '\u4efb\u52a1\u6267\u884c\u5931\u8d25\uff0c\u8bf7\u524d\u5f80\u9891\u9053\u68c0\u67e5':
     'Scheduled job failed — open the channel to inspect',
+  'LLM Base URL \u4e0d\u80fd\u5305\u542b\u63a7\u5236\u5b57\u7b26': 'LLM Base URL cannot contain control characters',
+  'LLM Base URL \u53ea\u652f\u6301 http:// \u6216 https://': 'LLM Base URL must start with http:// or https://',
+  '\u8bf7\u586b\u5199 LLM Base URL': 'Please enter an LLM Base URL',
+  '\u672a\u914d\u7f6e API Base URL': 'API Base URL is not configured',
+  '\u8fde\u63a5\u8d85\u65f6\uff0c\u8bf7\u68c0\u67e5 Base URL \u6216\u7f51\u7edc': 'Connection timed out — check Base URL or network',
+  '\u8fde\u63a5\u5931\u8d25\uff0c\u8bf7\u68c0\u67e5 Base URL \u6216\u7f51\u7edc': 'Connection failed — check Base URL or network',
 }
 
 const PATTERN_RULES: Array<[RegExp, (...args: string[]) => string]> = [
@@ -27,6 +33,10 @@ const PATTERN_RULES: Array<[RegExp, (...args: string[]) => string]> = [
     /^\u5df2\u8d85\u8fc7\s*(\d+)\s*\u79d2\u6ca1\u6709\u65b0\u8fdb\u5c55\uff0c\u5efa\u8bae\u6253\u5f00 VM \u63a5\u7ba1$/,
     (_m, sec) => `No progress for over ${sec}s — open Live VM to take over`,
   ],
+  [/^API Key \u65e0\u6548\u6216\u4f59\u989d\u4e0d\u8db3 \(HTTP (\d+)\)$/, (_m, code) => `Invalid API key or insufficient balance (HTTP ${code})`],
+  [/^\u4e0a\u6e38\u89e6\u53d1\u9650\u6d41 \(HTTP 429\)$/, () => 'Upstream rate limit reached (HTTP 429)'],
+  [/^\u4e0a\u6e38\u670d\u52a1\u9519\u8bef \(HTTP (\d+)\)$/, (_m, code) => `Upstream service error (HTTP ${code})`],
+  [/^\u4e0a\u6e38\u8bf7\u6c42\u5931\u8d25 \(HTTP (\d+)\)$/, (_m, code) => `Upstream request failed (HTTP ${code})`],
 ]
 
 const API_ERROR_RULES: Array<[RegExp, string]> = [

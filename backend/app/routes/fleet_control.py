@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.exceptions import AppError
 from app.routes.deps import require_admin
+from app.schemas.common import Data
 from app.services import fleet_control_service
 
 router = APIRouter(prefix="/api", tags=["fleet-control"], dependencies=[Depends(require_admin)])
@@ -53,28 +54,28 @@ class EgressHitlUpdate(BaseModel):
     timeout_seconds: int | None = Field(default=None, ge=0, le=604800)
 
 
-@router.get("/agents/{agent_id}/control-overview")
+@router.get("/agents/{agent_id}/control-overview", response_model=Data[dict])
 async def control_overview(agent_id: int, db: Session = Depends(get_db)) -> dict:
     """Return one aggregated control snapshot, isolating section failures."""
     data = await asyncio.to_thread(fleet_control_service.get_control_overview, db, agent_id)
     return {"data": data}
 
 
-@router.post("/agents/{agent_id}/model")
+@router.post("/agents/{agent_id}/model", response_model=Data[dict])
 async def update_model(agent_id: int, body: ModelUpdate, db: Session = Depends(get_db)) -> dict:
     """Switch the active model of one agent."""
     data = await asyncio.to_thread(fleet_control_service.set_agent_model, db, agent_id, body.model)
     return {"data": data}
 
 
-@router.post("/agents/{agent_id}/skills/{skill_id}")
+@router.post("/agents/{agent_id}/skills/{skill_id}", response_model=Data[dict])
 async def toggle_skill(agent_id: int, skill_id: str, body: SkillToggle, db: Session = Depends(get_db)) -> dict:
     """Enable or disable one skill."""
     data = await asyncio.to_thread(fleet_control_service.toggle_skill, db, agent_id, skill_id, body.disabled)
     return {"data": data}
 
 
-@router.post("/agents/{agent_id}/connectors/{connector_id}/reconnect")
+@router.post("/agents/{agent_id}/connectors/{connector_id}/reconnect", response_model=Data[dict])
 async def reconnect_connector(
     agent_id: int,
     connector_id: str,
@@ -87,7 +88,7 @@ async def reconnect_connector(
     return {"data": data}
 
 
-@router.patch("/agents/{agent_id}/egress-hitl")
+@router.patch("/agents/{agent_id}/egress-hitl", response_model=Data[dict])
 async def update_egress_hitl(agent_id: int, body: EgressHitlUpdate, db: Session = Depends(get_db)) -> dict:
     """Update whitelisted HITL fields on the egress firewall."""
     payload = body.model_dump(exclude_none=True)

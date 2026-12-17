@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
-from app.core.exceptions import ConflictError, NotFoundError
+from app.core.exceptions import AppError, ConflictError, NotFoundError
 from app.models import Agent, AgentRun, ChannelMember, Message, Task, User
 from app.realtime.hub import manager
 from app.routes.deps import require_admin
@@ -20,7 +20,7 @@ from app.schemas.task import (
     TaskAssignRequest, TaskCheckpointRequest, TaskCreate, TaskDetail, TaskOut, TaskRequeue, TaskReviewRequest,
     TaskStatus, TaskUpdate,
 )
-from app.services import dispatch_service, muse_direct_client, task_service, team_scheduler_service
+from app.services import dispatch_service, error_text, muse_direct_client, task_service, team_scheduler_service
 
 router = APIRouter(prefix="/api/tasks", tags=["tasks"], dependencies=[Depends(require_admin)])
 
@@ -156,7 +156,9 @@ async def control_muse_native_task(
     try:
         result = await asyncio.to_thread(muse_direct_client.control_native_task, snap, job_id, action)
     except Exception as exc:  # noqa: BLE001
-        raise ConflictError(f"操作 Meta 原生任务失败：{exc}") from exc
+        if isinstance(exc, AppError):
+            raise
+        raise ConflictError(f"操作 Meta 原生任务失败：{error_text.safe_user_error(str(exc))}") from exc
     return {"data": {"ok": True, "result": result}}
 
 

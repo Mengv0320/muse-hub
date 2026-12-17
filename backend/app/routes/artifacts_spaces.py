@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.models import Message, User
 from app.routes.deps import require_admin
+from app.schemas.common import Data
 from app.services import artifacts_spaces_service, bridge_service
 
 router = APIRouter(tags=["artifacts-spaces"], dependencies=[Depends(require_admin)])
@@ -35,7 +36,7 @@ class SpaceRenameIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
 
 
-@router.get("/api/fleet/artifacts")
+@router.get("/api/fleet/artifacts", response_model=Data[dict])
 async def fleet_artifacts(
     agent_id: int | None = Query(default=None, gt=0),
     limit: int = Query(default=40, ge=1, le=100),
@@ -46,7 +47,7 @@ async def fleet_artifacts(
     return {"data": data}
 
 
-@router.post("/api/agents/{agent_id}/artifacts/pin")
+@router.post("/api/agents/{agent_id}/artifacts/pin", response_model=Data[dict])
 async def artifact_pin(agent_id: int, payload: ArtifactPinIn, db: Session = Depends(get_db)) -> dict:
     """Pin or unpin one native artifact."""
     data = await asyncio.to_thread(
@@ -55,7 +56,7 @@ async def artifact_pin(agent_id: int, payload: ArtifactPinIn, db: Session = Depe
     return {"data": data}
 
 
-@router.post("/api/agents/{agent_id}/artifacts/share")
+@router.post("/api/agents/{agent_id}/artifacts/share", response_model=Data[dict])
 async def artifact_share(agent_id: int, payload: ArtifactRefIn, db: Session = Depends(get_db)) -> dict:
     """Create a share link for one native artifact."""
     data = await asyncio.to_thread(
@@ -64,7 +65,7 @@ async def artifact_share(agent_id: int, payload: ArtifactRefIn, db: Session = De
     return {"data": data}
 
 
-@router.post("/api/agents/{agent_id}/artifacts/remove")
+@router.post("/api/agents/{agent_id}/artifacts/remove", response_model=Data[dict])
 async def artifact_remove(agent_id: int, payload: ArtifactRefIn, db: Session = Depends(get_db)) -> dict:
     """Remove one native artifact."""
     data = await asyncio.to_thread(
@@ -73,7 +74,7 @@ async def artifact_remove(agent_id: int, payload: ArtifactRefIn, db: Session = D
     return {"data": data}
 
 
-@router.post("/api/fleet/gallery/forward")
+@router.post("/api/fleet/gallery/forward", response_model=Data[dict])
 async def gallery_forward(
     payload: GalleryForwardIn,
     db: Session = Depends(get_db),
@@ -102,21 +103,21 @@ async def gallery_forward(
     return {"data": data}
 
 
-@router.post("/api/agents/{agent_id}/spaces/{slug}/rename")
+@router.post("/api/agents/{agent_id}/spaces/{slug}/rename", response_model=Data[dict])
 async def space_rename(agent_id: int, slug: str, payload: SpaceRenameIn, db: Session = Depends(get_db)) -> dict:
     """Rename one Space; the slug stays in the JSON body for Meta."""
     data = await asyncio.to_thread(artifacts_spaces_service.rename_space, db, agent_id, slug, payload.name)
     return {"data": data}
 
 
-@router.delete("/api/agents/{agent_id}/spaces/{slug}")
+@router.delete("/api/agents/{agent_id}/spaces/{slug}", response_model=Data[dict])
 async def space_delete(agent_id: int, slug: str, db: Session = Depends(get_db)) -> dict:
     """Delete one Space."""
     data = await asyncio.to_thread(artifacts_spaces_service.delete_space, db, agent_id, slug)
     return {"data": data}
 
 
-@router.get("/api/agents/{agent_id}/spaces/{slug}/share-settings")
+@router.get("/api/agents/{agent_id}/spaces/{slug}/share-settings", response_model=Data[dict])
 async def space_share_settings(agent_id: int, slug: str, db: Session = Depends(get_db)) -> dict:
     """Read the sharing settings of one Space."""
     data = await asyncio.to_thread(
@@ -125,7 +126,7 @@ async def space_share_settings(agent_id: int, slug: str, db: Session = Depends(g
     return {"data": data}
 
 
-@router.post("/api/agents/{agent_id}/spaces/{slug}/share")
+@router.post("/api/agents/{agent_id}/spaces/{slug}/share", response_model=Data[dict])
 async def space_share(
     agent_id: int,
     slug: str,

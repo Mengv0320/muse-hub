@@ -9,12 +9,13 @@ from pydantic import BaseModel, Field
 from app.core.exceptions import ConflictError
 from app.models import User
 from app.routes.deps import require_admin
+from app.schemas.common import Data
 from app.services import cloud_login_cdp, cloud_login_service
 
 router = APIRouter(tags=["cloud-login"])
 
 
-@router.post("/api/agents/{agent_id}/cloud-login/start")
+@router.post("/api/agents/{agent_id}/cloud-login/start", response_model=Data[dict])
 async def start_cloud_login(
     agent_id: int,
     mode: str = "login",
@@ -25,13 +26,13 @@ async def start_cloud_login(
     return {"data": await cloud_login_service.start_session(agent_id, mode=mode, reset_profile=reset_profile)}
 
 
-@router.get("/api/agents/{agent_id}/cloud-login/status")
+@router.get("/api/agents/{agent_id}/cloud-login/status", response_model=Data[dict])
 def cloud_login_status(agent_id: int, _admin: User = Depends(require_admin)):
     """Check whether a cloud login session is active or has captured cookies."""
     return {"data": cloud_login_service.get_status(agent_id)}
 
 
-@router.post("/api/agents/{agent_id}/cloud-login/stop")
+@router.post("/api/agents/{agent_id}/cloud-login/stop", response_model=Data[dict])
 async def stop_cloud_login(agent_id: int, _admin: User = Depends(require_admin)):
     """Close an active cloud login browser window."""
     return {"data": await cloud_login_service.stop_session(agent_id)}
@@ -42,13 +43,13 @@ class CloudTypeIn(BaseModel):
     press_enter: bool = False
 
 
-@router.post("/api/agents/{agent_id}/cloud-login/type")
+@router.post("/api/agents/{agent_id}/cloud-login/type", response_model=Data[dict])
 async def type_cloud_login(agent_id: int, payload: CloudTypeIn, _admin: User = Depends(require_admin)):
     """Type text directly into the active cloud Chromium input box."""
     return {"data": await cloud_login_service.type_text(agent_id, payload.text, payload.press_enter)}
 
 
-@router.post("/api/agents/{agent_id}/cloud-login/refresh")
+@router.post("/api/agents/{agent_id}/cloud-login/refresh", response_model=Data[dict])
 async def refresh_cloud_login(agent_id: int, _admin: User = Depends(require_admin)):
     """Attempt headless cookie renewal from the agent's saved Chromium profile."""
     ok = await cloud_login_cdp.headless_refresh(agent_id)

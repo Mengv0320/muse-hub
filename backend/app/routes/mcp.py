@@ -14,7 +14,7 @@ from app.realtime.hub import manager
 from app.routes.deps import get_current_agent
 from app.schemas.bridge import AgentMessageIn, HandshakeIn, TaskCompleteIn, TaskProgressIn
 from app.schemas.interaction import InteractionCreate
-from app.services import agent_pull_service, bridge_service, context_service, interaction_service, task_service
+from app.services import agent_pull_service, bridge_service, context_service, error_text, interaction_service, task_service
 
 router = APIRouter(tags=["mcp"])
 
@@ -183,7 +183,8 @@ async def _call_tool(db: Session, agent: Agent, name: str, args: dict) -> dict:
     except AppError as error:
         return _tool_result({"detail": error.detail}, is_error=True)
     except (KeyError, ValueError, TypeError) as error:
-        return _tool_result({"detail": f"参数错误: {error}"}, is_error=True)
+        detail = error_text.safe_user_error(str(error)) or "参数错误"
+        return _tool_result({"detail": f"参数错误: {detail}"}, is_error=True)
 
 
 async def _handle_rpc(db: Session, agent: Agent, body: dict) -> dict:

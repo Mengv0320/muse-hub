@@ -9,6 +9,7 @@ import uuid
 from types import SimpleNamespace
 from typing import Any, AsyncIterator
 
+import httpx
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials
@@ -17,10 +18,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
+from app.core.config import settings
 from app.core.exceptions import AppError, NotFoundError, UnauthorizedError
 from app.models import Agent
 from app.routes.deps import bearer_scheme
-from app.services import muse_direct_client, notification_service
+from app.services import llm_connectivity_service, hosted_runner, muse_direct_client, notification_service
 
 router = APIRouter(prefix="/v1", tags=["openai-compat"])
 _POOL_LOCK = threading.Lock()
@@ -72,6 +74,16 @@ def _online_query():
         Agent.transport == "muse_direct",
         Agent.muse_cookie_enc.is_not(None),
         ~Agent.status.in_(("offline", "auth_expired")),
+    )
+
+
+def _hosted_query():
+    """Build the query for configured, non-offline hosted agents."""
+    return select(Agent).where(
+        Agent.transport == "hosted",
+        Agent.llm_base_url.is_not(None),
+        Agent.llm_base_url != "",
+        Agent.status != "offline",
     )
 
 
@@ -163,6 +175,16 @@ def _select_agent(db: Session, model: str) -> Agent:
     return agent
 
 
+def _hosted_agent(db: Session, model: str) -> Agent | None:
+    """Resolve muse:<handle> when it belongs to a configured hosted agent."""
+    requested = (model or "").strip()
+    if not requested.startswith("muse:") or len(requested) <= 5:
+        return None
+    return db.scalar(
+        _hosted_query().where(Agent.handle == requested[5:].strip())
+    )
+
+
 def _content_text(content: Any) -> str:
     """Flatten string or OpenAI multi-part content into plain text."""
     if isinstance(content, str):
@@ -242,8 +264,10 @@ def list_models(
     _require_key(db, credentials)
     created = int(time.time())
     agents = db.scalars(_online_query().order_by(Agent.id.asc())).all()
+    hosted = db.scalars(_hosted_query().order_by(Agent.id.asc())).all()
     rows = [_model_row("muse-pool", created)]
     rows.extend(_model_row(f"muse:{agent.handle}", created) for agent in agents)
+    rows.extend(_model_row(f"muse:{agent.handle}", created) for agent in hosted)
     return {"object": "list", "data": rows}
 
 
@@ -269,6 +293,38 @@ async def _reply_text(agent: Agent, prompt: str) -> str:
     return text
 
 
+async def _call_hosted_llm(agent: Agent, messages: list[ChatMessage]) -> str:
+    """Forward the original OpenAI messages to a hosted agent's own endpoint."""
+    try:
+        url, api_key = hosted_runner._resolve_llm_config(agent)
+    except ValueError as exc:
+        raise AppError(str(exc), status_code=503) from exc
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    body = {
+        "model": agent.model_id or "default",
+        "messages": [message.model_dump(exclude_none=True) for message in messages],
+    }
+    proxy = llm_connectivity_service.resolve_llm_proxy(url, getattr(agent, "muse_proxy_url", None))
+    client_kwargs: dict = {"timeout": settings.wb2api_timeout_seconds}
+    if proxy:
+        client_kwargs["proxy"] = proxy
+    try:
+        async with httpx.AsyncClient(**client_kwargs) as client:
+            response = await client.post(url, json=body, headers=headers)
+    except httpx.TimeoutException as exc:
+        raise AppError("连接超时，请检查 Base URL 或网络", status_code=504) from exc
+    except httpx.HTTPError as exc:
+        raise AppError("连接失败，请检查 Base URL 或网络", status_code=502) from exc
+    if response.status_code >= 400:
+        raise AppError(llm_connectivity_service._sanitized_error(response.status_code), status_code=502)
+    try:
+        return hosted_runner._reply_text(response.json())
+    except (ValueError, TypeError, KeyError) as exc:
+        raise AppError("上游请求失败 (HTTP 502)", status_code=502) from exc
+
+
 @router.post("/chat/completions")
 async def chat_completions(
     payload: ChatCompletionRequest,
@@ -278,7 +334,9 @@ async def chat_completions(
     """Route an OpenAI chat request to one Muse member or the pool."""
     _require_key(db, credentials)
     prompt = _build_prompt(payload.messages)
-    text = await _reply_for_model(db, payload.model, prompt)
+    hosted = _hosted_agent(db, payload.model)
+    text = await (_call_hosted_llm(hosted, payload.messages) if hosted is not None
+                  else _reply_for_model(db, payload.model, prompt))
     if payload.stream:
         return StreamingResponse(
             _stream_text(payload.model, text), media_type="text/event-stream",

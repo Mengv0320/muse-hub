@@ -102,8 +102,9 @@ def read_workspace_files(agent_id: int, db: Session = Depends(get_db)) -> dict:
     try:
         files = workspace_service.read_workspace(agent)
     except Exception as exc:  # noqa: BLE001 - surface transport failures as 400
-        from app.core.exceptions import AppError
-        raise AppError(f"读取工作区失败：{exc}") from exc
+        if isinstance(exc, AppError):
+            raise
+        raise AppError(f"读取工作区失败：{error_text.safe_user_error(str(exc))}") from exc
     return {"data": {"agent_id": agent.id, "files": files}}
 
 
@@ -118,7 +119,7 @@ def write_workspace_files(agent_id: int, payload: WorkspaceFilesUpdate,
         from app.core.exceptions import AppError
         if isinstance(exc, AppError):
             raise
-        raise AppError(f"写入工作区失败：{exc}") from exc
+        raise AppError(f"写入工作区失败：{error_text.safe_user_error(str(exc))}") from exc
     return {"data": {"agent_id": agent.id, "files": files}}
 
 
@@ -135,7 +136,7 @@ def burn_persona(agent_id: int, payload: BurnPersonaRequest, db: Session = Depen
     except Exception as exc:  # noqa: BLE001
         if isinstance(exc, AppError):
             raise
-        raise AppError(f"烧录角色文件失败：{exc}") from exc
+        raise AppError(f"烧录角色文件失败：{error_text.safe_user_error(str(exc))}") from exc
     return {"data": result}
 
 
@@ -146,7 +147,7 @@ def list_meta_sessions(agent_id: int, db: Session = Depends(get_db)) -> dict:
     try:
         sessions = muse_direct_client.list_meta_sessions(agent)
     except Exception as exc:  # noqa: BLE001
-        raise AppError(f"拉取官方会话列表失败：{exc}") from exc
+        raise AppError(f"拉取官方会话列表失败：{error_text.safe_user_error(str(exc))}") from exc
     return {"data": {"agent_id": agent.id, "sessions": sessions}}
 
 
@@ -197,7 +198,7 @@ async def failover_tasks(
     agent = agent_service.get_agent(db, agent_id)
     pending = list(db.scalars(
         select(Task).where(Task.assignee_agent_id == agent.id, Task.status == "pending")
-        .order_by(Task.id.asc())
+        .order_by(Task.id.asc()).limit(200)
     ).all())
     reassigned: list[int] = []
     skipped = 0
@@ -313,7 +314,7 @@ async def health_check(
 ) -> dict:
     """Probe every logged-in direct Muse member's VM health."""
     query = select(Agent).where(Agent.transport == "muse_direct", Agent.muse_cookie_enc.is_not(None))
-    agents = list(db.scalars(query.order_by(Agent.id.asc())).all())
+    agents = list(db.scalars(query.order_by(Agent.id.asc()).limit(200)).all())
     snapshots = [SimpleNamespace(id=a.id, handle=a.handle, muse_cookie_enc=a.muse_cookie_enc,
                                  muse_proxy_url=a.muse_proxy_url, muse_session_id=a.muse_session_id)
                  for a in agents]

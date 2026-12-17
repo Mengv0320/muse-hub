@@ -15,6 +15,7 @@ from app.core.security import encrypt_secret, generate_agent_token, hash_agent_t
 from app.models import Agent, Channel, ChannelMember
 from app.models.base import utcnow
 from app.schemas.agent import AgentCreate, AgentMuseCredentials, AgentUpdate
+from app.services.llm_connectivity_service import normalize_llm_base_url
 
 logger = logging.getLogger(__name__)
 
@@ -59,8 +60,12 @@ def create_agent(db: Session, payload: AgentCreate) -> tuple[Agent, str]:
     data = payload.model_dump()
     capabilities = data.pop("capabilities")
     muse_cookie = data.pop("muse_cookie", None)
+    llm_api_key = data.pop("llm_api_key", None)
+    data["llm_base_url"] = normalize_llm_base_url(data.get("llm_base_url"))
     if muse_cookie:
         data["muse_cookie_enc"] = encrypt_secret(muse_cookie)
+    if llm_api_key and llm_api_key.strip():
+        data["llm_api_key_enc"] = encrypt_secret(llm_api_key.strip())
     agent = Agent(
         **data,
         status=_initial_status(payload.transport, bool(muse_cookie)),
@@ -113,6 +118,14 @@ def update_agent(db: Session, agent_id: int, payload: AgentUpdate) -> Agent:
     agent = get_agent(db, agent_id)
     data = payload.model_dump(exclude_unset=True)
     capabilities = data.pop("capabilities", None)
+    clear_llm_key = data.pop("clear_llm_api_key", False)
+    llm_api_key = data.pop("llm_api_key", None)
+    if "llm_base_url" in data:
+        data["llm_base_url"] = normalize_llm_base_url(data["llm_base_url"])
+    if clear_llm_key:
+        agent.llm_api_key_enc = None
+    elif llm_api_key is not None and llm_api_key.strip():
+        agent.llm_api_key_enc = encrypt_secret(llm_api_key.strip())
     for field in ("display_name", "role", "system_prompt"):
         if field in data and data[field] is None:
             data.pop(field)

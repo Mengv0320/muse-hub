@@ -17,6 +17,8 @@ export function createAgentFormDefaults() {
     role: 'worker',
     transport: 'muse_direct' as AgentTransport,
     modelId: 'gpt-4o-mini',
+    llmBaseUrl: '',
+    llmApiKey: '',
     systemPrompt: '',
     museCookie: '',
     museProxyUrl: '',

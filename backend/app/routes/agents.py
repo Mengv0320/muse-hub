@@ -30,6 +30,8 @@ from app.schemas.agent import (
     AgentStatus,
     AgentTokenOut,
     AgentUpdate,
+    LlmTestOut,
+    LlmTestRequest,
     Transport,
 )
 from app.schemas.common import Data, DeletedOut, Page
@@ -38,7 +40,8 @@ from app.schemas.workspace import BurnPersonaRequest, UserProfileSyncRequest, Wo
 from app.models import Agent, Task, User
 from app.services import error_text
 from app.services import (
-    agent_service, cloud_login_cdp, dispatch_service, muse_direct_client,
+    agent_service, cloud_login_cdp, dispatch_service, llm_connectivity_service,
+    muse_direct_client,
     muse_direct_runner, task_service, workspace_service,
 )
 
@@ -74,6 +77,13 @@ def create_agent(payload: AgentCreate, db: Session = Depends(get_db)) -> dict:
         bootstrap_prompt=agent_service.build_bootstrap_prompt(agent, token),
     )
     return {"data": created}
+
+
+@router.post("/test-llm", response_model=Data[LlmTestOut])
+async def test_llm(payload: LlmTestRequest, db: Session = Depends(get_db)) -> dict:
+    """Probe an OpenAI-compatible endpoint using a typed or stored key."""
+    result = await llm_connectivity_service.test_llm_connection(db, payload)
+    return {"data": result}
 
 
 @router.post("/sync-user-profile", response_model=Data[dict])

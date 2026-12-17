@@ -7,13 +7,14 @@ export interface RoleFilterState {
 
 const STORAGE_KEY = 'muse:role-gallery-filters'
 
-const ROLE_CATEGORY_LABELS: Record<string, string> = {
-  coordinator: i18nText("roles.0223"), pm: i18nText("roles.0224"), architect: i18nText("roles.0225"), developer: i18nText("roles.0226"), auditor: i18nText("roles.0227"),
-  qa: i18nText("roles.0228"), ops: i18nText("roles.0229"), researcher: i18nText("roles.0230"), writer: i18nText("agents.0256"), assistant: i18nText("roles.0231"),
+const ROLE_CATEGORY_KEYS: Record<string, string> = {
+  coordinator: "roles.0223", pm: "roles.0224", architect: "roles.0225", developer: "roles.0226", auditor: "roles.0227",
+  qa: "roles.0228", ops: "roles.0229", researcher: "roles.0230", writer: "agents.0256", assistant: "roles.0231",
 }
 
 export function roleCategoryLabel(role: string): string {
-  return ROLE_CATEGORY_LABELS[role] || role || i18nText("agents.0257")
+  const key = ROLE_CATEGORY_KEYS[role]
+  return key ? i18nText(key) : role || i18nText("agents.0257")
 }
 
 export function readRoleFilters(): RoleFilterState {

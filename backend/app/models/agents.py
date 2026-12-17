@@ -32,6 +32,8 @@ class Agent(IdMixin, CreatedAtMixin, Base):
     system_prompt: Mapped[str] = mapped_column(Text, default="", nullable=False)
     transport: Mapped[str] = mapped_column(String(24), default="hosted", nullable=False)
     model_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    llm_base_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    llm_api_key_enc: Mapped[str | None] = mapped_column(Text, nullable=True)
     capabilities_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
     muse_cookie_enc: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -72,3 +74,8 @@ class Agent(IdMixin, CreatedAtMixin, Base):
     def has_muse_cookie(self) -> bool:
         """Expose only whether a Muse cookie exists, never the ciphertext."""
         return bool(self.muse_cookie_enc)
+
+    @property
+    def has_llm_api_key(self) -> bool:
+        """Expose only whether an OpenAI-compatible key exists."""
+        return bool(self.llm_api_key_enc)

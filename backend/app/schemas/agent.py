@@ -23,6 +23,8 @@ class AgentCreate(BaseModel):
     system_prompt: str = Field(default="", max_length=20000)
     transport: Transport = "hosted"
     model_id: str | None = Field(default=None, max_length=128)
+    llm_base_url: str | None = Field(default=None, max_length=512)
+    llm_api_key: str | None = Field(default=None, max_length=4096)
     capabilities: list[Capability] = Field(default_factory=list, max_length=50)
     muse_cookie: str | None = Field(default=None, max_length=20000)
     muse_proxy_url: str | None = Field(default=None, max_length=512)
@@ -38,6 +40,9 @@ class AgentUpdate(BaseModel):
     role: str | None = Field(default=None, min_length=1, max_length=32)
     system_prompt: str | None = Field(default=None, max_length=20000)
     model_id: str | None = Field(default=None, max_length=128)
+    llm_base_url: str | None = Field(default=None, max_length=512)
+    llm_api_key: str | None = Field(default=None, max_length=4096)
+    clear_llm_api_key: bool = False
     capabilities: list[Capability] | None = Field(default=None, max_length=50)
     session_mode: SessionMode | None = None
     proactive_target: ProactiveTarget | None = None
@@ -55,6 +60,8 @@ class AgentOut(BaseModel):
     system_prompt: str
     transport: str
     model_id: str | None
+    llm_base_url: str | None = None
+    has_llm_api_key: bool = False
     capabilities: list[str]
     status: str
     has_muse_cookie: bool = False
@@ -179,3 +186,21 @@ class AgentHealthCheckRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     auto_refresh: bool = False
+
+
+class LlmTestRequest(BaseModel):
+    """Probe one OpenAI-compatible endpoint without exposing its key."""
+
+    llm_base_url: str = Field(min_length=1, max_length=512)
+    llm_api_key: str | None = Field(default=None, max_length=4096)
+    model_id: str = Field(min_length=1, max_length=128)
+    agent_id: int | None = Field(default=None, gt=0)
+
+
+class LlmTestOut(BaseModel):
+    """Sanitized result of an OpenAI-compatible connectivity probe."""
+
+    ok: bool
+    latency_ms: int
+    reply_preview: str = ""
+    error: str | None = None

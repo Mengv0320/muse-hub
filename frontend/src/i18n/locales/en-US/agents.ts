@@ -901,5 +901,22 @@ export default {
   "agents.0900": "Search file name or path, press Enter",
   "agents.0901": "What should I call you? (e.g. Boss / nickname)",
   "agents.0902": "PDF Preview",
-  "agents.0903": "Forward note (optional)"
+  "agents.0903": "Forward note (optional)",
+  "agents.0904": "OpenAI-Compatible API (any provider)",
+  "agents.0905": "DeepSeek / OpenAI / Claude / Ollama · bring your own API key",
+  "agents.0906": "Quick-fill provider presets",
+  "agents.0912": "Base URL",
+  "agents.0913": "e.g. https://api.deepseek.com/v1",
+  "agents.0914": "Only http:// or https:// is supported; no /chat/completions suffix needed",
+  "agents.0915": "API Key",
+  "agents.0916": "Saved encrypted; leave blank to keep it",
+  "agents.0917": "Enter API Key (optional for local Ollama)",
+  "agents.0918": "Model ID",
+  "agents.0919": "e.g. deepseek-chat",
+  "agents.0920": "Test Connection",
+  "agents.0921": "Testing…",
+  "agents.0922": "Connected · {ms}ms",
+  "agents.0923": "Connection failed. Check the settings.",
+  "agents.0924": "Please enter a Base URL",
+  "agents.0925": "Please enter a Model ID"
 } as const

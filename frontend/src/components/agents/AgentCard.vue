@@ -90,6 +90,7 @@ function pick(action: 'login' | 'edit' | 'browse') {
       <span>{{ transportText }}</span>
       <span class="text-[#D4D4D8]">·</span>
       <span>{{ agent.muse_proxy_url ? $t('agents.0063') : $t('agents.0064') }}</span>
+      <span v-if="!isDirect && agent.transport === 'hosted' && agent.model_id" class="ml-1 max-w-[140px] truncate rounded-full bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10.5px] text-[#047857]">{{ agent.model_id }}</span>
     </div>
 
     <AgentQuotaInline v-if="isDirect && agent.has_muse_cookie" :agent-id="agent.id" @open-detail="emit('openQuota', agent.id)" />

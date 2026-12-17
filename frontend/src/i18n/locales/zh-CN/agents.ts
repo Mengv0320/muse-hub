@@ -901,5 +901,22 @@ export default {
   "agents.0900": "搜索文件名或路径，回车检索",
   "agents.0901": "希望怎么称呼我（如：老板 / 昵称）",
   "agents.0902": "PDF 预览",
-  "agents.0903": "转发说明（可选）"
+  "agents.0903": "转发说明（可选）",
+  "agents.0904": "OpenAI 兼容 API（任意厂商）",
+  "agents.0905": "DeepSeek / OpenAI / Claude / Ollama · 自备 API Key，即填即用",
+  "agents.0906": "快速填入厂商预设",
+  "agents.0912": "Base URL",
+  "agents.0913": "例如 https://api.deepseek.com/v1",
+  "agents.0914": "仅支持 http:// 或 https://，无需填写 /chat/completions",
+  "agents.0915": "API Key",
+  "agents.0916": "已加密保存，留空保持不变",
+  "agents.0917": "填写 API Key（本地 Ollama 可留空）",
+  "agents.0918": "Model ID",
+  "agents.0919": "例如 deepseek-chat",
+  "agents.0920": "测试连接",
+  "agents.0921": "测试连接中…",
+  "agents.0922": "连接成功 · {ms}ms",
+  "agents.0923": "连接失败，请检查配置",
+  "agents.0924": "请填写 Base URL",
+  "agents.0925": "请填写 Model ID"
 } as const

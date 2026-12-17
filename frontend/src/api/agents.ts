@@ -8,6 +8,8 @@ import type {
   AgentMuseQuotaRowOut,
   AgentOut,
   AgentTokenOut,
+  LlmTestOut,
+  LlmTestRequest,
   MetaSessionItem,
   PageData,
 } from '@/types/muse'
@@ -25,6 +27,8 @@ export const agentApi = {
     apiRequest<AgentCreated>('/api/agents', { method: 'POST', body: JSON.stringify(body) }),
   update: (id: number, body: Record<string, unknown>) =>
     apiRequest<AgentOut>(`/api/agents/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  testLlm: (body: LlmTestRequest) =>
+    apiRequest<LlmTestOut>('/api/agents/test-llm', { method: 'POST', body: JSON.stringify(body) }),
   updateMuseCredentials: (id: number, body: Record<string, unknown>) =>
     apiRequest<AgentOut>(`/api/agents/${id}/muse-credentials`, {
       method: 'PUT',

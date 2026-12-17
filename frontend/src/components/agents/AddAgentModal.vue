@@ -6,8 +6,9 @@ import { useOverlayLayer } from '@/components/layout/overlayLayer'
 import { X, Globe, Trash2, Eye, Sparkles, Cpu, ChevronDown } from 'lucide-vue-next'
 import { agentApi } from '@/api/agents'
 import { ApiError } from '@/api/client'
-import { ROLE_PRESETS, type RolePreset } from '@/constants/rolePresets'
+import { getRolePresets, type RolePreset } from '@/constants/rolePresets'
 import HandshakePromptCard from '@/components/agents/HandshakePromptCard.vue'
+import HostedLlmSettingsPane from '@/components/agents/HostedLlmSettingsPane.vue'
 import MuseDirectSessionSettings from '@/components/agents/MuseDirectSessionSettings.vue'
 import type { AgentCreated, AgentOut, AgentTransport, ChannelOut } from '@/types/muse'
 import { cleanCookie, useAgentCredentialForm } from './agentCredentialForm'
@@ -16,9 +17,10 @@ const props = defineProps<{ open: boolean; editingAgent: AgentOut | null; latest
 
 const emit = defineEmits<{ (e: 'close'): void; (e: 'saved', msg: string): void; (e: 'openCloudLogin', agent: AgentOut): void }>()
 
-const { handle, displayName, role, transport, modelId, systemPrompt, museCookie, museProxyUrl, museSessionId, sessionMode, proactiveTarget, proactiveChannelId, approvalPolicy } = toRefs(reactive(createAgentFormDefaults()))
+const { handle, displayName, role, transport, modelId, llmBaseUrl, llmApiKey, systemPrompt, museCookie, museProxyUrl, museSessionId, sessionMode, proactiveTarget, proactiveChannelId, approvalPolicy } = toRefs(reactive(createAgentFormDefaults()))
 const showDevModes = ref(false)
 const selectedPresetKey = ref('')
+const rolePresets = computed(() => getRolePresets())
 const promptPreviewText = ref('')
 const previewLoading = ref(false)
 const { onCookiePaste, proxyError } = useAgentCredentialForm(museCookie, museProxyUrl)
@@ -80,7 +82,7 @@ async function removeCurrentAgent() {
 watch(() => [props.open, props.editingAgent], () => {
   errorMsg.value = ''; createdResult.value = null; showDevModes.value = false; selectedPresetKey.value = ''; promptPreviewText.value = ''
   const a = props.editingAgent
-  handle.value = a?.handle ?? ''; displayName.value = a?.display_name ?? ''; role.value = a?.role || 'worker'; systemPrompt.value = a?.system_prompt || ''; transport.value = a?.transport ?? 'muse_direct'; modelId.value = 'gpt-4o-mini'
+  handle.value = a?.handle ?? ''; displayName.value = a?.display_name ?? ''; role.value = a?.role || 'worker'; systemPrompt.value = a?.system_prompt || ''; transport.value = a?.transport ?? 'muse_direct'; modelId.value = a?.model_id || 'gpt-4o-mini'; llmBaseUrl.value = a?.llm_base_url || ''; llmApiKey.value = ''
   museCookie.value = ''; museProxyUrl.value = a?.muse_proxy_url || ''; museSessionId.value = a?.muse_session_id || ''; sessionMode.value = a?.session_mode || 'side_chat'; proactiveTarget.value = a?.proactive_target || 'dm'; proactiveChannelId.value = a?.proactive_channel_id ?? null; approvalPolicy.value = a?.approval_policy ?? 'manual'
 })
 
@@ -94,6 +96,11 @@ async function submit() {
         display_name: displayName.value.trim() || props.editingAgent.display_name,
         role: role.value.trim() || props.editingAgent.role,
         system_prompt: systemPrompt.value.trim(),
+        ...(props.editingAgent.transport === 'hosted' ? {
+          model_id: modelId.value.trim() || 'default',
+          llm_base_url: llmBaseUrl.value.trim() || null,
+          ...(llmApiKey.value.trim() ? { llm_api_key: llmApiKey.value.trim() } : {}),
+        } : {}),
         ...(props.editingAgent.transport === 'muse_direct' ? {
           session_mode: sessionMode.value,
           proactive_target: proactiveTarget.value,
@@ -136,6 +143,8 @@ async function submit() {
     }
     if (transport.value === 'hosted') {
       payload.model_id = modelId.value.trim() || 'default'
+      payload.llm_base_url = llmBaseUrl.value.trim() || null
+      if (llmApiKey.value.trim()) payload.llm_api_key = llmApiKey.value.trim()
     } else if (transport.value === 'muse_direct') {
       payload.muse_cookie = cleanCookie(museCookie.value) || null
       payload.muse_proxy_url = museProxyUrl.value.trim() || null
@@ -199,8 +208,8 @@ async function submit() {
               <div class="text-[11px] text-[#52525B]">{{ $t('agents.0020') }}</div>
             </button>
             <button type="button" class="p-2.5 rounded-lg border text-left transition space-y-1" :class="transport === 'hosted' ? 'border-[#2563EB] bg-[#F4F4F5]/70 ring-1 ring-[#18181B]' : 'border-[#EAEAEF] hover:bg-[#F7F7F8]'" @click="transport = 'hosted'">
-              <div class="flex items-center gap-1.5 font-semibold text-[#111113]"><Cpu class="w-3.5 h-3.5 text-[#10B981]" />{{ $t('agents.0021') }}</div>
-              <div class="text-[11px] text-[#52525B]">{{ $t('agents.0022') }}</div>
+              <div class="flex items-center gap-1.5 font-semibold text-[#111113]"><Cpu class="w-3.5 h-3.5 text-[#10B981]" />{{ $t('agents.0904') }}</div>
+              <div class="text-[11px] text-[#52525B]">{{ $t('agents.0905') }}</div>
             </button>
           </div>
           <button type="button" class="inline-flex min-h-10 items-center gap-1 text-[11px] text-[#8A8A93] hover:text-[#2563EB] sm:min-h-0" @click="showDevModes = !showDevModes">
@@ -242,10 +251,7 @@ async function submit() {
           <MuseDirectSessionSettings :agent-id="editingAgent?.id ?? null" :channels="channels" v-model:session-mode="sessionMode" v-model:proactive-target="proactiveTarget" v-model:proactive-channel-id="proactiveChannelId" v-model:muse-session-id="museSessionId" />
         </template>
 
-        <div v-else-if="transport === 'hosted'" class="space-y-1">
-          <label class="text-[#52525B] font-medium">{{ $t('agents.0039') }}</label>
-          <input v-model="modelId" :placeholder="$t('agents.0896')" class="min-h-10 w-full px-3 py-2 rounded-md border border-[#EAEAEF] focus:outline-none focus:border-[#2563EB]" />
-        </div>
+        <HostedLlmSettingsPane v-else-if="transport === 'hosted'" v-model:base-url="llmBaseUrl" v-model:api-key="llmApiKey" v-model:model-id="modelId" :has-saved-key="!!editingAgent?.has_llm_api_key" :agent-id="editingAgent?.id ?? null" />
 
         <div class="space-y-1.5">
           <div class="flex items-center justify-between gap-2">
@@ -255,7 +261,7 @@ async function submit() {
             </button>
           </div>
           <div class="flex flex-wrap gap-1.5">
-            <button v-for="p in ROLE_PRESETS" :key="p.key" type="button" class="min-h-10 px-2 py-0.5 rounded-full text-[11px] border transition sm:min-h-0" :class="selectedPresetKey === p.key ? 'bg-[#18181B] border-[#2563EB] text-white font-medium shadow-sm' : 'border-[#EAEAEF] bg-[#F4F4F5] text-[#2563EB] hover:bg-[#EAEAEF]'" @click="applyPreset(p)">
+            <button v-for="p in rolePresets" :key="p.key" type="button" class="min-h-10 px-2 py-0.5 rounded-full text-[11px] border transition sm:min-h-0" :class="selectedPresetKey === p.key ? 'bg-[#18181B] border-[#2563EB] text-white font-medium shadow-sm' : 'border-[#EAEAEF] bg-[#F4F4F5] text-[#2563EB] hover:bg-[#EAEAEF]'" @click="applyPreset(p)">
               {{ p.label }}
             </button>
           </div>

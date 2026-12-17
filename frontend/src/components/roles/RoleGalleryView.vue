@@ -7,7 +7,7 @@ import { agentApi } from '@/api/agents'
 import { workspaceApi } from '@/api/workspace'
 import { rolePresetApi } from '@/api/role-presets'
 import { ApiError } from '@/api/client'
-import { ROLE_PRESETS, loadCustomRolePresets, saveCustomRolePresets, type RolePreset } from '@/constants/rolePresets'
+import { getRolePresets, loadCustomRolePresets, saveCustomRolePresets, type RolePreset } from '@/constants/rolePresets'
 import type { AgentOut } from '@/types/muse'
 import type { ChannelOut } from '@/types/channels'
 import type { RolePresetOut } from '@/types/roles'
@@ -47,7 +47,7 @@ const activeTab = ref<'roles' | 'playbooks'>('roles')
 watch([query, activeRole, activeTag], () => writeRoleFilters({ query: query.value, role: activeRole.value, tag: activeTag.value }))
 const allPresets = computed(() => {
   const seen = new Set<string>()
-  return [...serverPresets.value, ...ROLE_PRESETS].filter((p) => {
+  return [...serverPresets.value, ...getRolePresets()].filter((p) => {
     if (seen.has(p.key)) return false
     seen.add(p.key)
     return true

@@ -11,6 +11,7 @@ from sqlalchemy import or_, select, update
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.exceptions import ConflictError, ForbiddenError
+from app.core.security import decrypt_secret
 from app.models import Agent, AgentRun, AgentRunStep, ChannelMember, Message, Task
 from app.models.base import utcnow
 from app.realtime.hub import manager
@@ -66,12 +67,81 @@ def _add_step(db, run_id: int, kind: str, detail: dict) -> None:
                         detail_json=json.dumps(detail, ensure_ascii=False, default=str)))
 
 
-def _build_messages(agent: Agent, task: Task, context: dict) -> list[dict]:
+def _resolve_llm_config(agent: Agent) -> tuple[str, str]:
+    """Resolve one agent's endpoint and key with legacy settings fallback."""
+    base_url = (getattr(agent, "llm_base_url", None) or settings.wb2api_base_url or "").strip().rstrip("/")
+    if not base_url:
+        raise ValueError("未配置 API Base URL")
+    if not base_url.endswith("/chat/completions"):
+        base_url = f"{base_url}/chat/completions"
+    if getattr(agent, "llm_api_key_enc", None):
+        api_key = decrypt_secret(agent.llm_api_key_enc) or ""
+    else:
+        api_key = settings.wb2api_api_key or ""
+    return base_url, api_key
+
+
+def _clip_text(value: object, limit: int) -> str:
+    """Collapse whitespace and truncate one prompt line."""
+    return " ".join(str(value or "").split())[:limit]
+
+
+def _history_messages(agent: Agent, context: dict, trigger_id: int | None = None) -> list[dict]:
+    """Convert the latest non-system tier3 messages into chat history."""
+    messages: list[dict] = []
+    for item in (context.get("tier3") or [])[-8:]:
+        if trigger_id is not None and item.get("id") == trigger_id:
+            continue
+        if item.get("msg_type") in ("system", "secret_receipt") or item.get("sender_type") == "system":
+            continue
+        content = _clip_text(item.get("content"), 800)
+        if not content:
+            continue
+        if item.get("sender_type") == "agent" and item.get("sender_id") == agent.id:
+            messages.append({"role": "assistant", "content": content})
+        else:
+            name = item.get("sender_name") or item.get("sender_id") or "user"
+            messages.append({"role": "user", "content": f"{name}: {content}"})
+    return messages
+
+
+def _system_prompt(agent: Agent, context: dict) -> str:
+    """Build a compact system prompt from persona, rules and memory."""
+    parts = [agent.system_prompt or f"你是 Muse Hub 的智能体 @{agent.handle}，请简洁回答问题。"]
+    rules = [_clip_text(item.get("content"), 120) for item in (context.get("tier1") or [])[:5]]
+    if rules:
+        parts.append("【长期规则】\n" + "\n".join(f"- {rule}" for rule in rules if rule))
+    memories = [_clip_text(item.get("content"), 120) for item in (context.get("personal_memory") or [])[:8]]
+    if memories:
+        parts.append("【个人记忆】\n" + "\n".join(f"- {memory}" for memory in memories if memory))
+    return "\n\n".join(parts)
+
+
+def _build_messages(agent: Agent, task: Task, context: dict, discussion: str = "") -> list[dict]:
     """Compose a compact chat prompt from the three-tier context."""
-    system = agent.system_prompt or f"你是 Muse Hub 的智能体 @{agent.handle}，请用中文简洁回答问题。"
-    context_text = json.dumps(context, ensure_ascii=False, default=str)
-    user = f"任务：{task.title}\n要求：{task.instruction}\n\n频道上下文：{context_text}"
-    return [{"role": "system", "content": system}, {"role": "user", "content": user[:20000]}]
+    if getattr(task, "id", None) is not None:
+        current = f"【任务 #{task.id}】{task.title}\n要求：{task.instruction}"
+    else:
+        current = str(getattr(task, "instruction", "") or "")
+    if discussion:
+        current = f"{current}\n\n{discussion}"
+    trigger_id = context.get("trigger_message_id")
+    return [
+        {"role": "system", "content": _system_prompt(agent, context)},
+        *_history_messages(agent, context, trigger_id),
+        {"role": "user", "content": current[:20000]},
+    ]
+
+
+def _llm_error_for_status(status_code: int) -> str:
+    """Translate an upstream status without exposing request secrets."""
+    if status_code in (401, 402):
+        return "API Key 无效或余额不足 (HTTP 401/402)"
+    if status_code == 429:
+        return "上游触发限流 (HTTP 429)"
+    if status_code >= 500:
+        return f"上游服务错误 (HTTP {status_code})"
+    return f"上游请求失败 (HTTP {status_code})"
 
 
 def _reply_text(payload: dict) -> str:
@@ -86,16 +156,19 @@ def _reply_text(payload: dict) -> str:
 
 
 async def _call_wb2api(agent: Agent, task: Task, context: dict) -> str:
-    """Call the configured wb2api /chat/completions endpoint with a timeout."""
-    url = settings.wb2api_base_url.rstrip("/") + "/chat/completions"
+    """Call the agent's OpenAI-compatible chat-completions endpoint."""
+    url, api_key = _resolve_llm_config(agent)
     headers = {"Content-Type": "application/json"}
-    if settings.wb2api_api_key:
-        headers["Authorization"] = f"Bearer {settings.wb2api_api_key}"
-    body = {"model": agent.model_id or "default", "messages": _build_messages(agent, task, context)}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    discussion = str(context.get("discussion_turn") or "")
+    body = {"model": agent.model_id or "default",
+            "messages": _build_messages(agent, task, context, discussion)}
     async with httpx.AsyncClient(timeout=settings.wb2api_timeout_seconds) as client:
         response = await client.post(url, json=body, headers=headers)
-        response.raise_for_status()
-        return _reply_text(response.json())
+    if response.status_code >= 400:
+        raise RuntimeError(_llm_error_for_status(response.status_code))
+    return _reply_text(response.json())
 
 
 def _prepare_run(db, run: AgentRun, agent: Agent) -> tuple[Task, str, dict] | None:
@@ -124,6 +197,9 @@ def _prepare_run(db, run: AgentRun, agent: Agent) -> tuple[Task, str, dict] | No
     agent.progress = 5
     thread_id = trigger.thread_id if trigger is not None else None
     context = context_service.get_context(db, run.channel_id, thread_id)
+    context["trigger_message_id"] = run.trigger_message_id
+    if run.trigger_type == "discuss":
+        context["discussion_turn"] = discussion_service.build_turn_block(db, run, trigger)
     _add_step(db, run.id, "context", {"channel_id": run.channel_id, "tier1": len(context["tier1"]),
                                       "tier2": len(context["tier2"]), "tier3": len(context["tier3"])})
     db.commit()
@@ -155,6 +231,8 @@ async def _finish_success(db, run: AgentRun, agent: Agent, task: Task, lease_tok
         db, agent, run.channel_id, AgentMessageIn(content=reply, task_id=task.id)
     )
     await bridge_service.broadcast_message_result(db, message, result)
+    if run.trigger_type == "discuss":
+        discussion_service.finalize_discussion(db, run, agent, message)
     completed = None
     if task.id is not None:
         payload = TaskCompleteIn(lease_token=lease_token, status="done", result_summary=reply[:2000])

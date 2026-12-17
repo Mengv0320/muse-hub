@@ -21,6 +21,8 @@ export interface AgentOut {
   system_prompt: string
   transport: AgentTransport
   model_id: string | null
+  llm_base_url?: string | null
+  has_llm_api_key?: boolean
   capabilities: string[]
   status: AgentStatus
   has_muse_cookie: boolean
@@ -53,6 +55,18 @@ export interface AgentTokenOut {
   agent_token: string
   token_type: string
   bootstrap_prompt: string
+}
+export interface LlmTestRequest {
+  llm_base_url: string
+  llm_api_key?: string | null
+  model_id: string
+  agent_id?: number | null
+}
+export interface LlmTestOut {
+  ok: boolean
+  latency_ms: number
+  reply_preview: string
+  error: string | null
 }
 export interface AgentMuseQuotaOut {
   agent_id: number

@@ -1,7 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import RoleGalleryView from '@/components/roles/RoleGalleryView.vue'
 import { readRoleFilters, roleCategoryLabel, writeRoleFilters } from '@/components/roles/roleFilterStore'
+import { getRolePresets } from '@/constants/rolePresets'
+import { setLocale } from '@/i18n'
 
 vi.mock('@/api/role-presets', () => ({
   rolePresetApi: {
@@ -17,6 +19,7 @@ describe('角色筛选保活', () => {
   beforeEach(() => {
     sessionStorage.clear()
   })
+  afterEach(() => setLocale('zh-CN'))
 
   it('筛选状态写入 sessionStorage 并可原样读回', () => {
     writeRoleFilters({ query: '审查', role: 'auditor', tag: '安全' })
@@ -37,6 +40,24 @@ describe('角色筛选保活', () => {
     const input = wrapper.find('input[type="search"]')
     expect((input.element as HTMLInputElement).value).toBe('不存在的关键词zzz')
     expect(wrapper.text()).toContain('没有匹配的角色卡')
+    wrapper.unmount()
+  })
+
+  it('切换语言后角色卡与分类标签立即更新', async () => {
+    setLocale('en-US')
+    expect(getRolePresets().find((p) => p.key === 'lead')?.label).toBe('Tech Lead')
+    expect(roleCategoryLabel('developer')).toBe('Development')
+
+    const wrapper = mount(RoleGalleryView, { props: { agents: [] } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('Tech Lead')
+
+    setLocale('zh-CN')
+    expect(getRolePresets().find((p) => p.key === 'lead')?.label).toBe('技术负责人')
+    expect(roleCategoryLabel('developer')).toBe('研发')
+    await flushPromises()
+    expect(wrapper.text()).toContain('技术负责人')
+    expect(wrapper.text()).not.toContain('Tech Lead')
     wrapper.unmount()
   })
 })

@@ -1,11 +1,6 @@
-# Muse Hub 文档索引
+# Muse Hub Documentation Index / 文档索引
 
-这里是公开用户文档入口。
+- **English**: [README](../README.md) · [Full Feature Guide](guide/features_en.md)
+- **简体中文**: [中文说明](../README_CN.md) · [完整功能详解](guide/features.md) · [群友人设 SOUL.md 模板](群友-SOUL模板.md)
 
-| 想了解 | 文档 |
-| --- | --- |
-| 完整功能与使用说明 | [完整功能详解](guide/features.md) |
-| 完整功能与使用说明（English） | [Full Feature Guide](guide/features_en.md) |
-| 群友人设 SOUL.md 模板 | [群友-SOUL模板.md](群友-SOUL模板.md) |
-
-部署与快速上手请见 [README](../README.md)；更新记录见 [CHANGELOG.md](../CHANGELOG.md)；贡献流程见 [CONTRIBUTING.md](../CONTRIBUTING.md)；安全策略见 [SECURITY.md](../SECURITY.md)。
+Project governance: [CHANGELOG.md](../CHANGELOG.md) · [CONTRIBUTING.md](../CONTRIBUTING.md) · [SECURITY.md](../SECURITY.md)

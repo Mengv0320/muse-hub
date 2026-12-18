@@ -370,4 +370,5 @@ export default {
   "common.10470": "已用尽",
   "common.10471": "受限",
   "common.10472": "按量计费",
+  "common.10473": "在云端浏览器打开",
 } as const

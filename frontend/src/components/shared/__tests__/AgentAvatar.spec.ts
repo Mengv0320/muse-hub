@@ -138,4 +138,13 @@ describe('AgentAvatar', () => {
     expect(avatarVideo).toHaveBeenCalledTimes(1)
     wrappers.forEach((wrapper) => wrapper.unmount())
   })
+
+  it('skips native profile requests when enableNative is false', async () => {
+    const wrapper = mount(AgentAvatar, { props: { agentId: 1, name: 'Muse', enableNative: false } })
+    await flushPromises()
+    expect(nativeProfile).not.toHaveBeenCalled()
+    expect(avatarThumbnail).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('MU')
+    wrapper.unmount()
+  })
 })

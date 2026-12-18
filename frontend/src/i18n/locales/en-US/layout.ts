@@ -73,5 +73,6 @@ export default {
   "layout.0072": "Role card template library (apply a persona in one click)",
   "layout.0073": "System settings & mobile alert Webhook",
   "layout.0074": "New group chat or connect a Muse",
-  "layout.0075": "Connecting to Muse Hub..."
+  "layout.0075": "Connecting to Muse Hub...",
+  "layout.0076": "Your session has expired. Please sign in again."
 } as const

@@ -5,6 +5,7 @@ import {
   ExternalLink, ShieldAlert, ShieldCheck, CheckCircle2, XCircle, Terminal, Sparkles, ChevronDown, BellRing,
 } from 'lucide-vue-next'
 import type { InteractionOut, TaskOut } from '@/types/muse'
+import { cloudLoginApi } from '@/api/cloud-login'
 
 const props = defineProps<{
   interaction?: InteractionOut
@@ -20,6 +21,24 @@ const pinInput = ref('')
 const noteInput = ref('')
 const showExtra = ref(false)
 const submitting = ref(false)
+const cloudStarting = ref(false)
+const cloudError = ref('')
+
+async function openCredentialCardInCloud() {
+  if (!props.interaction?.action_url || cloudStarting.value) return
+  cloudStarting.value = true
+  cloudError.value = ''
+  try {
+    const session = await cloudLoginApi.start(
+      props.interaction.agent_id, 'browse', false, props.interaction.action_url,
+    )
+    if (session.vnc_url) window.open(session.vnc_url, '_blank', 'noopener,noreferrer')
+  } catch (err) {
+    cloudError.value = err instanceof Error ? err.message : String(err)
+  } finally {
+    cloudStarting.value = false
+  }
+}
 
 const taskStatusMeta = computed(() => {
   const s = props.task?.status
@@ -166,6 +185,14 @@ function statusText(status: InteractionOut['status']): string {
         <span>{{ $t('common.0021') }}</span>
         <ExternalLink class="w-3 h-3" />
       </a>
+      <button
+        v-if="interaction.kind === 'external_action' && interaction.action_url?.includes('browser-credentials')"
+        type="button"
+        :disabled="cloudStarting"
+        class="ml-3 inline-flex items-center gap-1 text-xs text-[#2563EB] hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
+        @click="openCredentialCardInCloud"
+      >{{ $t('common.10473') }}</button>
+      <p v-if="cloudError" class="text-[11px] text-[#DC2626]">{{ cloudError }}</p>
 
       <template v-if="interaction.status === 'pending'">
         <div v-if="interaction.kind === 'muse_native_approval'" class="flex flex-wrap items-center gap-2 pt-1 text-xs">

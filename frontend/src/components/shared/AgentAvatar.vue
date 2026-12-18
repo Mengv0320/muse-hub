@@ -40,12 +40,14 @@ const props = withDefaults(defineProps<{
   agentStatus?: AgentStatus | null
   agentStep?: string | null
   agentProgress?: number | null
+  enableNative?: boolean
 }>(), {
   name: '',
   toneClass: '',
   agentStatus: null,
   agentStep: null,
   agentProgress: null,
+  enableNative: true,
 })
 
 const avatar = ref<AvatarState | null>(null)
@@ -82,6 +84,7 @@ function releaseMedia(): void {
 }
 
 async function refreshMedia(): Promise<void> {
+  if (!props.enableNative) return
   const seq = ++mediaSeq
   const p = previewAsset.value
   const v = videoAsset.value
@@ -125,13 +128,14 @@ async function load(): Promise<void> {
   mediaSeq += 1
   previewKey = ''
   releaseMedia()
+  if (!props.enableNative) return
   const next = await loadAgentAvatar(props.agentId)
   if (seq !== requestSeq || !next) return
   avatar.value = next
   await refreshMedia()
 }
 
-watch(() => props.agentId, load, { immediate: true })
+watch([() => props.agentId, () => props.enableNative], load, { immediate: true })
 watch(avatarMotionEnabled, refreshMedia)
 watch(scene, () => { if (avatar.value) void refreshMedia() })
 onBeforeUnmount(() => {

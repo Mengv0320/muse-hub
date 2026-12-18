@@ -73,5 +73,6 @@ export default {
   "layout.0072": "角色卡模板库（一键赋予人设）",
   "layout.0073": "系统设置与手机告警 Webhook",
   "layout.0074": "新建群聊或接入 Muse",
-  "layout.0075": "正在连接 Muse Hub..."
+  "layout.0075": "正在连接 Muse Hub...",
+  "layout.0076": "登录状态已过期，请重新登录"
 } as const

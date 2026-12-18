@@ -7,6 +7,7 @@ import ChatSearchBar from '@/components/chat/ChatSearchBar.vue'
 import ChatMessageFeed from '@/components/chat/ChatMessageFeed.vue'
 import LiveProgressBar from '@/components/chat/LiveProgressBar.vue'
 import MediaLightboxModal from '@/components/chat/MediaLightboxModal.vue'
+import { useWsStore } from '@/stores/ws'
 import type { AgentOut, ChannelOut, InteractionOut, MessageOut, TaskOut } from '@/types/muse'
 
 const props = defineProps<{
@@ -18,6 +19,7 @@ const props = defineProps<{
   ownerName: string
   hasMoreMessages?: boolean
   loadingOlder?: boolean
+  loadingMessages?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -56,6 +58,7 @@ const highlightedMsgId = ref<number | null>(null)
 const dragDepth = ref(0)
 const isFileDragOver = ref(false)
 const stageRef = ref<HTMLElement | null>(null)
+const ws = useWsStore()
 
 const channelMembers = computed(() => {
   if (!props.channel) return []
@@ -156,6 +159,11 @@ async function onFileDrop(evt: DragEvent) {
       @toggle-drawer="emit('toggleDrawer')"
     />
 
+    <div v-if="ws.reconnecting" class="flex items-center justify-center gap-2 border-b border-[#FDE68A] bg-[#FEF3C7] px-3 py-1 text-[11px] text-[#92400E]">
+      {{ $t('chat.0248') }}
+      <button type="button" class="font-semibold underline underline-offset-2" @click="ws.reconnectNow()">{{ $t('chat.0249') }}</button>
+    </div>
+
     <ChatSearchBar v-if="searchOpen" v-model="searchQuery" :total="searchMatches.length" :cursor="matchCursor" @step="stepSearch" @close="closeSearch" />
 
     <ChatMessageFeed
@@ -168,6 +176,7 @@ async function onFileDrop(evt: DragEvent) {
       :owner-name="ownerName"
       :has-more-messages="hasMoreMessages"
       :loading-older="loadingOlder"
+      :loading-messages="loadingMessages"
       :highlighted-msg-id="highlightedMsgId"
       @load-older="emit('loadOlder')"
       @open-add-agent="emit('openAddAgent')"

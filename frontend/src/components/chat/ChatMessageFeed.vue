@@ -35,11 +35,11 @@ const emit = defineEmits<{
   (e: 'deleteMessage', messageId: number): void
   (e: 'createTaskFromMessage', msg: MessageOut): void
   (e: 'respondInteraction', payload: { id: number; action: 'approve' | 'reject' | 'continue' | 'decide'; choice_id?: string; note?: string; pin?: string }): void
+  (e: 'openCloud', payload: { agentId: number; url: string }): void
   (e: 'quote', payload: { sender: string; content: string }): void
   (e: 'previewImage', url: string): void
   (e: 'previewVideo', payload: { url: string; filename: string }): void
 }>()
-
 const feedRef = ref<HTMLElement | null>(null)
 const listRef = ref<HTMLElement | null>(null)
 const isNearBottom = ref(true)
@@ -271,7 +271,7 @@ defineExpose({ scrollToBottom, jumpToMessage, firstVisibleId: () => firstVisible
                 <span class="tabular-nums shrink-0">{{ formatChatTime(msg.created_at) }}</span>
               </div>
 
-              <FeishuCard v-if="msg.msg_type === 'approval' && interactionByMessageId.get(msg.id)" :interaction="interactionByMessageId.get(msg.id)" @respond="emit('respondInteraction', $event)" />
+              <FeishuCard v-if="msg.msg_type === 'approval' && interactionByMessageId.get(msg.id)" :interaction="interactionByMessageId.get(msg.id)" @respond="emit('respondInteraction', $event)" @open-cloud="emit('openCloud', $event)" />
               <FeishuCard
                 v-else-if="msg.msg_type === 'task_card' && msg.task_id && taskById.get(msg.task_id)"
                 :task="taskById.get(msg.task_id)"

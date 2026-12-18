@@ -15,6 +15,7 @@ type RespondPayload = { id: number; action: 'approve' | 'reject' | 'continue' | 
 const props = defineProps<{ interactions: InteractionOut[]; channels: ChannelOut[]; agents: AgentOut[] }>()
 const emit = defineEmits<{
   (e: 'respond', payload: RespondPayload): void
+  (e: 'openCloud', payload: { agentId: number; url: string }): void
   (e: 'jumpChannel', channelId: number): void
   (e: 'openVm', agent: AgentOut): void
   (e: 'refresh'): void
@@ -179,7 +180,7 @@ function onApprovalSaved(result: { approved: boolean; saved: boolean; agentId: n
                 </div>
               </div>
               <div class="relative">
-                <FeishuCard :interaction="item" :class="busyId === item.id ? 'pointer-events-none opacity-50' : ''" @respond="respondNow(item, $event)" />
+                <FeishuCard :interaction="item" :class="busyId === item.id ? 'pointer-events-none opacity-50' : ''" @respond="respondNow(item, $event)" @open-cloud="emit('openCloud', $event)" />
                 <div v-if="busyId === item.id" class="absolute inset-0 z-10 flex items-center justify-center gap-1.5 rounded-2xl bg-white/80">
                   <Loader2 class="w-4 h-4 animate-spin text-[#52525B]" /><span class="text-xs text-[#52525B]">{{ $t('tasks.0098') }}</span>
                 </div>

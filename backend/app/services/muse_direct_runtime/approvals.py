@@ -176,17 +176,18 @@ def sync_agent_approvals(db, agent: Agent) -> list[InteractionRequest]:
     db.commit()
     return created
 
-def _sync_agent_in_thread(agent_id: int) -> tuple[bool, list[int]]:
+def _sync_agent_in_thread(agent_id: int) -> tuple[bool, list[int], list[int]]:
     """Run blocking Sentinel poll for one agent in a worker thread with its own session."""
     with SessionLocal() as db:
         agent = db.get(Agent, agent_id)
         if agent is None:
-            return False, []
+            return False, [], []
         was_auth_expired = agent.status == "auth_expired"
         created = sync_agent_approvals(db, agent)
-        created.extend(sync_agent_credential_cards(db, agent))
+        credential_cards, resolved_cards = sync_agent_credential_cards(db, agent)
+        created.extend(credential_cards)
         auth_changed = agent.status == "auth_expired" and not was_auth_expired
-        return auth_changed, [item.id for item in created]
+        return auth_changed, [item.id for item in created], [item.id for item in resolved_cards]
 
 async def sync_approvals_once() -> int:
     """Poll every direct agent without blocking the asyncio event loop."""
@@ -198,10 +199,10 @@ async def sync_approvals_once() -> int:
     for idx, agent_id in enumerate(agent_ids):
         if idx > 0:
             await asyncio.sleep(0.4)
-        auth_changed, created_ids = await asyncio.to_thread(_sync_agent_in_thread, agent_id)
+        auth_changed, created_ids, resolved_ids = await asyncio.to_thread(_sync_agent_in_thread, agent_id)
         if auth_changed and await _try_auto_refresh(agent_id):
             continue
-        if not auth_changed and not created_ids:
+        if not auth_changed and not created_ids and not resolved_ids:
             continue
         with SessionLocal() as db:
             agent = db.get(Agent, agent_id)
@@ -221,6 +222,15 @@ async def sync_approvals_once() -> int:
                 await manager.broadcast(interaction.channel_id, "agent.status", {
                     "agent_id": agent.id, "handle": agent.handle, "status": agent.status,
                     "current_step": agent.current_step, "progress": agent.progress,
+                })
+            for interaction_id in resolved_ids:
+                interaction = db.get(InteractionRequest, interaction_id)
+                if interaction is None:
+                    continue
+                await manager.broadcast(interaction.channel_id, "interaction.resolved", {
+                    "interaction_id": interaction.id, "status": interaction.status,
+                    "action": "continue", "agent_id": interaction.agent_id,
+                    "task_id": interaction.task_id, "decision_note": interaction.decision_note,
                 })
             count += len(created_ids)
     return count

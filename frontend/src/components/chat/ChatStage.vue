@@ -45,6 +45,7 @@ const emit = defineEmits<{
   (e: 'retryMessage', payload: { messageId: number; agentId?: number }): void
   (e: 'toast', payload: { text: string; tone: 'info' | 'success' | 'error' }): void
   (e: 'respondInteraction', payload: { id: number; action: 'approve' | 'reject' | 'continue' | 'decide'; choice_id?: string; note?: string; pin?: string }): void
+  (e: 'openCloud', payload: { agentId: number; url: string }): void
 }>()
 
 const feedRef = ref<InstanceType<typeof ChatMessageFeed> | null>(null)
@@ -189,6 +190,7 @@ async function onFileDrop(evt: DragEvent) {
       @delete-message="emit('deleteMessage', $event)"
       @create-task-from-message="emit('createTaskFromMessage', $event)"
       @respond-interaction="emit('respondInteraction', $event)"
+      @open-cloud="emit('openCloud', $event)"
       @quote="onQuote"
       @preview-image="lightboxUrl = $event"
       @preview-video="videoPreview = $event; lightboxUrl = null"

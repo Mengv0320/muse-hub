@@ -130,11 +130,12 @@ def _credential_events(agent: Agent, session_id: str | None) -> list[dict]:
         return []
 
 
-def sync_agent_credential_cards(db, agent: Agent) -> list[InteractionRequest]:
+def sync_agent_credential_cards(db, agent: Agent) -> tuple[list[InteractionRequest], list[InteractionRequest]]:
     """Sync an agent's Secure Store cards from every channel-scoped session."""
     if agent.status == "auth_expired" or not agent.muse_cookie_enc:
-        return []
-    touched: list[InteractionRequest] = []
+        return [], []
+    created: list[InteractionRequest] = []
+    resolved: list[InteractionRequest] = []
     for session_id, channel in _credential_sources(db, agent):
         for event in _credential_events(agent, session_id):
             card = _credential_card(event)
@@ -146,14 +147,14 @@ def sync_agent_credential_cards(db, agent: Agent) -> list[InteractionRequest]:
             ))
             if existing is not None:
                 if _mark_completed(existing, card):
-                    touched.append(existing)
+                    resolved.append(existing)
                 continue
             if card["completed"]:
                 continue
-            touched.append(_create_credential_card(db, agent, channel, card))
-    if touched:
+            created.append(_create_credential_card(db, agent, channel, card))
+    if created or resolved:
         db.commit()
-    return touched
+    return created, resolved
 
 
 __all__ = ["_credential_card", "sync_agent_credential_cards"]

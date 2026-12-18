@@ -14,12 +14,14 @@ from dataclasses import dataclass, field
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.exceptions import ConflictError, NotFoundError
+from app.core.security import decrypt_secret
 from app.models import Agent
 from app.services import notification_service
 from app.services.cloud_login_cdp import (
     fetch_cdp_muse_cookies,
     find_chromium_binary,
     has_profile,
+    inject_cdp_muse_cookies,
     pick_free_port,
     profile_dir,
     save_captured_cookies,
@@ -195,6 +197,24 @@ async def _watch_session(session: CloudLoginSession) -> None:
         raise
 
 
+def _decrypt_seed_cookie(cookie_enc: str | None) -> str | None:
+    """Safely decrypt a saved Muse cookie before spawning a credential browser."""
+    if not cookie_enc:
+        return None
+    try:
+        return decrypt_secret(cookie_enc)
+    except Exception as error:  # noqa: BLE001
+        logger.warning("Muse cookie decrypt failed for cloud browser: %s", type(error).__name__)
+        return None
+
+
+async def _maybe_seed_cookies(cdp_port: int, cookie_enc: str | None, safe_url: str) -> None:
+    """Inject an agent's saved Muse cookie into a cloud browser before opening a card link."""
+    cookie_header = _decrypt_seed_cookie(cookie_enc)
+    if cookie_header:
+        await inject_cdp_muse_cookies(cdp_port, cookie_header, safe_url)
+
+
 async def start_session(agent_id: int, mode: str = "login", reset_profile: bool = False, start_url: str | None = None) -> dict:
     """Start an isolated cloud browser session ('login' auto-closes; 'browse' stays open)."""
     clean_mode = "browse" if mode == "browse" else "login"
@@ -205,6 +225,7 @@ async def start_session(agent_id: int, mode: str = "login", reset_profile: bool 
         if agent.transport != "muse_direct":
             raise ConflictError("仅 muse_direct 直连成员支持云端浏览器")
         handle = agent.handle
+        cookie_enc = agent.muse_cookie_enc
         proxy = (
             agent.muse_proxy_url or notification_service.get_default_proxy() or settings.muse_default_proxy or ""
         ).strip()
@@ -218,10 +239,16 @@ async def start_session(agent_id: int, mode: str = "login", reset_profile: bool 
     try:
         vnc_port = pick_free_port(5910, 5950)
         cdp_port = pick_free_port(9222, 9249)
-        procs = _spawn_browser_stack(display_num, vnc_port, cdp_port, agent_id, proxy, _safe_start_url(start_url))
+        safe_url = _safe_start_url(start_url)
+        seed_cookie = _decrypt_seed_cookie(cookie_enc) if start_url else None
+        procs = _spawn_browser_stack(
+            display_num, vnc_port, cdp_port, agent_id, proxy, "about:blank" if seed_cookie else safe_url
+        )
     except Exception:
         _used_displays.discard(display_num)
         raise
+    if seed_cookie:
+        await inject_cdp_muse_cookies(cdp_port, seed_cookie, safe_url)
     token = secrets.token_urlsafe(24)
     session = CloudLoginSession(
         token=token, agent_id=agent_id, handle=handle, mode=clean_mode,

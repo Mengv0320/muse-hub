@@ -371,4 +371,5 @@ export default {
   "common.10471": "受限",
   "common.10472": "按量计费",
   "common.10473": "在云端浏览器打开",
+  "common.10474": "目标站点：{host}",
 } as const

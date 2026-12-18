@@ -49,8 +49,9 @@ def test_sync_credential_card_creates_visible_external_action(
         lambda *args, **kwargs: [_event()],
     )
     with SessionLocal() as db:
-        created = credential_cards.sync_agent_credential_cards(db, db.get(Agent, agent["id"]))
+        created, resolved = credential_cards.sync_agent_credential_cards(db, db.get(Agent, agent["id"]))
         assert len(created) == 1
+        assert resolved == []
         card = created[0]
         message = db.get(Message, card.message_id)
         assert card.kind == "external_action"
@@ -71,11 +72,13 @@ def test_completed_credential_card_marks_pending_card_continued(
         lambda *args, **kwargs: events,
     )
     with SessionLocal() as db:
-        created = credential_cards.sync_agent_credential_cards(db, db.get(Agent, agent["id"]))
+        created, resolved = credential_cards.sync_agent_credential_cards(db, db.get(Agent, agent["id"]))
         card_id = created[0].id
+        assert resolved == []
         events[:] = [_event(completed=True)]
-        updated = credential_cards.sync_agent_credential_cards(db, db.get(Agent, agent["id"]))
-        assert [item.id for item in updated] == [card_id]
+        created, resolved = credential_cards.sync_agent_credential_cards(db, db.get(Agent, agent["id"]))
+        assert created == []
+        assert [item.id for item in resolved] == [card_id]
         card = db.get(InteractionRequest, card_id)
         assert (card.status, card.decision_choice, card.resolved_by) == (
             "continued",
@@ -95,7 +98,7 @@ def test_completed_card_without_local_record_is_not_backfilled(
         lambda *args, **kwargs: [_event(completed=True)],
     )
     with SessionLocal() as db:
-        assert credential_cards.sync_agent_credential_cards(db, db.get(Agent, agent["id"])) == []
+        assert credential_cards.sync_agent_credential_cards(db, db.get(Agent, agent["id"])) == ([], [])
         assert db.query(InteractionRequest).filter_by(agent_id=agent["id"]).count() == 0
 
 
@@ -117,6 +120,7 @@ def test_sync_credential_card_reads_member_channel_session(
 
     monkeypatch.setattr(credential_cards.muse_direct_client, "list_chat_events", fake_list)
     with SessionLocal() as db:
-        created = credential_cards.sync_agent_credential_cards(db, db.get(Agent, agent["id"]))
+        created, resolved = credential_cards.sync_agent_credential_cards(db, db.get(Agent, agent["id"]))
         assert [item.channel_id for item in created] == [group["id"]]
+        assert resolved == []
     assert seen == ["member-session-1"]

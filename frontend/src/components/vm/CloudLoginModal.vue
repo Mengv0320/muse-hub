@@ -12,6 +12,7 @@ import type { AgentOut, CloudLoginStatusOut } from '@/types/muse'
 const props = defineProps<{
   agent: AgentOut | null
   mode?: 'login' | 'browse'
+  startUrl?: string
 }>()
 
 const emit = defineEmits<{
@@ -57,7 +58,7 @@ async function startBrowser(resetProfile = false) {
   clearPoll()
   session.value = null
   try {
-    session.value = await cloudLoginApi.start(props.agent.id, props.mode || 'login', resetProfile)
+    session.value = await cloudLoginApi.start(props.agent.id, props.mode || 'login', resetProfile, props.startUrl)
     pollActive.value = true
   } catch (err) {
     errorMsg.value = err instanceof ApiError ? err.message : i18nText("vm.0026")
@@ -110,7 +111,7 @@ async function handleSilentRefresh() {
 }
 
 watch(
-  () => [props.agent?.id, props.mode] as const,
+  () => [props.agent?.id, props.mode, props.startUrl] as const,
   ([id]) => {
     clearPoll()
     session.value = null

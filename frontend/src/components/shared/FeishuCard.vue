@@ -5,7 +5,7 @@ import {
   ExternalLink, ShieldAlert, ShieldCheck, CheckCircle2, XCircle, Terminal, Sparkles, ChevronDown, BellRing,
 } from 'lucide-vue-next'
 import type { InteractionOut, TaskOut } from '@/types/muse'
-import { cloudLoginApi } from '@/api/cloud-login'
+import { extractCredentialTargetHost, isCredentialCardUrl } from '@/utils/credentialCard'
 
 const props = defineProps<{
   interaction?: InteractionOut
@@ -15,29 +15,18 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'respond', payload: { id: number; action: 'approve' | 'reject' | 'continue' | 'decide'; choice_id?: string; note?: string; pin?: string }): void
+  (e: 'openCloud', payload: { agentId: number; url: string }): void
 }>()
 
 const pinInput = ref('')
 const noteInput = ref('')
 const showExtra = ref(false)
 const submitting = ref(false)
-const cloudStarting = ref(false)
-const cloudError = ref('')
+const targetHost = computed(() => extractCredentialTargetHost(props.interaction?.action_url))
 
-async function openCredentialCardInCloud() {
-  if (!props.interaction?.action_url || cloudStarting.value) return
-  cloudStarting.value = true
-  cloudError.value = ''
-  try {
-    const session = await cloudLoginApi.start(
-      props.interaction.agent_id, 'browse', false, props.interaction.action_url,
-    )
-    if (session.vnc_url) window.open(session.vnc_url, '_blank', 'noopener,noreferrer')
-  } catch (err) {
-    cloudError.value = err instanceof Error ? err.message : String(err)
-  } finally {
-    cloudStarting.value = false
-  }
+function openCredentialCardInCloud() {
+  if (!props.interaction?.action_url) return
+  emit('openCloud', { agentId: props.interaction.agent_id, url: props.interaction.action_url })
 }
 
 const taskStatusMeta = computed(() => {
@@ -167,6 +156,9 @@ function statusText(status: InteractionOut['status']): string {
 
     <div class="p-4 space-y-2.5 text-[13px]">
       <div class="font-semibold text-[#111113] leading-snug">{{ interaction.title }}</div>
+      <span v-if="targetHost" class="inline-flex max-w-full items-center rounded-md bg-[#F4F4F5] px-1.5 py-0.5 font-mono text-[11px] text-[#52525B]">
+        <span class="truncate">{{ $t('common.10474', { host: targetHost }) }}</span>
+      </span>
       <p v-if="parsedDetails.lead" class="text-[#52525B] whitespace-pre-wrap leading-relaxed text-xs">
         {{ parsedDetails.lead }}
       </p>
@@ -186,13 +178,11 @@ function statusText(status: InteractionOut['status']): string {
         <ExternalLink class="w-3 h-3" />
       </a>
       <button
-        v-if="interaction.kind === 'external_action' && interaction.action_url?.includes('browser-credentials')"
+        v-if="interaction.kind === 'external_action' && isCredentialCardUrl(interaction.action_url)"
         type="button"
-        :disabled="cloudStarting"
-        class="ml-3 inline-flex items-center gap-1 text-xs text-[#2563EB] hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
+        class="ml-3 inline-flex items-center gap-1 text-xs text-[#2563EB] hover:underline"
         @click="openCredentialCardInCloud"
       >{{ $t('common.10473') }}</button>
-      <p v-if="cloudError" class="text-[11px] text-[#DC2626]">{{ cloudError }}</p>
 
       <template v-if="interaction.status === 'pending'">
         <div v-if="interaction.kind === 'muse_native_approval'" class="flex flex-wrap items-center gap-2 pt-1 text-xs">

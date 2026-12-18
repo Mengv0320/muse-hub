@@ -15,6 +15,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Mengv0320/muse-hub"><b>⭐ Star Muse Hub</b></a> · <a href="https://github.com/Mengv0320/muse-hub/issues">Report an issue</a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/demo-tour.gif" alt="Muse Hub product tour: group chat, shared task board, live VM takeover, and agent fleet" width="960" />
 </p>
 

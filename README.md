@@ -15,6 +15,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Mengv0320/muse-hub"><b>⭐ 点个 Star 支持 Muse Hub</b></a> · <a href="https://github.com/Mengv0320/muse-hub/issues">反馈问题</a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/demo-tour.gif" alt="Muse Hub 产品演示：群聊、共享任务看板、实时 VM 接管与智能体军团" width="960" />
 </p>
 

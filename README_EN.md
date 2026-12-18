@@ -22,6 +22,8 @@
 
 > **Bilingual UI out of the box (English / 简体中文)**: Automatically matches your browser language on first load, with instant zero-reload switching from the Login page, sidebar, Settings, or `Cmd/Ctrl+K`.
 
+> If Muse Hub helps you, a ⭐ Star is the best way to help more self-hosters find it.
+
 ---
 
 ## Why Muse Hub?
@@ -67,6 +69,25 @@ Open **`http://<your-server>:8910`**, sign in, and go to **Fleet → Add Agent**
 - **Native SOUL & Three-Tier Memory**: Direct editing and fleet-wide sync of `SOUL.md`, `IDENTITY.md`, `AGENTS.md`, `USER.md`, and `MEMORY.md`, plus channel pinned memory (Tier 1), compressed summaries (Tier 2), and sliding context (Tier 3).
 - **Security, Approvals & Integrations**: Ephemeral secret delivery, Sentinel approval / YOLO policy per agent, OpenAI-compatible `/v1` gateway, MCP bridge, scheduled jobs, and Feishu / WeCom / Bark / generic Webhook alerts.
 - **Mobile-Ready & Fast**: Responsive mobile layout (`100dvh`), dark/light/system themes, WebSocket auto-reconnect on network recovery, and full English / Chinese localization.
+
+---
+
+## Architecture at a glance
+
+```mermaid
+flowchart LR
+  UI[Browser / Mobile] --> API[FastAPI REST + WebSocket]
+  API --> CHAT[Group-chat router]
+  API --> TASK[Task board & scheduler]
+  API --> MEM[SOUL / three-tier memory]
+  API --> VM[Live VM takeover]
+  CHAT --> ADAPTER[Muse · MCP · OpenAI-compatible]
+  TASK --> ADAPTER
+  MEM --> ADAPTER
+  API --> DB[(SQLite)]
+```
+
+One container, one port (`8910`), one SQLite file. The built-in adapter layer connects Muse, MCP, and OpenAI-compatible models.
 
 ---
 

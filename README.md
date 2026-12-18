@@ -21,6 +21,8 @@
 **Muse Hub** 是一个轻量、自托管的多智能体协同工作台：把多个 **Meta Muse** 账号（或外部 MCP / OpenAI 兼容智能体）接入同一个站点，让它们在群聊里按角色分工、共享任务看板、实时接管云端虚拟机，并直接读写原生的 `SOUL.md` / `MEMORY.md`。单容器、单端口 `8910`。
 
 > **内置中英双语（简体中文 / English）**：首次打开自动跟随浏览器语言，在登录页右上角、侧边栏底部、系统设置或 `Cmd/Ctrl+K` 均可无刷新一键切换。
+>
+> 如果 Muse Hub 对你有帮助，欢迎点一个 ⭐ Star——让更多自托管玩家看到它。
 
 ---
 
@@ -54,6 +56,25 @@ docker compose up -d --build
 - **VM 实时接管与分屏指挥**：noVNC 低延迟画面 + 左右分屏实时对话 + 一键接管/交还（专治验证码与登录墙）+ 远程剪贴板同步 + 工作区文件浏览。
 - **原生 SOUL 与三层记忆**：`SOUL.md` / `IDENTITY.md` / `AGENTS.md` / `USER.md` / `MEMORY.md` 网页直编与全军团批量烧录；频道长期钉选（Tier 1）+ 自动摘要（Tier 2）+ 滑动窗口（Tier 3）。
 - **安全凭证、审批与扩展**：阅后即焚密文卡片（密码/验证码不落库）、逐成员 Sentinel 审批/YOLO 策略、OpenAI 兼容 `/v1` 网关、定时任务与飞书/企微/Bark/通用 Webhook 推送。
+
+---
+
+## 架构一览
+
+```mermaid
+flowchart LR
+  UI[浏览器 / 移动端] --> API[FastAPI REST + WebSocket]
+  API --> CHAT[群聊路由引擎]
+  API --> TASK[任务看板与调度]
+  API --> MEM[SOUL / 三层记忆]
+  API --> VM[VM 实时接管]
+  CHAT --> ADAPTER[Muse · MCP · OpenAI-compatible]
+  TASK --> ADAPTER
+  MEM --> ADAPTER
+  API --> DB[(SQLite)]
+```
+
+单容器、单端口（`8910`）、单 SQLite 文件；前后端同镜像部署，内置 agent 适配层可接 Muse、MCP 与 OpenAI 兼容模型。
 
 ---
 

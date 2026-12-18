@@ -27,8 +27,8 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { avatarThumbnail, avatarVideo, type AvatarState } from '@/api/voiceAvatarDiag'
-import { loadAgentAvatar } from '@/composables/useAgentAvatars'
+import type { AvatarState } from '@/api/voiceAvatarDiag'
+import { loadAgentAvatar, loadAvatarThumbnail, loadAvatarVideo } from '@/composables/useAgentAvatars'
 import { avatarMotionEnabled } from '@/composables/useAvatarMotion'
 import type { AgentStatus } from '@/types/agents'
 import { avatarSceneAssetId, resolveAvatarScene } from '@/utils/avatarScene'
@@ -91,7 +91,7 @@ async function refreshMedia(): Promise<void> {
       nextPreview = previewUrl.value
     } else {
       try {
-        const blob = await avatarThumbnail(props.agentId, p.preview_path)
+        const blob = await loadAvatarThumbnail(props.agentId, p.preview_path)
         if (seq !== mediaSeq) return
         nextPreview = URL.createObjectURL(blob)
         previewKey = p.preview_path
@@ -110,7 +110,7 @@ async function refreshMedia(): Promise<void> {
     return
   }
   try {
-    const blob = await avatarVideo(props.agentId, v.video_path)
+    const blob = await loadAvatarVideo(props.agentId, v.video_path)
     if (seq !== mediaSeq) return
     const nextVideo = URL.createObjectURL(blob)
     const previousVideo = videoUrl.value

@@ -127,4 +127,15 @@ describe('AgentAvatar', () => {
     expect(avatarThumbnail).toHaveBeenCalledTimes(1)
     wrapper.unmount()
   })
+
+  it('shares one thumbnail and video fetch across many avatars', async () => {
+    nativeProfile.mockResolvedValue({ avatar })
+    avatarThumbnail.mockResolvedValue(new Blob(['p'], { type: 'image/png' }))
+    avatarVideo.mockResolvedValue(new Blob(['v'], { type: 'video/mp4' }))
+    const wrappers = [1, 2, 3].map(() => mount(AgentAvatar, { props: { agentId: 7, name: 'Muse' } }))
+    await flushPromises()
+    expect(avatarThumbnail).toHaveBeenCalledTimes(1)
+    expect(avatarVideo).toHaveBeenCalledTimes(1)
+    wrappers.forEach((wrapper) => wrapper.unmount())
+  })
 })

@@ -11,6 +11,7 @@ from app.models import Agent, Channel, InteractionRequest, Message
 from app.models.base import utcnow
 from app.realtime.hub import manager
 from app.services import bridge_service, context_service, muse_direct_client, notification_service
+from app.services.muse_direct_runtime.credential_cards import sync_agent_credential_cards
 from app.services.muse_direct_runtime.helpers import _agent_channel, _try_auto_refresh
 from app.services.muse_direct_runtime.state import logger
 
@@ -183,6 +184,7 @@ def _sync_agent_in_thread(agent_id: int) -> tuple[bool, list[int]]:
             return False, []
         was_auth_expired = agent.status == "auth_expired"
         created = sync_agent_approvals(db, agent)
+        created.extend(sync_agent_credential_cards(db, agent))
         auth_changed = agent.status == "auth_expired" and not was_auth_expired
         return auth_changed, [item.id for item in created]
 

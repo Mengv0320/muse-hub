@@ -19,6 +19,10 @@
 - 云端浏览器打开安全登录卡时通过 CDP 注入已有 Muse Cookie，免二次登录直达目标站。
 - 安全登录卡在 Muse 侧完成后标准广播 `interaction.resolved`，不再误发 `message.created` 通知。
 
+### OpenAI 兼容网关
+- `/v1/chat/completions` 对 hosted 成员启用真 SSE 流式：`httpx.AsyncClient.stream` 逐块读取上游 `chat.completion.chunk` 并立即转发，不再等完整回答后才发首字。
+- `/v1` 白名单透传 `temperature`、`top_p`、`max_tokens`、`stop`、`presence_penalty`、`frequency_penalty`、`seed`、`tools`、`tool_choice` 等标准参数；非流式与流式 hosted 路径均生效。
+
 ## 1.1.17
 
 ### 团队调度与协作

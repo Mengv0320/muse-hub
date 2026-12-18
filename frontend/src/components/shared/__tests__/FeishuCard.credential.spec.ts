@@ -31,4 +31,28 @@ describe('FeishuCard credential card', () => {
     expect(open).not.toHaveBeenCalled()
     open.mockRestore()
   })
+
+  it('shows both continue and dismiss buttons and emits reject on dismiss', async () => {
+    const wrapper = shallowMount(FeishuCard, { props: { interaction: makeInteraction() as never } })
+    const labels = wrapper.findAll('button').map((item) => item.text())
+    expect(labels).toContain(t('common.0026'))
+    expect(labels).toContain(t('common.10475'))
+
+    const dismiss = wrapper.findAll('button').find((item) => item.text() === t('common.10475'))
+    await dismiss!.trigger('click')
+    expect(wrapper.emitted('respond')?.[0]?.[0]).toMatchObject({ id: 41, action: 'reject' })
+  })
+
+  it('renders an expired receipt in neutral gray instead of green', () => {
+    const expired = { ...makeInteraction(), status: 'expired' }
+    const wrapper = shallowMount(FeishuCard, { props: { interaction: expired as never } })
+    const receipt = wrapper
+      .findAll('div')
+      .find((item) => item.classes().includes('rounded-lg') && item.classes().includes('px-2.5'))
+    expect(receipt).toBeTruthy()
+    expect(receipt!.classes()).toContain('bg-[#F4F4F5]')
+    expect(receipt!.classes()).toContain('text-[#52525B]')
+    expect(receipt!.classes()).not.toContain('bg-[#E8F8E5]')
+    expect(wrapper.text()).toContain(t('common.0014'))
+  })
 })

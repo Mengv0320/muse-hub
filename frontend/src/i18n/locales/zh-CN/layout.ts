@@ -74,5 +74,9 @@ export default {
   "layout.0073": "系统设置与手机告警 Webhook",
   "layout.0074": "新建群聊或接入 Muse",
   "layout.0075": "正在连接 Muse Hub...",
-  "layout.0076": "登录状态已过期，请重新登录"
+  "layout.0076": "登录状态已过期，请重新登录",
+  "layout.0077": "清空搜索",
+  "layout.0078": "暂无未读会话",
+  "layout.0079": "未找到匹配的群聊或成员",
+  "layout.0080": "显示全部"
 } as const

@@ -23,7 +23,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'send', payload: { content: string; mode: 'chat' | 'discuss'; attachmentIds: string[] }): void
+  (e: 'send', payload: { content: string; mode: 'chat' | 'discuss'; attachmentIds: string[]; onFail?: () => void }): void
   (e: 'loadOlder'): void
   (e: 'toggleMute'): void
   (e: 'toggleDrawer'): void

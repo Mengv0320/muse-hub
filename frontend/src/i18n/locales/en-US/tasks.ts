@@ -402,5 +402,7 @@ export default {
   "tasks.0401": "e.g. coding, browser, design",
   "tasks.0402": "Title (e.g. Drink water in 10 seconds)",
   "tasks.0403": "Reminder text to send when due, or instructions for Muse to execute",
-  "tasks.0404": "Approval note (optional)"
+  "tasks.0404": "Approval note (optional)",
+  "tasks.0405": "All types",
+  "tasks.0406": "Filter by approval type"
 } as const

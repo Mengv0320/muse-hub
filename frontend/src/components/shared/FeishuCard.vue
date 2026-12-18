@@ -2,7 +2,7 @@
 
 import { computed, ref } from 'vue'
 import {
-  ExternalLink, ShieldAlert, ShieldCheck, CheckCircle2, XCircle, Terminal, Sparkles, ChevronDown, BellRing,
+  ExternalLink, ShieldAlert, ShieldCheck, CheckCircle2, XCircle, Clock, Terminal, Sparkles, ChevronDown, BellRing,
 } from 'lucide-vue-next'
 import type { InteractionOut, TaskOut } from '@/types/muse'
 import { extractCredentialTargetHost, isCredentialCardUrl } from '@/utils/credentialCard'
@@ -227,12 +227,17 @@ function statusText(status: InteractionOut['status']): string {
           </button>
         </div>
 
-        <div v-else class="pt-1 text-xs">
+        <div v-else class="flex flex-wrap items-center gap-2 pt-1 text-xs">
           <button
             :disabled="submitting"
             class="h-8 px-3.5 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-white font-medium whitespace-nowrap transition disabled:opacity-50 disabled:cursor-not-allowed pressable"
             @click="submitDecision('continue')"
           >{{ $t('common.0026') }}</button>
+          <button
+            :disabled="submitting"
+            class="h-8 px-3.5 rounded-xl border border-[#E4E4E8] text-[#6E6E77] hover:text-[#DC2626] hover:border-[#FCA5A5] whitespace-nowrap transition disabled:opacity-50 disabled:cursor-not-allowed pressable"
+            @click="submitDecision('reject')"
+          >{{ $t('common.10475') }}</button>
         </div>
 
         <div v-if="showExtra" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
@@ -256,9 +261,16 @@ function statusText(status: InteractionOut['status']): string {
       <div
         v-else
         class="rounded-lg px-2.5 py-1.5 text-xs flex items-center gap-1.5"
-        :class="interaction.status === 'rejected' ? 'bg-[#FEECEB] text-[#CF1322]' : 'bg-[#E8F8E5] text-[#237804]'"
+        :class="
+          interaction.status === 'rejected'
+            ? 'bg-[#FEECEB] text-[#CF1322]'
+            : interaction.status === 'expired'
+              ? 'bg-[#F4F4F5] text-[#52525B]'
+              : 'bg-[#E8F8E5] text-[#237804]'
+        "
       >
         <XCircle v-if="interaction.status === 'rejected'" class="w-3.5 h-3.5 shrink-0" />
+        <Clock v-else-if="interaction.status === 'expired'" class="w-3.5 h-3.5 shrink-0" />
         <CheckCircle2 v-else class="w-3.5 h-3.5 shrink-0" />
         <span class="font-medium">
           {{ interaction.resolved_by || $t('common.0027') }} · {{ statusText(interaction.status) }}

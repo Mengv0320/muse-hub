@@ -402,5 +402,7 @@ export default {
   "tasks.0401": "例如：coding, browser, design",
   "tasks.0402": "标题（如：10秒提醒喝水）",
   "tasks.0403": "到点发送的提醒内容，或派给 Muse 执行的指令",
-  "tasks.0404": "审批备注（可选）"
+  "tasks.0404": "审批备注（可选）",
+  "tasks.0405": "全部类型",
+  "tasks.0406": "按审批类型筛选"
 } as const

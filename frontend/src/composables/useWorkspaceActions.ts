@@ -11,13 +11,14 @@ import type { MessageOut } from '@/types/muse'
 export function useWorkspaceActions() {
   const store = useWorkspaceStore()
 
-  async function onSendMessage(payload: { content: string; mode: 'chat' | 'discuss'; attachmentIds: string[] }) {
+  async function onSendMessage(payload: { content: string; mode: 'chat' | 'discuss'; attachmentIds: string[]; onFail?: () => void }) {
     if (!store.activeChannelId) return
     const channelId = store.activeChannelId
     try {
       const sent = await channelApi.postMessage(channelId, payload.content, payload.mode, payload.attachmentIds)
       store.upsertMessage(channelId, sent)
     } catch (err) {
+      payload.onFail?.()
       store.pushToast(err instanceof ApiError ? err.message : i18nText("common.0039"), 'error')
     }
   }

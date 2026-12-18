@@ -74,5 +74,9 @@ export default {
   "layout.0073": "System settings & mobile alert Webhook",
   "layout.0074": "New group chat or connect a Muse",
   "layout.0075": "Connecting to Muse Hub...",
-  "layout.0076": "Your session has expired. Please sign in again."
+  "layout.0076": "Your session has expired. Please sign in again.",
+  "layout.0077": "Clear search",
+  "layout.0078": "No unread conversations",
+  "layout.0079": "No matching groups or agents",
+  "layout.0080": "Show all"
 } as const

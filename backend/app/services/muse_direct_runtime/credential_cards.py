@@ -5,7 +5,7 @@ from datetime import timedelta
 
 from sqlalchemy import select
 
-from app.models import Agent, Channel, InteractionRequest, Message
+from app.models import Agent, Channel, ChannelMember, InteractionRequest, Message
 from app.models.base import utcnow
 from app.services import muse_direct_client
 from app.services.muse_direct_runtime.helpers import _agent_channel
@@ -93,38 +93,64 @@ def _mark_completed(interaction: InteractionRequest, card: dict) -> bool:
     return True
 
 
-def sync_agent_credential_cards(db, agent: Agent) -> list[InteractionRequest]:
-    """Sync one agent's Secure Store login cards, deduplicating by card id."""
-    if agent.status == "auth_expired" or not agent.muse_cookie_enc:
-        return []
+def _credential_sources(db, agent: Agent) -> list[tuple[str | None, Channel]]:
+    """Return channel-scoped Muse sessions plus the legacy single-session fallback."""
+    sources: list[tuple[str | None, Channel]] = []
+    seen: set[str] = set()
+    members = db.scalars(
+        select(ChannelMember)
+        .where(ChannelMember.agent_id == agent.id)
+        .order_by(ChannelMember.channel_id)
+    ).all()
+    for member in members:
+        session_id = member.meta_session_id
+        channel = db.get(Channel, member.channel_id)
+        if session_id and channel is not None and session_id not in seen:
+            seen.add(session_id)
+            sources.append((session_id, channel))
+    if not sources:
+        channel = _agent_channel(db, agent)
+        if channel is not None:
+            sources.append((agent.muse_session_id or None, channel))
+    return sources
+
+
+def _credential_events(agent: Agent, session_id: str | None) -> list[dict]:
+    """Fetch one session's recent events, treating a stale auth as empty."""
     try:
-        events = muse_direct_client.list_chat_events(
-            agent, session_id=agent.muse_session_id or None, limit=80
-        )
+        return muse_direct_client.list_chat_events(
+            agent, session_id=session_id, limit=200
+        ) or []
     except muse_direct_client.MuseAuthError:
         return []
     except Exception as error:  # noqa: BLE001
-        logger.warning("credential card sync failed for @%s: %s", agent.handle, error)
+        logger.warning(
+            "credential card sync failed for %s: %s", agent.handle, error
+        )
         return []
-    channel = _agent_channel(db, agent)
-    if channel is None:
+
+
+def sync_agent_credential_cards(db, agent: Agent) -> list[InteractionRequest]:
+    """Sync an agent's Secure Store cards from every channel-scoped session."""
+    if agent.status == "auth_expired" or not agent.muse_cookie_enc:
         return []
     touched: list[InteractionRequest] = []
-    for event in events or []:
-        card = _credential_card(event)
-        if card is None:
-            continue
-        existing = db.scalar(select(InteractionRequest).where(
-            InteractionRequest.agent_id == agent.id,
-            InteractionRequest.external_approval_id == card["external_id"],
-        ))
-        if existing is not None:
-            if _mark_completed(existing, card):
-                touched.append(existing)
-            continue
-        if card["completed"]:
-            continue
-        touched.append(_create_credential_card(db, agent, channel, card))
+    for session_id, channel in _credential_sources(db, agent):
+        for event in _credential_events(agent, session_id):
+            card = _credential_card(event)
+            if card is None:
+                continue
+            existing = db.scalar(select(InteractionRequest).where(
+                InteractionRequest.agent_id == agent.id,
+                InteractionRequest.external_approval_id == card["external_id"],
+            ))
+            if existing is not None:
+                if _mark_completed(existing, card):
+                    touched.append(existing)
+                continue
+            if card["completed"]:
+                continue
+            touched.append(_create_credential_card(db, agent, channel, card))
     if touched:
         db.commit()
     return touched

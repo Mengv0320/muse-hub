@@ -87,6 +87,20 @@ class RolePresetImport(BaseModel):
     markdown: str = Field(min_length=1, max_length=60000)
 
 
+class RolePresetApplyRequest(BaseModel):
+    """Apply one role card to several direct Muse agents."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    agent_ids: list[int] = Field(min_length=1, max_length=50)
+    label: str = Field(min_length=1, max_length=64)
+    role: str = Field(default="member", min_length=1, max_length=32)
+    tagline: str = Field(default="", max_length=255)
+    prompt: str = Field(default="", max_length=20000)
+    vibe: str = Field(default="", max_length=120)
+    backup_before_burn: bool = True
+
+
 class RolePresetMdOut(BaseModel):
     """Exported .role.md document plus its download filename."""
 

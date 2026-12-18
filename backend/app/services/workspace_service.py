@@ -140,12 +140,9 @@ def _compose_identity(
 
 def burn_persona_files(
     db: Session, agent: Agent, label: str, role: str, prompt: str,
-    tagline: str = "", vibe: str = "", write_team_rules: bool = True,
-    backup_before_burn: bool = True,
+    tagline: str = "", vibe: str = "", backup_before_burn: bool = True,
 ) -> dict:
-    """Burn SOUL.md, IDENTITY.md and AGENTS.md into the Muse VM with optional pre-backup."""
-    from app.services.muse_direct_runner import DEFAULT_TEAM_RULES
-
+    """Burn SOUL.md and IDENTITY.md into the Muse VM with optional pre-backup."""
     clean_role = (role or agent.role or "worker").strip()
     clean_label = (label or agent.display_name or agent.handle).strip()
     clean_prompt = (prompt or agent.system_prompt or "").strip()
@@ -155,8 +152,6 @@ def burn_persona_files(
         agent, clean_label, clean_role, clean_prompt, tagline.strip(), final_vibe
     )
     to_write = {"SOUL.md": "\n\n".join(soul_parts) + "\n", "IDENTITY.md": identity}
-    if write_team_rules:
-        to_write["AGENTS.md"] = f"# Muse Hub 协作规范\n\n{DEFAULT_TEAM_RULES}\n"
     backups: list[str] = []
     if backup_before_burn:
         for fname in to_write:
@@ -172,8 +167,6 @@ def burn_persona_files(
             fut.result()
     agent.role = clean_role
     agent.identity_vibe = final_vibe
-    if clean_prompt:
-        agent.system_prompt = clean_prompt
     agent.persona_synced_at = utcnow()
     db.commit()
     _reindex_after_write(agent)

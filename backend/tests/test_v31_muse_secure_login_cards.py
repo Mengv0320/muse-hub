@@ -1,7 +1,9 @@
 """Regression tests for Meta Muse Secure Store credential-capture cards."""
 
 from app.core.db import SessionLocal
-from app.models import Agent, InteractionRequest, Message
+from sqlalchemy import select
+
+from app.models import Agent, ChannelMember, InteractionRequest, Message
 from app.services.muse_direct_runtime import credential_cards
 from tests.e2e_support import channel, member
 
@@ -95,3 +97,26 @@ def test_completed_card_without_local_record_is_not_backfilled(
     with SessionLocal() as db:
         assert credential_cards.sync_agent_credential_cards(db, db.get(Agent, agent["id"])) == []
         assert db.query(InteractionRequest).filter_by(agent_id=agent["id"]).count() == 0
+
+
+def test_sync_credential_card_reads_member_channel_session(
+    client, admin_headers, agent_factory, monkeypatch
+):
+    agent = _agent_with_channel(client, admin_headers, agent_factory)
+    group = channel(client, admin_headers, "credential-cards-session")
+    joined = member(client, admin_headers, group["id"], agent["id"])
+    with SessionLocal() as db:
+        row = db.scalar(select(ChannelMember).where(ChannelMember.id == joined["id"]))
+        row.meta_session_id = "member-session-1"
+        db.commit()
+    seen = []
+
+    def fake_list(agent, session_id=None, limit=None):
+        seen.append(session_id)
+        return [_event()]
+
+    monkeypatch.setattr(credential_cards.muse_direct_client, "list_chat_events", fake_list)
+    with SessionLocal() as db:
+        created = credential_cards.sync_agent_credential_cards(db, db.get(Agent, agent["id"]))
+        assert [item.channel_id for item in created] == [group["id"]]
+    assert seen == ["member-session-1"]

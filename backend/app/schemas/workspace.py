@@ -21,12 +21,11 @@ class UserProfileSyncRequest(BaseModel):
 
 
 class BurnPersonaRequest(BaseModel):
-    """Burn role card and team collaboration rules directly into VM native files."""
+    """Burn role card into its own SOUL.md and IDENTITY.md VM files."""
 
     label: str = Field(default="", max_length=64)
     role: str = Field(default="worker", min_length=1, max_length=32)
     tagline: str = Field(default="", max_length=255)
     vibe: str = Field(default="", max_length=120)
     prompt: str = Field(default="", max_length=20_000)
-    write_team_rules: bool = True
     backup_before_burn: bool = True

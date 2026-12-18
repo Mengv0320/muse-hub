@@ -245,5 +245,18 @@ export default {
   "roles.0244": "导入失败：{0}",
   "roles.0245": "已导入角色：{0}",
   "roles.0246": "导入中…",
-  "roles.0247": "仅支持 .md 或 .role.md 文件"
+  "roles.0247": "仅支持 .md 或 .role.md 文件",
+  "roles.0248": "批量应用",
+  "roles.0249": "批量应用到多个直连 Muse",
+  "roles.0250": "选择要应用的直连 Muse",
+  "roles.0251": "全选",
+  "roles.0252": "已选 {0} 个",
+  "roles.0253": "没有可用的直连 Muse",
+  "roles.0254": "应用到所选",
+  "roles.0255": "应用中…",
+  "roles.0256": "批量应用完成：{0} 个",
+  "roles.0257": "批量应用失败：{0}",
+  "roles.0258": "写入 SOUL.md、IDENTITY.md，失败时自动回滚",
+  "roles.0259": "关闭",
+  "roles.0260": "未知错误"
 } as const

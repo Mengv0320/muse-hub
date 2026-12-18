@@ -125,12 +125,12 @@ def write_workspace_files(agent_id: int, payload: WorkspaceFilesUpdate,
 
 @router.post("/{agent_id}/burn-persona", response_model=Data[dict])
 def burn_persona(agent_id: int, payload: BurnPersonaRequest, db: Session = Depends(get_db)) -> dict:
-    """Write SOUL.md, IDENTITY.md and AGENTS.md into the Muse VM and enable slim chat prompts."""
+    """Write SOUL.md and IDENTITY.md into the Muse VM and enable slim chat prompts."""
     agent = workspace_service.get_direct_agent(db, agent_id)
     try:
         result = workspace_service.burn_persona_files(
             db, agent, payload.label, payload.role, payload.prompt,
-            tagline=payload.tagline, vibe=payload.vibe, write_team_rules=payload.write_team_rules,
+            tagline=payload.tagline, vibe=payload.vibe,
             backup_before_burn=payload.backup_before_burn,
         )
     except Exception as exc:  # noqa: BLE001

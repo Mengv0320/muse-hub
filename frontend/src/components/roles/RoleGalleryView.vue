@@ -114,14 +114,14 @@ async function applyCardToAgent(preset: RolePreset) {
   const scrollTop = scrollEl.value?.scrollTop ?? 0
   applyingKey.value = preset.key
   try {
-    await agentApi.update(target.id, { role: preset.role, system_prompt: preset.prompt })
+    await agentApi.update(target.id, { role: preset.role })
     let soulMsg = ''
     if (burnSoul.value && target.transport === 'muse_direct') {
       const vibe = identityVibe.value.trim()
       try {
         const res = await workspaceApi.burnPersona(target.id, {
           label: preset.label, role: preset.role, tagline: preset.tagline, prompt: preset.prompt,
-          write_team_rules: true, backup_before_burn: backupBeforeBurn.value,
+          backup_before_burn: backupBeforeBurn.value,
           ...(vibe ? { vibe } : {}),
         })
         soulMsg = res.backups?.length ? i18nText("roles.0185", { 0: res.backups.length }) : i18nText("roles.0186")

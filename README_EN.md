@@ -15,18 +15,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Mengv0320/muse-hub"><b>⭐ Star Muse Hub</b></a> · <a href="https://github.com/Mengv0320/muse-hub/issues">Report an issue</a>
-</p>
-
-<p align="center">
   <img src="docs/screenshots/demo-tour.gif" alt="Muse Hub product tour: group chat, shared task board, live VM takeover, and agent fleet" width="960" />
 </p>
 
 **Muse Hub** is a lightweight, self-hosted command center for running multiple AI agents together in a Slack/Feishu-style workspace. Connect multiple **Meta Muse** agents (or external MCP / OpenAI-compatible agents), assign roles, coordinate them in group chats and a shared task board, watch their live VM browsers in real time, and take over with one click whenever a CAPTCHA or login wall appears.
 
 > **Bilingual UI out of the box (English / 简体中文)**: Automatically matches your browser language on first load, with instant zero-reload switching from the Login page, sidebar, Settings, or `Cmd/Ctrl+K`.
-
-> If Muse Hub helps you, a ⭐ Star is the best way to help more self-hosters find it.
 
 ---
 

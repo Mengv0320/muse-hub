@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Check, ChevronDown, Copy, Trash2 } from 'lucide-vue-next'
+import { Check, ChevronDown, Copy, Download, Trash2 } from 'lucide-vue-next'
 import { roleMeta } from '@/constants/workflowIcons'
 import type { RolePreset } from '@/constants/rolePresets'
 import type { AgentOut } from '@/types/muse'
 import { agentRoleTags, normalizeRoleTag } from './rolePlaybookCoverage'
+import { downloadRoleMarkdown } from '@/utils/roleMd'
 
 const props = defineProps<{ preset: RolePreset; agents: AgentOut[]; selectedId: number; applying: boolean }>()
 const emit = defineEmits<{
@@ -34,6 +35,7 @@ const members = computed(() => props.agents.filter((a) => agentRoleTags(a).inclu
         </div>
       </div>
       <div class="flex items-center shrink-0 -mr-1.5">
+        <button type="button" :title="$t('roles.0242')" :aria-label="$t('roles.0242')" class="w-10 h-10 sm:w-8 sm:h-8 rounded-lg pressable text-[#8A8A93] hover:text-[#111113] hover:bg-[#F4F4F5] flex items-center justify-center" @click="downloadRoleMarkdown(preset)"><Download class="w-3.5 h-3.5" /></button>
         <button type="button" :title="$t('common.5713')" :aria-label="$t('common.5713')" class="w-10 h-10 sm:w-8 sm:h-8 rounded-lg pressable text-[#8A8A93] hover:text-[#111113] hover:bg-[#F4F4F5] flex items-center justify-center" @click="emit('clone')"><Copy class="w-3.5 h-3.5" /></button>
         <button v-if="preset.custom" type="button" :title="$t('common.5819')" :aria-label="$t('common.5819')" class="w-10 h-10 sm:w-8 sm:h-8 rounded-lg pressable text-[#8A8A93] hover:text-red-600 hover:bg-[#FFF1F0] flex items-center justify-center" @click="emit('remove')"><Trash2 class="w-3.5 h-3.5" /></button>
       </div>

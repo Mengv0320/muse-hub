@@ -14,6 +14,7 @@ import type { RolePresetOut } from '@/types/roles'
 import RoleCardCreator from './RoleCardCreator.vue'
 import PlaybookGalleryPane from './PlaybookGalleryPane.vue'
 import RolePresetCard from './RolePresetCard.vue'
+import RoleMdImportButton from './RoleMdImportButton.vue'
 import SkeletonList from '@/components/shared/SkeletonList.vue'
 import { readRoleFilters, roleCategoryLabel, writeRoleFilters } from './roleFilterStore'
 import '../tasks/polishDarkGuards.css'
@@ -209,6 +210,10 @@ async function syncLegacy() {
   emit('applied', i18nText("roles.0198", { 0: done }))
 }
 function openRolesFor(tag: string) { activeTab.value = 'roles'; activeRole.value = tag; query.value = '' }
+function onRoleMdImported(out: RolePresetOut) {
+  serverPresets.value = [toRolePreset(out), ...serverPresets.value]
+  emit('applied', i18nText("roles.0245", { 0: out.label }))
+}
 </script>
 <template>
   <main class="flex-1 min-w-0 flex flex-col bg-[#F7F7F8] overflow-hidden">
@@ -233,6 +238,7 @@ function openRolesFor(tag: string) { activeTab.value = 'roles'; activeRole.value
             <input v-model="identityVibe" maxlength="120" :placeholder="$t('roles.0232')" class="w-full rounded-lg border border-[#E4E4E8] px-2 py-1.5 text-[16px] sm:text-xs text-[#111113] outline-none focus:border-[#C7C7D1]" />
           </label>
         </div>
+        <RoleMdImportButton v-if="activeTab === 'roles'" @imported="onRoleMdImported" @toast="emit('toast', $event)" />
         <button v-if="activeTab === 'roles'" type="button" :aria-label="$t('common.5401')" class="h-10 sm:h-8 px-2.5 sm:px-3 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap pressable" @click="creatorInitial = null; creatorOpen = true">
           <Plus class="w-4 h-4 sm:w-3.5 sm:h-3.5" /><span class="hidden sm:inline">{{ $t('roles.0207') }}</span>
         </button>

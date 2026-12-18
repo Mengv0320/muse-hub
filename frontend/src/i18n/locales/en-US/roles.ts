@@ -239,5 +239,11 @@ export default {
   "roles.0238": "Role card name (e.g. Finance Intelligence Officer)",
   "roles.0239": "Role key (e.g. finance)",
   "roles.0240": "Skill tags (comma-separated)",
-  "roles.0241": "Follow the Role Story Prompt Spec: identity, background & story, tone & expression, relationships & forms of address, goals & motivation, conduct, refusal & escalation, output format, collaboration..."
+  "roles.0241": "Follow the Role Story Prompt Spec: identity, background & story, tone & expression, relationships & forms of address, goals & motivation, conduct, refusal & escalation, output format, collaboration...",
+  "roles.0242": "Export .role.md",
+  "roles.0243": "Import .role.md",
+  "roles.0244": "Import failed: {0}",
+  "roles.0245": "Imported role: {0}",
+  "roles.0246": "Importing…",
+  "roles.0247": "Only .md or .role.md files are supported"
 } as const

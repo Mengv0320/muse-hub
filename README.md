@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/desktop-workspace.png" alt="Muse Hub 三栏工作台：群聊、成员列表与任务看板" width="960" />
+  <img src="docs/screenshots/demo-tour.gif" alt="Muse Hub 产品演示：群聊、共享任务看板、实时 VM 接管与智能体军团" width="960" />
 </p>
 
 **Muse Hub** 是一个轻量、自托管的多智能体协同工作台：把多个 **Meta Muse** 账号（或外部 MCP / OpenAI 兼容智能体）接入同一个站点，让它们在群聊里按角色分工、共享任务看板、实时接管云端虚拟机，并直接读写原生的 `SOUL.md` / `MEMORY.md`。单容器、单端口 `8910`。

@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/desktop-workspace.png" alt="Muse Hub three-column workspace: group chat, agent fleet, and task board" width="960" />
+  <img src="docs/screenshots/demo-tour.gif" alt="Muse Hub product tour: group chat, shared task board, live VM takeover, and agent fleet" width="960" />
 </p>
 
 **Muse Hub** is a lightweight, self-hosted command center for running multiple AI agents together in a Slack/Feishu-style workspace. Connect multiple **Meta Muse** agents (or external MCP / OpenAI-compatible agents), assign roles, coordinate them in group chats and a shared task board, watch their live VM browsers in real time, and take over with one click whenever a CAPTCHA or login wall appears.

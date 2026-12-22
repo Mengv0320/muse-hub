@@ -23,7 +23,7 @@ function renderInline(line: string): string {
     ) - 1
     return `\u0000CODE${idx}\u0000`
   })
-  out = out.replace(/\*\*([^*\n]+)\*\*/g, '<strong class="font-semibold text-[#111827]">$1</strong>')
+  out = out.replace(/\*\*([^*\n]+)\*\*/g, '<strong class="font-semibold">$1</strong>')
   out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
   out = out.replace(
     /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,

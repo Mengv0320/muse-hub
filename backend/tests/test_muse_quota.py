@@ -92,3 +92,96 @@ def test_muse_quota_bulk_keeps_cookie_failure_per_account(client, admin_headers,
     assert row["ok"] is False
     assert row["error_code"] == "cookie_expired"
     assert row["quota"] is None
+
+
+def test_extract_action_id_from_js_finds_subscription_reference():
+    chunk = (
+        'let c=(0,b.createServerReference)('
+        '"40c985ea28ddf1a46e03882544f090568fddef8571",'
+        'b.callServer,void 0,b.findSourceMapURL,"fetchSubscriptionAction");'
+    )
+    assert muse_direct_client._extract_action_id_from_js(chunk) == "40c985ea28ddf1a46e03882544f090568fddef8571"
+    assert muse_direct_client._extract_action_id_from_js("unrelated js") is None
+
+
+def test_subscription_headers_avoid_headless_chrome():
+    headers = muse_direct_client._subscription_headers("abc123")
+    assert headers["Next-Action"] == "abc123"
+    assert "HeadlessChrome" not in headers["sec-ch-ua"]
+
+
+def test_fetch_subscription_recovers_from_stale_action_409(monkeypatch):
+    from types import SimpleNamespace
+    import httpx
+    from app.core.security import encrypt_secret
+    from app.services.muse_direct import subscription as sub_mod
+
+    sub_mod._set_cached_action_id("0000000000000000000000000000000000000000")
+    new_id = "40c985ea28ddf1a46e03882544f090568fddef8571"
+    rsc = '1:' + __import__("json").dumps({"success": True, "subscription": SAMPLE}, ensure_ascii=False)
+    calls: list[str] = []
+
+    def fake_post(url, *, headers, cookies, content, timeout, follow_redirects):
+        calls.append(headers["Next-Action"])
+        if headers["Next-Action"] != new_id:
+            return httpx.Response(409, text="Server Action unavailable.", headers={"x-nextjs-action-not-found": "1"})
+        return httpx.Response(200, text=rsc)
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    monkeypatch.setattr(sub_mod, "_discover_subscription_action_id", lambda _pairs: new_id)
+    agent = SimpleNamespace(muse_cookie_enc=encrypt_secret("hatch_sess=ok"), muse_proxy_url=None)
+    try:
+        result = sub_mod.fetch_subscription(agent)
+        assert result["usage"]["percentUsed"] == 1
+        assert calls == ["0000000000000000000000000000000000000000", new_id]
+        assert sub_mod._active_action_id() == new_id
+    finally:
+        sub_mod._set_cached_action_id(None)
+
+
+def test_discover_subscription_action_id_scans_next_chunks(monkeypatch):
+    import httpx
+    from app.services.muse_direct import subscription as sub_mod
+
+    html = (
+        '<script src="/_next/static/immutable/chunks/aaa.js"></script>'
+        '<script src="/_next/static/immutable/chunks/bbb.js"></script>'
+    )
+    target = "40c985ea28ddf1a46e03882544f090568fddef8571"
+    chunk_hit = f'(0,b.createServerReference)("{target}",b.callServer,void 0,b.findSourceMapURL,"fetchSubscriptionAction")'
+
+    def fake_get(url, **_kwargs):
+        return httpx.Response(200, text=html)
+
+    class FakeClient:
+        def __init__(self, **_kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def get(self, url, **_kwargs):
+            return httpx.Response(200, text=chunk_hit if url.endswith("bbb.js") else "console.log(1)")
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+    monkeypatch.setattr(httpx, "Client", FakeClient)
+    assert sub_mod._discover_subscription_action_id({"hatch_sess": "ok"}) == target
+
+
+def test_fetch_subscription_maps_forbidden_and_missing_cookie(monkeypatch):
+    from types import SimpleNamespace
+    import httpx
+    import pytest
+    from app.core.security import encrypt_secret
+    from app.services.muse_direct import subscription as sub_mod
+
+    with pytest.raises(muse_direct_client.MuseAuthError):
+        sub_mod.fetch_subscription(SimpleNamespace(muse_cookie_enc=None, muse_proxy_url=None))
+
+    monkeypatch.setattr(httpx, "post", lambda *a, **kw: httpx.Response(403, text="Forbidden"))
+    agent = SimpleNamespace(muse_cookie_enc=encrypt_secret("hatch_sess=ok"), muse_proxy_url=None)
+    with pytest.raises(muse_direct_client.MuseDirectError, match="拒绝访问"):
+        sub_mod.fetch_subscription(agent)

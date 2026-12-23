@@ -13,6 +13,7 @@
 - **智能路由与安全转派**：群聊自动路由与 `@all` 自动跳过 `auth_expired` 失效成员，兜底优先交由空闲总管（`coordinator`）统筹；`running` 任务转派自动清租约、复位 `pending` 并取消旧 Run；转派回历史 `failed` 成员时复用重置为 `queued`。
 - **全链路中文与交互打磨**：`@` 提及弹窗、派任务下拉、任务看板转派、频道成员管理统一按可用度排序并展示状态点与角色徽章；消除优先级/Run 状态/步骤类型英文裸露与侧边栏错别字；群聊头部展示实时在线人数；WebSocket 修复旧连接迟到 `onclose` 竞态并支持断网/切回标签页秒连。
 - **角色卡批量应用**：角色卡新增「批量应用」可将同一角色一次写入多个直连 Muse 的 `SOUL.md` / `IDENTITY.md`，任一目标失败时自动恢复全部目标的文件、角色与身份氛围字段。
+- **Muse 额度查询自愈**：更新默认 `fetchSubscriptionAction` 的 Next.js Server Action ID，移除 `HeadlessChrome` 请求头，并在上游返回 `409` / `x-nextjs-action-not-found` 时自动从 `muse.ai` 最新 JS chunk 探测新 Action ID 缓存并重试，避免前端发版后额度查询大面积失败。
 
 ### 安全登录卡零阻力闭环
 - 安全登录卡标题下显示目标站点域名；点击「在云端浏览器打开」直接复用内嵌 `CloudLoginModal`，不再裸跳新标签页。

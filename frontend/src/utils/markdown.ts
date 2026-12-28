@@ -11,10 +11,11 @@ function escapeHtml(raw: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }
 
 function renderInline(line: string): string {
-  let out = escapeHtml(line)
+  let out = escapeHtml(line.replace(/\u0000/g, ''))
   // Inline code first so mentions/stars inside code are untouched
   const codeSlots: string[] = []
   out = out.replace(/`([^`\n]+)`/g, (_m, code: string) => {
@@ -26,11 +27,11 @@ function renderInline(line: string): string {
   out = out.replace(/\*\*([^*\n]+)\*\*/g, '<strong class="font-semibold">$1</strong>')
   out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
   out = out.replace(
-    /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+    /\[([^\]]+)\]\((https?:\/\/[^\s)\"'<>`]+)\)/g,
     '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-[#18181B] underline hover:opacity-80">$1</a>',
   )
   out = out.replace(
-    /(^|[\s(])(https?:\/\/[^\s<)]+)/g,
+    /(^|[\s(])(https?:\/\/[^\s<>\"'`)]+)/g,
     '$1<a href="$2" target="_blank" rel="noopener noreferrer" class="text-[#18181B] underline hover:opacity-80 break-all">$2</a>',
   )
   out = out.replace(
